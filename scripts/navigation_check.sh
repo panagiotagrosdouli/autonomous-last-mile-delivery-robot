@@ -39,5 +39,5 @@ if [ "$MODE" = mission ]; then
   MISSION=$!
   python3 -m scripts.delivery_mission_trial --simulation-only --out results/delivery_mission.json
 else
-  python3 -m scripts.navigation_trial --simulation-only --out results/navigation_trial.json
+  python3 -m scripts.navigation_trial --simulation-only --goal-x "${HERMES_GOAL_X:-2}" --goal-y "${HERMES_GOAL_Y:-2}" --out results/navigation_trial.json
 fi
