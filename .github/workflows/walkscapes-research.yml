@@ -1,0 +1,55 @@
+name: WalkScapes real-data research
+on:
+  workflow_dispatch:
+    inputs:
+      train_images:
+        description: Number from author training split (max 1057)
+        default: '128'
+      val_images:
+        description: Number from author validation split (max 224)
+        default: '32'
+      test_images:
+        description: Number from author test split (max 222)
+        default: '32'
+      epochs:
+        description: Epochs (CPU budget; larger runs use local GPU)
+        default: '8'
+  push:
+    paths:
+      - '.github/workflows/walkscapes-research.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '2'
+      TRAIN_IMAGES: ${{ inputs.train_images || '128' }}
+      VAL_IMAGES: ${{ inputs.val_images || '32' }}
+      TEST_IMAGES: ${{ inputs.test_images || '32' }}
+      EPOCHS: ${{ inputs.epochs || '8' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5' matplotlib
+      - name: Acquire pinned research data
+        run: |
+          python -m scripts.download_walkscapes --out /tmp/walkscapes --train "$TRAIN_IMAGES" --val "$VAL_IMAGES" --test "$TEST_IMAGES" --accept-research-terms
+          mkdir -p results
+          cp /tmp/walkscapes/source.json results/data_manifest.json
+          python -m scripts.audit_dataset --data /tmp/walkscapes | tee results/class_coverage.json
+      - name: Matched protocol training
+        run: |
+          for model in segformer lraspp deeplabv3plus; do
+            python -m training.train --data /tmp/walkscapes --model "$model" --height 192 --width 320 --epochs "$EPOCHS" --batch 4 --dice-weight .3 --out "/tmp/$model.pt" | tee "results/$model-training.txt"
+            python -m evaluation.evaluate --data /tmp/walkscapes --checkpoint "/tmp/$model.pt" | tee "results/$model.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walkscapes-research-metrics
+          path: results/

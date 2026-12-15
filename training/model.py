@@ -8,7 +8,19 @@ class SegFormer(nn.Module):
         super().__init__()
         from transformers import SegformerForSemanticSegmentation, SegformerConfig
         if pretrained:
-            self.net=SegformerForSemanticSegmentation.from_pretrained('nvidia/segformer-b0-finetuned-cityscapes-512-1024',num_labels=len(CLASSES),ignore_mismatched_sizes=True)
+            # Transfer matching Cityscapes classifier channels as well as the encoder/decoder.
+            from .labels import CITYSCAPES
+            self.net=SegformerForSemanticSegmentation.from_pretrained('nvidia/segformer-b0-finetuned-cityscapes-512-1024')
+            old=self.net.decode_head.classifier
+            new=nn.Conv2d(old.in_channels,len(CLASSES),kernel_size=1)
+            with torch.no_grad():
+                for dst in range(len(CLASSES)):
+                    src=[i for i,j in CITYSCAPES.items() if j==dst]
+                    if src:
+                        new.weight[dst].copy_(old.weight[src].mean(0))
+                        new.bias[dst].copy_(old.bias[src].mean())
+            self.net.decode_head.classifier=new
+            self.net.config.num_labels=len(CLASSES)
         else:
             self.net=SegformerForSemanticSegmentation(SegformerConfig(num_labels=len(CLASSES),depths=[2,2,2,2],hidden_sizes=[32,64,160,256],decoder_hidden_size=256))
     def forward(self,x):
