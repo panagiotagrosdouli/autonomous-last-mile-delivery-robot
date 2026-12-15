@@ -1,0 +1,7 @@
+numpy<2
+Pillow>=10
+torch>=2.4
+torchvision>=0.19
+transformers>=4.46,<5
+opencv-python-headless>=4.9,<4.12
+pytest>=8

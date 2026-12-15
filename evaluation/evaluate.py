@@ -1,0 +1,29 @@
+import argparse,json,time
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+from training.data import SegDataset
+from training.labels import CLASSES
+from training.model import build
+from evaluation.metrics import confusion,scores
+
+def main():
+    p=argparse.ArgumentParser(); p.add_argument('--data',required=True); p.add_argument('--checkpoint',required=True); a=p.parse_args()
+    dev='cuda' if torch.cuda.is_available() else 'cpu'
+    ck=torch.load(a.checkpoint,map_location='cpu',weights_only=True)
+    if tuple(ck['classes'])!=CLASSES: raise ValueError('Taxonomy mismatch')
+    net=build(ck['model']).to(dev); net.load_state_dict(ck['state_dict']); net.eval()
+    cm=np.zeros((len(CLASSES),len(CLASSES)),dtype=np.int64); times=[]
+    with torch.inference_mode():
+        for i,(x,y) in enumerate(DataLoader(SegDataset(a.data,'test'),batch_size=1)):
+            x=x.to(dev)
+            if i==0:
+                for _ in range(5): net(x)
+            if dev=='cuda': torch.cuda.synchronize()
+            t=time.perf_counter(); pred=net(x).argmax(1)
+            if dev=='cuda': torch.cuda.synchronize()
+            times.append(time.perf_counter()-t); cm+=confusion(y.numpy(),pred.cpu().numpy(),len(CLASSES))
+    s=scores(cm)
+    def clean(x): return None if not np.isfinite(x) else float(x)
+    print(json.dumps({'miou':clean(s['miou']),'per_class':{c:{k:clean(s[k][i]) for k in ('iou','dice','recall')} for i,c in enumerate(CLASSES)},'confusion':cm.tolist(),'inference_ms_p50':1000*np.percentile(times,50),'inference_ms_p95':1000*np.percentile(times,95),'inference_fps':1/np.mean(times)},indent=2,allow_nan=False))
+if __name__=='__main__': main()

@@ -1,0 +1,2 @@
+# Provisional physical design
+Two driven wheels, two casters, enclosure, onboard computer, RGB-D camera, 2D LiDAR, IMU, motor encoders, microcontroller and motor drivers. GNSS optional. Dimensions in URDF are placeholders, not fabrication drawings. Select motor torque, current, battery/BMS and fuses only after mass, grade, speed, runtime and braking requirements are known. Provide independent physical E-stop, motor-disable watchdog and supervised testing. Hardware drivers and firmware not implemented yet.

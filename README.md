@@ -1,13 +1,38 @@
 # Hermes — Autonomous Last-Mile Delivery Robot
 
-Research prototype for sidewalk delivery using ROS 2 Jazzy, Gazebo Harmonic, semantic segmentation and autonomous navigation.
+ROS 2 research prototype for sidewalk delivery: RGB-D perception, semantic segmentation, localization, mapping and navigation.
 
-**Status:** simulation-first research prototype; not validated for public-road operation. See the implementation status in docs/roadmap.md.
+**Status:** initial implementation, not runtime-validated. Simulation only until supervised hardware validation. No real-world performance claims.
 
-## Objectives
-- Urban semantic segmentation (sidewalk, road, pedestrian, vehicle, traffic light, crosswalk and other classes).
-- Benchmark accuracy, latency and resource usage.
-- Integrate RGB-D and LiDAR perception with ROS 2, localization, mapping and navigation.
-- Compare geometry-only navigation against semantic-aware navigation in controlled trials.
+## Quick start (Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic)
+Install ROS 2 Jazzy from https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html, then:
+```bash
+git clone https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot.git
+cd autonomous-last-mile-delivery-robot
+bash scripts/install_ros_deps.sh
+source /opt/ros/jazzy/setup.bash
+cd ros2_ws
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch hermes_robot simulation.launch.py
+```
+In a separate sourced terminal, use `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/cmd_vel_requested`. The safety node stops on missing or invalid forward scan, stale commands, or E-stop. To reset the software stop, publish Bool false to /estop; this is not a hardware safety system.
 
-Target platform: Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic. Physical robot dimensions and electronics are provisional. No real-world performance claims are made.
+For mapping: `ros2 launch hermes_robot mapping.launch.py`. For navigation after saving a map: `ros2 launch hermes_robot navigation.launch.py map:=/absolute/path/map.yaml`. See docs/architecture.md for TF and topic conventions, docs/experiments.md for the research protocol and docs/roadmap.md for limitations.
+
+## AI
+Create an environment with system site packages (for ROS Python integration) using the Ubuntu system Python:
+```bash
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+pip install -r requirements-ai.txt
+python -m training.train --data datasets/processed --model segformer --epochs 50
+python -m evaluation.evaluate --data datasets/processed --checkpoint models/checkpoint.pt
+```
+See datasets/README.md for the required masks and dataset mapping. Cityscapes pretrained inference is supported as a baseline but cannot detect crosswalks as a distinct class. Do not assume a model has learned a class without annotated examples.
+
+## Research objectives
+Compare pretrained and fine-tuned semantic segmentation, then geometry-only vs semantic-aware navigation in controlled trials. Record per-class IoU, mIoU, Dice, recall, throughput, latency, collisions, interventions and navigation completion.
+
+To run perception, activate the AI environment before building ROS packages (or launch using the same interpreter), add the repository root to PYTHONPATH, and run `ros2 launch hermes_robot perception.launch.py checkpoint:=/absolute/path/models/checkpoint.pt` (omit checkpoint for Cityscapes baseline). ROS executables may use system Python; verify interpreter and dependencies. Semantic point cloud output is experimental; it is not automatically enabled in Nav2.

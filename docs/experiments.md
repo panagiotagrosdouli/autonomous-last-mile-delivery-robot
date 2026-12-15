@@ -1,0 +1,4 @@
+# Research protocol
+Group split by route/session (70/15/15 target), freeze test set, report class frequencies and annotation quality. Use 3 seeds if resources allow. Baseline Cityscapes pretrained (crosswalk absent), fine-tuned SegFormer and lightweight CNN baseline on same labels. Compare resolution, precision and latency on target device; measure p50/p95 latency with warm-up and synchronization. Report per-class IoU/Dice/recall, mIoU over supported classes, confusion matrix, qualitative errors (shadows, occlusions, curbs). Never conflate pixel recall with pedestrian detection reliability.
+
+Navigation: repeated paired routes in closed simulation/course, geometry-only vs semantic obstacle layer; record rosbag2 camera, depth, scan, odom, tf, commands, masks and mission events. Report success, collisions, interventions, minimum separation and completion time, plus uncertainty. No fabricated results.

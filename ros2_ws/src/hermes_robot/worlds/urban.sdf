@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<sdf version="1.9"><world name="urban">
+<plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+<plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+<plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+<plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+<plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+<light name="sun" type="directional"><pose>0 0 10 0 0 0</pose><direction>-.3 .2 -1</direction><diffuse>.9 .9 .9 1</diffuse></light>
+<model name="ground"><static>true</static><pose>0 0 -.1 0 0 0</pose><link name="body"><collision name="collision"><geometry><box><size>30 20 .2</size></box></geometry></collision><visual name="visual"><geometry><box><size>30 20 .2</size></box></geometry><material><ambient>.35 .35 .35 1</ambient><diffuse>.35 .35 .35 1</diffuse></material></visual></link></model>
+<model name="sidewalk"><static>true</static><pose>0 2 .06 0 0 0</pose><link name="body"><collision name="collision"><geometry><box><size>25 3 .12</size></box></geometry></collision><visual name="visual"><geometry><box><size>25 3 .12</size></box></geometry><material><ambient>.65 .65 .62 1</ambient><diffuse>.65 .65 .62 1</diffuse></material></visual></link></model>
+<model name="wall"><static>true</static><pose>0 4 1 0 0 0</pose><link name="body"><collision name="collision"><geometry><box><size>25 .2 2</size></box></geometry></collision><visual name="visual"><geometry><box><size>25 .2 2</size></box></geometry><material><ambient>.6 .4 .3 1</ambient><diffuse>.6 .4 .3 1</diffuse></material></visual></link></model>
+<model name="barrier"><static>true</static><pose>5 2 .45 0 0 0</pose><link name="body"><collision name="collision"><geometry><box><size>.4 .5 .9</size></box></geometry></collision><visual name="visual"><geometry><box><size>.4 .5 .9</size></box></geometry><material><ambient>.9 .5 .1 1</ambient><diffuse>.9 .5 .1 1</diffuse></material></visual></link></model>
+<model name="bench"><static>true</static><pose>-4 3 .3 0 0 0</pose><link name="body"><collision name="collision"><geometry><box><size>1.5 .5 .6</size></box></geometry></collision><visual name="visual"><geometry><box><size>1.5 .5 .6</size></box></geometry><material><ambient>.4 .2 .1 1</ambient><diffuse>.4 .2 .1 1</diffuse></material></visual></link></model>
+<model name="stripe_0"><static>true</static><pose>8 -2 .003 0 0 0</pose><link name="mark"><visual name="stripe"><geometry><box><size>2 .25 .005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material></visual></link></model>
+<model name="stripe_1"><static>true</static><pose>8 -1.45 .003 0 0 0</pose><link name="mark"><visual name="stripe"><geometry><box><size>2 .25 .005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material></visual></link></model>
+<model name="stripe_2"><static>true</static><pose>8 -0.8999999999999999 .003 0 0 0</pose><link name="mark"><visual name="stripe"><geometry><box><size>2 .25 .005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material></visual></link></model>
+<model name="stripe_3"><static>true</static><pose>8 -0.34999999999999987 .003 0 0 0</pose><link name="mark"><visual name="stripe"><geometry><box><size>2 .25 .005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material></visual></link></model>
+<model name="stripe_4"><static>true</static><pose>8 0.20000000000000018 .003 0 0 0</pose><link name="mark"><visual name="stripe"><geometry><box><size>2 .25 .005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material></visual></link></model>
+<model name="stripe_5"><static>true</static><pose>8 0.75 .003 0 0 0</pose><link name="mark"><visual name="stripe"><geometry><box><size>2 .25 .005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material></visual></link></model>
+</world></sdf>
