@@ -47,6 +47,7 @@ jobs:
           .trainenv/bin/python -m evaluation.evaluate --data /tmp/walkscapes --checkpoint /tmp/hermes-trained.pt | tee results/evaluation.json
           .trainenv/bin/python -m evaluation.export_onnx --checkpoint /tmp/hermes-trained.pt --out /tmp/hermes-trained.onnx
           .trainenv/bin/python -m evaluation.verify_onnx --checkpoint /tmp/hermes-trained.pt --onnx /tmp/hermes-trained.onnx | tee results/onnx_agreement.json
+          .trainenv/bin/python -m evaluation.verify_onnx --checkpoint /tmp/hermes-trained.pt --onnx /tmp/hermes-trained.onnx --data /tmp/walkscapes --split test --count 8 | tee results/onnx_real_agreement.json
       - name: Score real test photographs through ROS 2
         run: bash scripts/replay_real_images_ros.sh /tmp/walkscapes /tmp/hermes-trained.pt
       - name: Launch trained model in live Gazebo ROS graph
