@@ -13,4 +13,5 @@ setup(name=package_name, version='0.1.0', packages=[package_name],
           'mission = hermes_robot.mission:main',
           'detection = hermes_robot.detection:main',
           'traversability = hermes_robot.traversability:main',
-          'overlay = hermes_robot.overlay:main']})
+          'overlay = hermes_robot.overlay:main',
+          'semantic_grid = hermes_robot.semantic_grid:main']})

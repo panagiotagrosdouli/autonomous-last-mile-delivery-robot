@@ -36,3 +36,12 @@ See datasets/README.md for the required masks and dataset mapping. Cityscapes pr
 Compare pretrained and fine-tuned semantic segmentation, then geometry-only vs semantic-aware navigation in controlled trials. Record per-class IoU, mIoU, Dice, recall, throughput, latency, collisions, interventions and navigation completion.
 
 To run perception, activate the AI environment before building ROS packages (or launch using the same interpreter), add the repository root to PYTHONPATH, and run `ros2 launch hermes_robot perception.launch.py checkpoint:=/absolute/path/models/checkpoint.pt` (omit checkpoint for Cityscapes baseline). ROS executables may use system Python; verify interpreter and dependencies. Semantic point cloud output is experimental; it is not automatically enabled in Nav2.
+
+## Additional tools
+- [Advanced perception and models](docs/advanced_perception.md)
+- [Hardware design](hardware/requirements.md) and [bench firmware](hardware/firmware/README.md)
+- [Calibration and edge deployment](docs/deployment.md)
+- [Validation matrix](docs/roadmap.md) and [test procedure](docs/runbook.md)
+- [Experiment templates](experiments/README.md)
+
+Unit tests: `python -m pytest tests`. No runtime-validation results are claimed until CI and simulation logs are available.

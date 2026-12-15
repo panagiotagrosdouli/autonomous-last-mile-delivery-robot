@@ -8,4 +8,5 @@ def generate_launch_description():
     return LaunchDescription([DeclareLaunchArgument('detection',default_value='false'),
         Node(package='hermes_robot',executable='traversability'),
         Node(package='hermes_robot',executable='overlay'),
+        Node(package='hermes_robot',executable='semantic_grid',parameters=[{'use_sim_time':True}]),
         Node(package='hermes_robot',executable='detection',condition=IfCondition(LaunchConfiguration('detection')))])
