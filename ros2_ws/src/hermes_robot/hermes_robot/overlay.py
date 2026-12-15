@@ -12,7 +12,7 @@ class Overlay(Node):
         self.pub=self.create_publisher(Image,'/perception/overlay',qos_profile_sensor_data)
         self.image=Subscriber(self,Image,'/camera/image',qos_profile=qos_profile_sensor_data)
         self.mask=Subscriber(self,Image,'/perception/mask',qos_profile=qos_profile_sensor_data)
-        self.sync=TimeSynchronizer([self.image,self.mask],15); self.sync.registerCallback(self.render)
+        self.sync=TimeSynchronizer([self.image,self.mask],60); self.sync.registerCallback(self.render)
         self.palette=np.zeros((256,3),np.uint8)
         self.palette[:13]=[[128,64,128],[244,35,232],[220,20,60],[0,0,142],[250,170,30],[255,255,255],[161,98,7],[70,130,180],[100,100,100],[107,142,35],[70,70,70],[80,170,230],[22,22,22]]
     def render(self,image,mask):

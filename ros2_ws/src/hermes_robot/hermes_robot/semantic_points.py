@@ -13,7 +13,7 @@ class SemanticPoints(Node):
         self.create_subscription(CameraInfo,'/camera/camera_info',self.calib,qos_profile_sensor_data)
         self.mask=Subscriber(self,Image,'/perception/mask',qos_profile=qos_profile_sensor_data)
         self.depth=Subscriber(self,Image,'/camera/depth_image',qos_profile=qos_profile_sensor_data)
-        self.sync=ApproximateTimeSynchronizer([self.mask,self.depth],5,.035); self.sync.registerCallback(self.project)
+        self.sync=ApproximateTimeSynchronizer([self.mask,self.depth],60,.035); self.sync.registerCallback(self.project)
         self.pub=self.create_publisher(PointCloud2,'/perception/obstacles',qos_profile_sensor_data)
         self.static_pub=self.create_publisher(PointCloud2,'/perception/static_points',qos_profile_sensor_data)
     def calib(self,msg): self.info=msg
@@ -27,9 +27,9 @@ class SemanticPoints(Node):
         if z.shape!=labels.shape or z.shape!=(info.height,info.width): return
         fx,fy,cx,cy=info.k[0],info.k[4],info.k[2],info.k[5]
         if fx<=0 or fy<=0: return
-        valid=np.isin(labels,[0,2,3,6,7,8,255]) & np.isfinite(z) & (z>.15) & (z<8)
+        valid=np.isin(labels,[0,2,3,4,5,6,7,8,9,10,255]) & np.isfinite(z) & (z>.15) & (z<8)
         self.emit(valid,z,fx,fy,cx,cy,depth,self.pub)
-        static=np.isin(labels,[0,6,9,10]) & np.isfinite(z) & (z>.15) & (z<8)
+        static=np.isin(labels,[0,5,6,9,10]) & np.isfinite(z) & (z>.15) & (z<8)
         self.emit(static,z,fx,fy,cx,cy,depth,self.static_pub)
     def emit(self,valid,z,fx,fy,cx,cy,depth,pub):
         v,u=np.nonzero(valid); v,u=v[::4],u[::4]; zz=z[v,u]
