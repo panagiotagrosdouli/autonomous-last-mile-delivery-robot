@@ -1,0 +1,6 @@
+# Hardware and electrical design requirements
+Reference assumptions (not measurements): 25 kg gross mass, 0.12 m wheel radius, 0.5 m track, 8 degree slope, 0.5 m/s design speed (simulation capped at 0.25), 2 h target runtime, 24 V provisional supply. Run python -m hardware.design to estimate wheel torque and energy, then verify motor/gearbox thermal limits, peak and stall currents, traction, braking and enclosure ingress before procurement. No actual part ratings asserted.
+
+Power architecture: battery with matched BMS -> correctly rated fuse/disconnect -> independent E-stop / motor power contactor -> dual motor driver -> geared encoder motors. Separate fused DC/DC rails for computer and sensors; shared reference only as driver documentation permits. Do not connect battery based on this conceptual diagram. Select charger and protections for chosen chemistry. Confirm wiring with qualified supervision.
+
+Sensor mounts: measure optical/lidar/IMU extrinsics after construction. GPS/GNSS only for outdoor localization with valid covariance and datum; maintain local odometry. Mechanical CAD and fabrication drawings require payload, dimensions, center of gravity and materials. URDF is a geometric proxy, not a fabrication specification.
