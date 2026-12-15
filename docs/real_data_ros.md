@@ -8,3 +8,5 @@ Complementary real datasets: [official Mapillary Vistas](https://www.mapillary.c
 [BDD100K](https://github.com/bdd100k/bdd100k/blob/master/doc/source/download.rst) is another real driving-scene source with traffic-light labels in the Cityscapes-like taxonomy, but lacks distinct curb and crosswalk labels in its standard semantic task. Its perspective differs from delivery-robot height. No download performed. The official training/validation masks can be converted with the existing explicit mapping pipeline after reviewing the data license.
 
 For real multimodal navigation, obtain timestamped calibrated robot RGB-D, LiDAR, IMU, odometry and optionally GNSS logs from hardware or an authorized recorded benchmark with appropriate sensors. A dataset of still images cannot provide these measurements or closed-loop robot behavior. Use separate supervised robot-domain rosbag2 capture and evaluation. No physical deployment is claimed.
+
+See [recorded robot datasets](recorded_robot_datasets.md) for real multimodal ROS 2 bag sources and read-only audit / restricted replay tools.
