@@ -15,8 +15,8 @@ ros2 launch hermes_robot mapping.launch.py >results/slam.log 2>&1 &
 SLAM=$!
 ros2 launch hermes_robot fusion.launch.py >results/ekf.log 2>&1 &
 EKF=$!
-timeout 90 ros2 topic echo --once /map --qos-durability transient_local >/dev/null
-timeout 90 ros2 topic echo --once /odometry/filtered >/dev/null
+timeout 90 ros2 topic echo /map nav_msgs/msg/OccupancyGrid --once --qos-durability transient_local >/dev/null
+timeout 90 ros2 topic echo /odometry/filtered nav_msgs/msg/Odometry --once >/dev/null
 python3 -m scripts.motion_safety_trial --simulation-only --out results/motion_safety.json
 ros2 run nav2_map_server map_saver_cli -f results/slam_map --ros-args -p use_sim_time:=true
 echo "SLAM map saved; EKF topic and safety motion checked."

@@ -1,26 +1,39 @@
 #!/usr/bin/env bash
-# CPU-only simulation perception integration check. No movement commands.
+# CPU-only simulation perception integration; no motion commands.
 set -eo pipefail
 source /opt/ros/jazzy/setup.bash
 source ros2_ws/install/setup.bash
-export LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen OMP_NUM_THREADS=2 ROS_DOMAIN_ID=72
+export LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen OMP_NUM_THREADS=2 ROS_DOMAIN_ID=72 PYTHONUNBUFFERED=1
 export PYTHONPATH="$PWD:$PYTHONPATH"
 mkdir -p results
+# Load weights before simulator launch, exposing a download/import failure directly.
+.venv/bin/python -u -c 'from transformers import SegformerForSemanticSegmentation; from cv_bridge import CvBridge; import rclpy; SegformerForSemanticSegmentation.from_pretrained("nvidia/segformer-b0-finetuned-cityscapes-512-1024"); print("Model and ROS imports ready")'
+export HF_HUB_OFFLINE=1
 ros2 launch hermes_robot simulation.launch.py headless:=true >results/gazebo.log 2>&1 &
 SIM=$!
 SEG=""; PROJECT=""; ADV=""
-cleanup(){ for pid in "$SEG" "$PROJECT" "$ADV" "$SIM"; do if [ -n "$pid" ]; then kill -INT "$pid" 2>/dev/null || true; fi; done; }
+cleanup(){ rc=$?; for pid in "$SEG" "$PROJECT" "$ADV" "$SIM"; do if [ -n "$pid" ]; then kill -INT "$pid" 2>/dev/null || true; fi; done; if [ "$rc" -ne 0 ]; then for name in segmentation projection advanced gazebo; do echo "=== $name ==="; tail -n 50 "results/$name.log" 2>/dev/null || true; done; fi; }
 trap cleanup EXIT
-for topic in /clock /camera/image /camera/depth_image /camera/camera_info; do timeout 90 ros2 topic echo --once --qos-reliability best_effort "$topic" >/dev/null; done
-.venv/bin/python -c 'from hermes_robot.segmentation import main;main()' --ros-args -p use_sim_time:=true -p max_image_age_s:=5.0 >results/segmentation.log 2>&1 &
+check(){ local topic="$1" type="$2"; echo "Checking $topic ($type)"; timeout 180 ros2 topic echo "$topic" "$type" --once --qos-reliability best_effort >/dev/null; }
+check /clock rosgraph_msgs/msg/Clock
+check /camera/image sensor_msgs/msg/Image
+check /camera/depth_image sensor_msgs/msg/Image
+check /camera/camera_info sensor_msgs/msg/CameraInfo
+for entry in '/camera/image sensor_msgs/msg/Image' '/camera/depth_image sensor_msgs/msg/Image' '/camera/camera_info sensor_msgs/msg/CameraInfo'; do
+  read -r topic type <<<"$entry"
+  timeout 30 ros2 topic echo "$topic" "$type" --once --qos-reliability best_effort --field header >>results/sensor_headers.txt
+done
+.venv/bin/python -u -c 'from hermes_robot.segmentation import main;main()' --ros-args -p use_sim_time:=true -p max_image_age_s:=5.0 >results/segmentation.log 2>&1 &
 SEG=$!
 ros2 run hermes_robot semantic_points --ros-args -p use_sim_time:=true >results/projection.log 2>&1 &
 PROJECT=$!
 ros2 launch hermes_robot advanced_perception.launch.py >results/advanced.log 2>&1 &
 ADV=$!
-for topic in /perception/mask /perception/confidence /perception/latency /perception/overlay /perception/obstacles /perception/semantic_grid; do
-  echo "Checking $topic"
-  timeout 180 ros2 topic echo --once --qos-reliability best_effort "$topic" >/dev/null
-done
-timeout 90 ros2 topic echo --once /perception/latency >results/latency.txt
+check /perception/mask sensor_msgs/msg/Image
+check /perception/confidence sensor_msgs/msg/Image
+check /perception/latency std_msgs/msg/String
+check /perception/overlay sensor_msgs/msg/Image
+check /perception/obstacles sensor_msgs/msg/PointCloud2
+check /perception/semantic_grid nav_msgs/msg/OccupancyGrid
+timeout 90 ros2 topic echo /perception/latency std_msgs/msg/String --once >results/latency.txt
 echo "Perception topic smoke check complete; no accuracy or navigation claim."
