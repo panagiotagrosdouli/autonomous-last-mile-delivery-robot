@@ -1,0 +1,12 @@
+{
+  "tested_source_commit": "26111a7b13363e9fc3de06a6ed560568fe511088",
+  "source_blobs": {
+    "scripts/semantic_grid_preflight.py": "d8546ae226fb2acea57b41d42acc17c32cb20d65",
+    "tests/test_semantic_grid_preflight.py": "d60f9697e7ed42f287e9242e682ab422b545945c"
+  },
+  "scope": "Pure Python statistics only; exact source Git blobs verified locally with git hash-object; ROS unavailable locally.",
+  "command": "python -m pytest -q tests",
+  "observed_output": "2 passed in 0.03s",
+  "passed": 2,
+  "failed": 0
+}

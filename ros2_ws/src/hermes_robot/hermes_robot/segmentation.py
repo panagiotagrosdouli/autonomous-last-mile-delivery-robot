@@ -17,6 +17,8 @@ class Segmentation(Node):
         self.declare_parameter('checkpoint','')
         self.declare_parameter('confidence_threshold',.5)
         self.declare_parameter('max_image_age_s',2.0)
+        self.declare_parameter('baseline_height',512)
+        self.declare_parameter('baseline_width',1024)
         ck=self.get_parameter('checkpoint').value
         self.dev='cuda' if torch.cuda.is_available() else 'cpu'
         if ck:
@@ -28,7 +30,8 @@ class Segmentation(Node):
         else:
             from transformers import SegformerForSemanticSegmentation
             self.net=SegformerForSemanticSegmentation.from_pretrained('nvidia/segformer-b0-finetuned-cityscapes-512-1024')
-            self.baseline=True; self.size=(512,1024)
+            self.baseline=True; self.size=(int(self.get_parameter('baseline_height').value),int(self.get_parameter('baseline_width').value))
+            if min(self.size)<64 or any(v%32 for v in self.size):raise ValueError('Baseline dimensions must be >=64 and multiples of 32')
         self.net.to(self.dev).eval()
         self.get_logger().info(f'Inference ready: {self.dev}, input={self.size}, source={"Cityscapes" if self.baseline else "local checkpoint"}')
         self.rejected=0

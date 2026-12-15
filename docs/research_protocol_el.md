@@ -39,3 +39,11 @@ Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic. URDF differential drive, RGB-D, LiDA
 
 ### Ενιαία παρουσίαση
 `make demo-mapping CHECKPOINT=/absolute/private/checkpoint.pt` εκκινεί τη νέα ενιαία προσομοίωση, παρακολούθηση και logging. Εκκρεμεί runtime test του συνδυασμένου demo. Μετράμε p50/p95 processing time, wall RGB/mask rates και ποσοστό αβέβαιων pixels, όχι υποθετικά FPS. Η τοπική επαλήθευση της λήψης JPEG πέρασε 16/16 ελέγχους (βλ. experiments/results/local_full_formats_tests.json).
+
+### Επιβεβαιωμένα πραγματικά δεδομένα φυσικού UGV
+Το ROS 2 Jazzy workflow 49521799720 ολοκληρώθηκε επιτυχώς με το επίσημο Hunter dataset του Πανεπιστημίου Μάλαγα (https://doi.org/10.5281/zenodo.15301791). Επαληθεύτηκε το checksum και αναγνώστηκαν 207.345 πραγματικά serialized μηνύματα IMU, Ouster range/signal/reflectivity/near-IR εικόνων και GNSS, διάρκειας περίπου 864 s. GNSS μόνο 19 s. Δεν περιλαμβάνονται συμβατικό RGB ή έτοιμα 3D point clouds. Η επιτυχία αφορά ανάγνωση και χρονική ανάλυση rosbag, όχι εκτίμηση ακρίβειας SLAM φυσικού Hermes. Βλ. experiments/results/hunter_ugv_real_sensor_audit.json.
+
+### Νεότερα επαληθευμένα αποτελέσματα και αποτυχίες
+- Run 49520984558: επανεκπαίδευση B0 σε 128/32/32 πραγματικές εικόνες, seed 42, mIoU στις 9 υποστηριζόμενες κλάσεις 59.7883%, person IoU 45.8449%, p95 CPU inference 74.0694 ms. ONNX σε ένα συνθετικό input: μέγιστη απόλυτη διαφορά logits 1.81198×10⁻⁵, συμφωνία argmax 100%. Το ROS node φόρτωσε το checkpoint, όμως απέτυχε η λήψη αντιστοιχισμένης μάσκας για την πρώτη πραγματική εικόνα. Δεν πραγματοποιήθηκε το επόμενο Gazebo test. Το πλήρες report, η αποτυχία και οι εκκρεμείς διορθώσεις βρίσκονται στο experiments/results/trained_checkpoint_partial_ros.json.
+- Run 49521900082: ο semantic costmap plugin φορτώθηκε, αλλά ο controller δεν έλαβε έγκαιρες ενημερώσεις costmap. Timeout μετά από 120 s, μηδενική ουσιαστική μετακίνηση. Διατηρήθηκε ο έλεγχος παλαιότητας 0.5 s χρόνου προσομοίωσης, προστέθηκαν διαγνωστικά και μειώθηκε πειραματικά η ανάλυση του pretrained baseline σε 192×320. Δεν έχει απομονωθεί η αιτία, δεν αποδίδεται επιτυχία. Βλ. experiments/results/semantic_navigation_timeout.json.
+- Δύο pure Python tests της νέας στατιστικής προελέγχου πέρασαν τοπικά (2/2). Δεν αποτελούν ROS integration tests.
