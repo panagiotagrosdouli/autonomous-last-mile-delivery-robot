@@ -1,0 +1,66 @@
+name: Thesis real-image pilot and Gazebo navigation matrix
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/thesis-validation.yml'
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [geometry, semantic]
+        goal: [1, 2, 3]
+    env:
+      OMP_NUM_THREADS: '2'
+      GITHUB_TOKEN: ${{ github.token }}
+      HERMES_GOAL_X: ${{ matrix.goal }}
+      HERMES_GOAL_Y: '2'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y python3-colcon-common-extensions python3-rosdep libgl1-mesa-dri libegl1 python3-venv python3-opencv python3-pil python3-numpy python3-yaml
+          if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then rosdep init; fi
+          rosdep update
+          source /opt/ros/jazzy/setup.bash
+          rosdep install --from-paths ros2_ws/src --ignore-src -r -y
+          cd ros2_ws
+          colcon build --symlink-install
+      - name: Train real pedestrian dataset checkpoint
+        if: matrix.mode == 'semantic'
+        run: |
+          set -eo pipefail
+          mkdir -p results
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/pip install 'numpy<2' pillow 'transformers>=4.46,<5'
+          .venv/bin/python -m unittest discover -s tests -p test_six_domains.py
+          .venv/bin/python -m scripts.download_walkscapes --out /tmp/domains/walkscapes --formats all --train 32 --val 8 --test 16 --accept-research-terms
+          cp /tmp/domains/walkscapes/source.json results/walkscapes_manifest.json
+          .venv/bin/python -m training.train --data /tmp/domains/walkscapes --model lraspp --height 192 --width 320 --epochs 3 --seed 42 --batch 4 --deterministic --out /tmp/hermes.pt | tee results/training.txt
+          .venv/bin/python -m evaluation.six_domains --root /tmp/domains --checkpoint /tmp/hermes.pt --out results/pilot --pilot
+      - name: Actual headless Gazebo and Nav2 trial
+        run: |
+          mkdir -p results
+          printf 'mode=%s goal_x=%s goal_y=%s\n' '${{ matrix.mode }}' "$HERMES_GOAL_X" "$HERMES_GOAL_Y" > results/trial_config.txt
+          if [[ '${{ matrix.mode }}' == semantic ]]; then
+            export HERMES_CHECKPOINT=/tmp/hermes.pt
+            bash scripts/semantic_navigation_check.sh
+          else
+            bash scripts/navigation_check.sh
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thesis-${{ matrix.mode }}-goal-${{ matrix.goal }}
+          path: results/
+          if-no-files-found: warn

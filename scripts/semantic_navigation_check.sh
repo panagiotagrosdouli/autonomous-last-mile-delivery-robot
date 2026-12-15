@@ -7,7 +7,14 @@ export LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen OMP_NUM_THREADS=2 ROS_D
 export PYTHONPATH="$PWD:$PYTHONPATH"
 export ROS_LOCALHOST_ONLY=1
 mkdir -p results
-.venv/bin/python -u -c 'from transformers import SegformerForSemanticSegmentation; SegformerForSemanticSegmentation.from_pretrained("nvidia/segformer-b0-finetuned-cityscapes-512-1024")'
+CHECKPOINT_ARGS=()
+if [[ -n "${HERMES_CHECKPOINT:-}" ]]; then
+  test -s "$HERMES_CHECKPOINT"
+  sha256sum "$HERMES_CHECKPOINT" > results/checkpoint_sha256.txt
+  CHECKPOINT_ARGS=(-p "checkpoint:=$HERMES_CHECKPOINT")
+else
+  .venv/bin/python -u -c 'from transformers import SegformerForSemanticSegmentation; SegformerForSemanticSegmentation.from_pretrained("nvidia/segformer-b0-finetuned-cityscapes-512-1024")'
+fi
 export HF_HUB_OFFLINE=1
 python3 -m scripts.world_map --out /tmp/urban
 python3 -m scripts.nav2_config --simulation-initial-pose --semantic-plugin --out /tmp/semantic_nav2.yaml
@@ -22,7 +29,7 @@ check(){ timeout 180 ros2 topic echo "$1" "$2" --once --qos-reliability best_eff
 check /clock rosgraph_msgs/msg/Clock
 check /scan sensor_msgs/msg/LaserScan
 check /camera/image sensor_msgs/msg/Image
-.venv/bin/python -u -c 'from hermes_robot.segmentation import main;main()' --ros-args -p use_sim_time:=true -p max_image_age_s:=2.0 -p baseline_height:=192 -p baseline_width:=320 >results/segmentation.log 2>&1 &
+.venv/bin/python -u -c 'from hermes_robot.segmentation import main;main()' --ros-args -p use_sim_time:=true -p max_image_age_s:=2.0 -p baseline_height:=192 -p baseline_width:=320 "${CHECKPOINT_ARGS[@]}" >results/segmentation.log 2>&1 &
 SEG=$!
 ros2 run hermes_robot semantic_points --ros-args -p use_sim_time:=true >results/projection.log 2>&1 &
 PROJECT=$!
@@ -49,4 +56,4 @@ grep -q 'Node name: collision_monitor' results/requested_publishers.txt
 ros2 topic info /perception/semantic_grid --verbose >results/semantic_grid_connected.txt
 # Measure the stream after Nav2 starts; do not extend the existing freshness gate.
 python3 -m scripts.semantic_grid_preflight --seconds 12 --out results/grid_preflight.json
-python3 -m scripts.navigation_trial --simulation-only --mode semantic --out results/navigation_trial.json
+python3 -m scripts.navigation_trial --simulation-only --mode semantic --goal-x "${HERMES_GOAL_X:-2}" --goal-y "${HERMES_GOAL_Y:-2}" --out results/navigation_trial.json

@@ -1,0 +1,170 @@
+{
+  "scope": "Recomputed fixed-class metrics from archived real-image confusion matrices, no new model inference",
+  "source_runs": [
+    {
+      "id": 49515491727,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "679db9e618b8d99987e7e5de1e297564bd2b8b33"
+    },
+    {
+      "id": 49517031846,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "1274421e99b17b5c750dda75ff6b5bd87551a612"
+    },
+    {
+      "id": 49520149838,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "4be5a1019f48ef18a68d12610d061f158b09b1dd"
+    }
+  ],
+  "common_classes": [
+    "road",
+    "sidewalk",
+    "person"
+  ],
+  "reports": [
+    {
+      "model": "segformer_cityscapes_baseline",
+      "report": "walkscapes_matched_baseline.json",
+      "git_blob_sha": "03d22e21f66ae7c71655059193fec86efd8ad588",
+      "test_manifest": "4b50b8ff29fd39236aa4d6b8acab3bdf99ec64a0b39c15225c26ab4170eb7097",
+      "images": 32,
+      "common_miou": 0.16329643169426292,
+      "road_iou": 0.1511779502438725,
+      "sidewalk_iou": 0.19720428838730342,
+      "person_iou": 0.1415070564516129,
+      "person_recall": 0.17308877928483354,
+      "inference_ms_p95": 66.14862649999793,
+      "gt_support_pixels": {
+        "road": 143404,
+        "sidewalk": 665041,
+        "person": 6488,
+        "car": 33311,
+        "traffic_light": 0,
+        "crosswalk": 109326,
+        "curb": 0,
+        "bicycle": 0,
+        "obstacle": 258350,
+        "vegetation": 357910,
+        "building": 0,
+        "sky": 234215,
+        "other": 95489
+      }
+    },
+    {
+      "model": "segformer",
+      "report": "walkscapes_segformer.json",
+      "git_blob_sha": "5c9bba59286e0a8abe9cfb81606e26120928d38f",
+      "test_manifest": "4b50b8ff29fd39236aa4d6b8acab3bdf99ec64a0b39c15225c26ab4170eb7097",
+      "images": 32,
+      "common_miou": 0.5100833733077824,
+      "road_iou": 0.2495257699879722,
+      "sidewalk_iou": 0.8222757980506421,
+      "person_iou": 0.45844855188473294,
+      "person_recall": 0.4855117139334155,
+      "inference_ms_p95": 68.42035434999758,
+      "gt_support_pixels": {
+        "road": 143404,
+        "sidewalk": 665041,
+        "person": 6488,
+        "car": 33311,
+        "traffic_light": 0,
+        "crosswalk": 109326,
+        "curb": 0,
+        "bicycle": 0,
+        "obstacle": 258350,
+        "vegetation": 357910,
+        "building": 0,
+        "sky": 234215,
+        "other": 95489
+      }
+    },
+    {
+      "model": "lraspp",
+      "report": "walkscapes_lraspp.json",
+      "git_blob_sha": "80d274cd0171caaf39b488863db2cd4d71acad7a",
+      "test_manifest": "4b50b8ff29fd39236aa4d6b8acab3bdf99ec64a0b39c15225c26ab4170eb7097",
+      "images": 32,
+      "common_miou": 0.3001647141117099,
+      "road_iou": 0.14690195778107204,
+      "sidewalk_iou": 0.7272664190007955,
+      "person_iou": 0.026325765553262288,
+      "person_recall": 0.19266337854500618,
+      "inference_ms_p95": 32.38284275000467,
+      "gt_support_pixels": {
+        "road": 143404,
+        "sidewalk": 665041,
+        "person": 6488,
+        "car": 33311,
+        "traffic_light": 0,
+        "crosswalk": 109326,
+        "curb": 0,
+        "bicycle": 0,
+        "obstacle": 258350,
+        "vegetation": 357910,
+        "building": 0,
+        "sky": 234215,
+        "other": 95489
+      }
+    },
+    {
+      "model": "deeplabv3plus",
+      "report": "walkscapes_deeplabv3plus.json",
+      "git_blob_sha": "c7246179b8b9c14d08ad612c621987002526469a",
+      "test_manifest": "4b50b8ff29fd39236aa4d6b8acab3bdf99ec64a0b39c15225c26ab4170eb7097",
+      "images": 32,
+      "common_miou": 0.47813013236155105,
+      "road_iou": 0.25089684772144205,
+      "sidewalk_iou": 0.7964327009274514,
+      "person_iou": 0.38706084843575983,
+      "person_recall": 0.5892416769420469,
+      "inference_ms_p95": 136.69781785000055,
+      "gt_support_pixels": {
+        "road": 143404,
+        "sidewalk": 665041,
+        "person": 6488,
+        "car": 33311,
+        "traffic_light": 0,
+        "crosswalk": 109326,
+        "curb": 0,
+        "bicycle": 0,
+        "obstacle": 258350,
+        "vegetation": 357910,
+        "building": 0,
+        "sky": 234215,
+        "other": 95489
+      }
+    },
+    {
+      "model": "pidnet",
+      "report": "walkscapes_pidnet.json",
+      "git_blob_sha": "5a265948d3936463cf6e589531525b5f0dfce8f8",
+      "test_manifest": "4b50b8ff29fd39236aa4d6b8acab3bdf99ec64a0b39c15225c26ab4170eb7097",
+      "images": 32,
+      "common_miou": 0.21511815448481872,
+      "road_iou": 0.02878033221287141,
+      "sidewalk_iou": 0.6165741312415847,
+      "person_iou": 0,
+      "person_recall": 0,
+      "inference_ms_p95": 38.617976300001544,
+      "gt_support_pixels": {
+        "road": 143404,
+        "sidewalk": 665041,
+        "person": 6488,
+        "car": 33311,
+        "traffic_light": 0,
+        "crosswalk": 109326,
+        "curb": 0,
+        "bicycle": 0,
+        "obstacle": 258350,
+        "vegetation": 357910,
+        "building": 0,
+        "sky": 234215,
+        "other": 95489
+      }
+    }
+  ]
+}

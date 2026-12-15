@@ -1,0 +1,46 @@
+name: Two real datasets cross-domain pilot
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/two-real-domains.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '2'
+      GITHUB_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install 'numpy>=2,<3' pillow 'huggingface-hub>=0.26,<2' 'transformers>=4.46,<5'
+      - name: Check comparison metric
+        run: python -m unittest discover -s tests -p test_six_domains.py
+      - name: Acquire actual paired RGB and labels
+        run: |
+          mkdir -p results
+          python -m scripts.download_walkscapes --out /tmp/domains/walkscapes --formats all --train 64 --val 16 --test 32 --accept-research-terms
+          cp /tmp/domains/walkscapes/source.json results/walkscapes_manifest.json
+          python -m scripts.download_bdd100k_pilot --out /tmp/domains/bdd100k --count 64 --accept-research-terms
+          cp /tmp/domains/bdd100k/source.json results/bdd100k_manifest.json
+      - name: Train once on WalkScapes only and freeze
+        run: |
+          set -o pipefail
+          python -m training.train --data /tmp/domains/walkscapes --model lraspp --height 192 --width 320 --epochs 5 --seed 42 --batch 4 --deterministic --out /tmp/hermes.pt | tee results/training.txt
+      - name: Compare identical checkpoint on both domains
+        run: |
+          python -m evaluation.six_domains --root /tmp/domains --checkpoint /tmp/hermes.pt --out results/comparison --pilot-bdd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: two-real-domain-metrics-only
+          path: results/
+          if-no-files-found: warn
