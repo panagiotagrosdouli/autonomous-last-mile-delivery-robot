@@ -17,6 +17,8 @@ class Segmentation(Node):
         self.declare_parameter('checkpoint','')
         self.declare_parameter('confidence_threshold',.5)
         self.declare_parameter('max_image_age_s',2.0)
+        self.declare_parameter('baseline_height',512)
+        self.declare_parameter('baseline_width',1024)
         ck=self.get_parameter('checkpoint').value
         self.dev='cuda' if torch.cuda.is_available() else 'cpu'
         if ck:
@@ -28,8 +30,15 @@ class Segmentation(Node):
         else:
             from transformers import SegformerForSemanticSegmentation
             self.net=SegformerForSemanticSegmentation.from_pretrained('nvidia/segformer-b0-finetuned-cityscapes-512-1024')
-            self.baseline=True; self.size=(512,1024)
+            self.baseline=True; self.size=(self.get_parameter('baseline_height').value,self.get_parameter('baseline_width').value)
+            if any(n<32 or n%32 for n in self.size): raise ValueError('Baseline dimensions must be positive multiples of 32')
         self.net.to(self.dev).eval()
+        # Warm up before subscribing, so cold-start inference cannot block the first RGB-D pair.
+        with torch.inference_mode():
+            warm=torch.zeros((1,3,*self.size),device=self.dev)
+            if self.baseline: self.net(pixel_values=warm)
+            else: self.net(warm)
+            if self.dev=='cuda': torch.cuda.synchronize()
         self.get_logger().info(f'Inference ready: {self.dev}, input={self.size}, source={"Cityscapes" if self.baseline else "local checkpoint"}')
         self.rejected=0
         self.bridge=CvBridge(); self.pub=self.create_publisher(Image,'/perception/mask',qos_profile_sensor_data)
