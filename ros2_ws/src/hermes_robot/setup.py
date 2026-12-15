@@ -14,4 +14,7 @@ setup(name=package_name, version='0.1.0', packages=[package_name],
           'detection = hermes_robot.detection:main',
           'traversability = hermes_robot.traversability:main',
           'overlay = hermes_robot.overlay:main',
-          'semantic_grid = hermes_robot.semantic_grid:main']})
+          'semantic_grid = hermes_robot.semantic_grid:main',
+          'persistent_map = hermes_robot.persistent_map:main',
+          'traffic_state = hermes_robot.traffic_state:main',
+          'capture = hermes_robot.capture:main']})
