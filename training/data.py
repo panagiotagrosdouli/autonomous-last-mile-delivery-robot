@@ -20,6 +20,9 @@ class SegDataset(Dataset):
         x=np.array(im,dtype=np.float32)/255; y=np.array(mask,dtype=np.int64)
         if y.ndim!=2 or not np.isin(y,list(range(len(CLASSES)))+[IGNORE]).all():
             raise ValueError(f'Invalid class IDs: {m}')
-        if self.split=='train' and torch.rand(())<.5: x=x[:,::-1].copy(); y=y[:,::-1].copy()
+        if self.split=='train':
+            if torch.rand(())<.5: x=x[:,::-1].copy(); y=y[:,::-1].copy()
+            brightness=float(torch.empty(1).uniform_(.8,1.2)); contrast=float(torch.empty(1).uniform_(.8,1.2))
+            x=np.clip((x-.5)*contrast+.5,0,1); x=np.clip(x*brightness,0,1)
         x=(x-np.array([.485,.456,.406],dtype=np.float32))/np.array([.229,.224,.225],dtype=np.float32)
         return torch.from_numpy(x.transpose(2,0,1)),torch.from_numpy(y.copy())

@@ -1,0 +1,26 @@
+name: Training pipeline smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/training-smoke.yml'
+      - 'training/**'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5'
+      - run: python -m scripts.synthetic_dataset --out /tmp/synthetic
+      - run: python -m training.train --data /tmp/synthetic --model lraspp --scratch --height 64 --width 128 --epochs 1 --batch 2 --out /tmp/smoke.pt
+      - run: python -m evaluation.evaluate --data /tmp/synthetic --checkpoint /tmp/smoke.pt
+      - run: python -m evaluation.visualize --checkpoint /tmp/smoke.pt --image /tmp/synthetic/test/images/0.png --out /tmp/overlay.png

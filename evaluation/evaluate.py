@@ -15,7 +15,7 @@ def main():
     net=build(ck['model']).to(dev); net.load_state_dict(ck['state_dict']); net.eval()
     cm=np.zeros((len(CLASSES),len(CLASSES)),dtype=np.int64); times=[]
     with torch.inference_mode():
-        for i,(x,y) in enumerate(DataLoader(SegDataset(a.data,'test'),batch_size=1)):
+        for i,(x,y) in enumerate(DataLoader(SegDataset(a.data,'test',tuple(ck.get('input_size',[512,1024]))),batch_size=1)):
             x=x.to(dev)
             if i==0:
                 for _ in range(5): net(x)

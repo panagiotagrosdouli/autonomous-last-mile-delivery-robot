@@ -16,8 +16,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install 'numpy<2' pillow 'transformers>=4.46,<5' datasets
-      - run: python -m scripts.download_sidewalk --dataset huggingface/semantic-segmentation-test-sample --out datasets/raw/pilot --limit 10 --accept-noncommercial-license
+      - run: pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5' 'datasets>=3,<6'
+      - run: python -m scripts.download_sidewalk --dataset huggingface/semantic-segmentation-test-sample --revision 820e1da2eaf57add263d470621bc2a3f43a021e7 --out datasets/raw/pilot --limit 10 --accept-noncommercial-license
       - run: OMP_NUM_THREADS=2 python -m evaluation.pretrained_baseline --data datasets/raw/pilot --out results/pilot.json
       - uses: actions/upload-artifact@v4
         with:

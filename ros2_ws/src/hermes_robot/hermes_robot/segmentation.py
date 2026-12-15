@@ -19,11 +19,11 @@ class Segmentation(Node):
             from training.labels import CLASSES
             state=torch.load(ck,map_location='cpu',weights_only=True)
             if tuple(state['classes'])!=CLASSES: raise ValueError('Taxonomy mismatch')
-            self.net=build(state['model']); self.net.load_state_dict(state['state_dict']); self.baseline=False
+            self.net=build(state['model']); self.net.load_state_dict(state['state_dict']); self.baseline=False; self.size=tuple(state.get('input_size',[512,1024]))
         else:
             from transformers import SegformerForSemanticSegmentation
             self.net=SegformerForSemanticSegmentation.from_pretrained('nvidia/segformer-b0-finetuned-cityscapes-512-1024')
-            self.baseline=True
+            self.baseline=True; self.size=(512,1024)
         self.net.to(self.dev).eval()
         self.bridge=CvBridge(); self.pub=self.create_publisher(Image,'/perception/mask',qos_profile_sensor_data)
         self.sub=self.create_subscription(Image,'/camera/image',self.image,qos_profile_sensor_data)
@@ -31,7 +31,7 @@ class Segmentation(Node):
     def image(self,msg):
         import cv2
         im=self.bridge.imgmsg_to_cv2(msg,desired_encoding='rgb8'); h,w=im.shape[:2]
-        x=cv2.resize(im,(1024,512)).astype(np.float32)/255.
+        x=cv2.resize(im,tuple(reversed(self.size))).astype(np.float32)/255.
         x=(x-np.array([.485,.456,.406],np.float32))/np.array([.229,.224,.225],np.float32)
         x=torch.from_numpy(x.transpose(2,0,1)).unsqueeze(0).to(self.dev)
         logits=self.net(pixel_values=x).logits if self.baseline else self.net(x)

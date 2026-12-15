@@ -13,7 +13,7 @@ def main():
     ck=torch.load(a.checkpoint,map_location='cpu',weights_only=True)
     if tuple(ck['classes'])!=CLASSES: raise ValueError('Taxonomy mismatch')
     model=build(ck['model']); model.load_state_dict(ck['state_dict']); model.eval()
-    im=Image.open(a.image).convert('RGB'); x=np.array(im.resize((1024,512)),np.float32)/255
+    im=Image.open(a.image).convert('RGB'); x=np.array(im.resize(tuple(reversed(ck.get('input_size',[512,1024])))),np.float32)/255
     x=(x-np.array([.485,.456,.406],np.float32))/np.array([.229,.224,.225],np.float32)
     with torch.inference_mode(): pred=model(torch.from_numpy(x.transpose(2,0,1)).unsqueeze(0)).argmax(1)[0].numpy()
     mask=Image.fromarray(PALETTE[pred]).resize(im.size,Image.Resampling.NEAREST)
