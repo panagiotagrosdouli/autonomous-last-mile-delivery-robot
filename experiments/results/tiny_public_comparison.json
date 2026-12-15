@@ -1,0 +1,46 @@
+{
+  "source_run": 49514275872,
+  "source_commit": "3c185fe3eb94829cce1bec6deef2e1fcbbcce00f",
+  "dataset_revision": "820e1da2eaf57add263d470621bc2a3f43a021e7",
+  "seed": 42,
+  "train_images": 6,
+  "val_images": 2,
+  "test_images": 2,
+  "epochs": 2,
+  "input_height": 128,
+  "input_width": 256,
+  "device": "CPU GitHub Actions runner",
+  "warning": "Exploratory pipeline check, no route-independent split, too small to rank models; inference timing on two images, not end-to-end ROS. Full metrics in run artifact.",
+  "models": [
+    {
+      "model": "segformer",
+      "miou": 0.06069574677833919,
+      "p95_ms": 29.266624000002395,
+      "fps": 35.242242310217414,
+      "val_miou_by_epoch": [
+        0.0554,
+        0.101
+      ]
+    },
+    {
+      "model": "lraspp",
+      "miou": 0.04495133866322693,
+      "p95_ms": 15.678826050001502,
+      "fps": 68.23515403488052,
+      "val_miou_by_epoch": [
+        0.0467,
+        0.0489
+      ]
+    },
+    {
+      "model": "deeplabv3plus",
+      "miou": 0.009925885902943061,
+      "p95_ms": 69.11824844998762,
+      "fps": 14.496953012296371,
+      "val_miou_by_epoch": [
+        0.01,
+        0.0103
+      ]
+    }
+  ]
+}

@@ -59,3 +59,11 @@ Unit tests: `python -m pytest tests`. No runtime-validation results are claimed 
 - [Thesis outline](docs/thesis_outline.md)
 
 [Latest validation matrix](docs/roadmap.md) · [GitHub Actions](../../actions). The initial ROS build and AI smoke test passed; physical integration remains unverified.
+
+### Verified pilot outcomes (not final research metrics)
+- ROS 2: 2 packages compiled, including C++ costmap plugin.
+- Gazebo headless: nine stationary sensor/control topics verified.
+- Pretrained model: 37.24% exploratory mIoU on ten labeled sidewalk images.
+- Tiny model comparison: SegFormer, LR-ASPP and DeepLabV3+ trained and evaluated successfully on 6/2/2 images; not statistically meaningful.
+- [Navigation integration trial](docs/navigation_trials.md) and [ROS perception runtime](docs/perception_runtime.md) have separate workflows; inspect actual logs before claiming success.
+- Full Sidewalk Semantic Dataset needs authorized access and HF_TOKEN secret; see [pilot training](docs/pilot_training.md).

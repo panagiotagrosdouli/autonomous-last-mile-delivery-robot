@@ -1,2 +1,16 @@
 # Verified exploratory results
 [Baseline run 49513480849](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513480849) completed on 2026-12-15. SegFormer-B0 pretrained on Cityscapes, no fine-tuning, 10 labeled sidewalk images, CPU. mIoU 37.24%. Crosswalk and curb are unavailable in pretrained taxonomy. This small sample is not an independent robot-domain test; no safety claim. Full metrics and confusion matrix are in workflow artifact. The synthetic training smoke [run 49513480931](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513480931) successfully executed training, evaluation and visualization, but synthetic accuracy is not research evidence.
+
+## Tiny real-image model comparison — verified
+[Run 49514275872](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49514275872) passed. 6/2/2 train/validation/evaluation images, 2 epochs, 128x256 CPU. Results transcribed from logs; complete JSON metrics are in the run artifact.
+
+| Model | mIoU | p95 inference ms | FPS |
+|---|---:|---:|---:|
+| SegFormer-B0 | 6.07% | 29.27 | 35.24 |
+| LR-ASPP | 4.50% | 15.68 | 68.24 |
+| DeepLabV3+ | 0.99% | 69.12 | 14.50 |
+
+Not a representative accuracy or embedded-performance benchmark; only two evaluation images, short training, different initialization, no route metadata. Do not rank models or compare with the 10-image, original-size pretrained baseline.
+
+## Gazebo stationary sensor integration — verified
+[Run 49513593219](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513593219) completed on 2026-12-15. Both ROS packages compiled and messages received on /clock, /scan, /odom, /camera/image, /camera/depth_image, /camera/camera_info, /imu/data, /gps/fix, /cmd_vel. No movement or GUI test in this run. Separate Nav2 and ROS perception workflows are pending verification.
