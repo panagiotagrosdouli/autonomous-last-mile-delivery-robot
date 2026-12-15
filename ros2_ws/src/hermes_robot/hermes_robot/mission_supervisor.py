@@ -2,6 +2,7 @@
 import math,time
 import rclpy
 from rclpy.node import Node
+from rclpy.clock import Clock, ClockType
 from rclpy.action import ActionClient
 from nav2_msgs.action import NavigateToPose
 from action_msgs.msg import GoalStatus
@@ -30,10 +31,13 @@ class Supervisor(Node):
         self.create_service(Trigger,'/delivery/start',self.start)
         self.create_service(Trigger,'/delivery/handoff_complete',self.handoff)
         self.create_service(Trigger,'/delivery/cancel',self.cancel)
-        self.create_timer(.2,self.tick)
+        # Battery and goal deadlines must still expire when simulation time stalls.
+        self.watchdog_clock=Clock(clock_type=ClockType.STEADY_TIME)
+        self.create_timer(.2,self.tick,clock=self.watchdog_clock)
     def read_battery(self,msg):self.battery=msg.percentage;self.battery_stamp=time.monotonic()
     def read_stop(self,msg):
-        if msg.data:self.stopped=True
+        # halt() latches before publishing, preventing a loop on our own /estop.
+        if msg.data and not self.stopped:self.halt()
     def fresh(self):return time.monotonic()-self.battery_stamp<2.
     def start(self,req,res):
         allowed=self.state==State.IDLE and self.fresh() and math.isfinite(self.battery) and .25<self.battery<=1 and not self.stopped and self.client.server_is_ready() and self.get_clock().now().nanoseconds>0
