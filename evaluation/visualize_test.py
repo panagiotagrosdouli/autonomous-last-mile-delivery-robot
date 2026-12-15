@@ -37,7 +37,7 @@ def main():
             for image,(px,py),label in [(src,(0,22),'RGB photo'),(truth,(w,22),'Ground truth'),(prediction,(0,h+44),'Prediction'),(Image.fromarray(error),(w,h+44),'Error: red / correct: green / ignored: gray')]:
                 canvas.paste(image,(px,py));draw.text((px+5,py-16),label,fill='white')
             filename=f'panel-{int(i):04d}.png';canvas.save(out/filename)
-            cm=confusion(target,pred,len(CLASSES));s=scores(cm);rows.append({'index':int(i),'file':filename,'image':ds.items[int(i)][0].name,'miou_gt_present':float(np.nanmean(s['iou'][cm.sum(1)>0]))})
-    (out/'manifest.json').write_text(json.dumps({'split':a.split,'split_identity':split_identity(a.data,a.split),'checkpoint_sha256':sha256_file(a.checkpoint),'panels':rows,'note':'Private research visualization; retain dataset attribution and do not publish without reviewing license/privacy.'},indent=2))
+            cm=confusion(target,pred,len(CLASSES));s=scores(cm);rows.append({'index':int(i),'file':filename,'image':ds.items[int(i)][0].name,'miou_gt_present':float(np.nanmean(s['iou'][cm.sum(1)>0])) if cm.sum()>0 else None})
+    (out/'manifest.json').write_text(json.dumps({'split':a.split,'split_identity':split_identity(a.data,a.split),'checkpoint_sha256':sha256_file(a.checkpoint),'panels':rows,'note':'Private research visualization; retain dataset attribution and do not publish without reviewing license/privacy.'},indent=2,allow_nan=False))
     print(f'Created {len(rows)} panels locally: {out}')
 if __name__=='__main__':main()

@@ -1,0 +1,10 @@
+{
+  "tested_source_commit": "10b1ad8c5c59e61123da3d37df023bf39066177f",
+  "scope": "16 pure Python cases in local test subset (13 previous provenance/map/acquisition + 3 image-format regressions); no GPU, ROS or network",
+  "observed_output": "16 passed in 0.06s",
+  "files": {
+    "scripts/download_walkscapes.py": "ae54a008694e30827b4a5548ea08ed95ae0649aa",
+    "tests/test_walkscapes_formats.py": "411361c67d5938423888f3ff2ec5636c9946cb3b"
+  },
+  "status": "pass"
+}
