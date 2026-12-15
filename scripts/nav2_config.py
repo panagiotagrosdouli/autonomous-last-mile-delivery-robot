@@ -3,13 +3,15 @@ Review generated YAML and validate the command chain in simulation before use.""
 import argparse
 from pathlib import Path
 import yaml
+from scripts.nav2_ack import configure_ack_timeout
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--base',default='/opt/ros/jazzy/share/nav2_bringup/params/nav2_params.yaml')
-    p.add_argument('--out',required=True); p.add_argument('--semantic',action='store_true'); p.add_argument('--semantic-plugin',action='store_true'); p.add_argument('--simulation-initial-pose',action='store_true'); a=p.parse_args()
+    p.add_argument('--out',required=True); p.add_argument('--semantic',action='store_true'); p.add_argument('--semantic-plugin',action='store_true'); p.add_argument('--simulation-initial-pose',action='store_true'); p.add_argument('--bt-ack-timeout-ms',type=int,default=None); a=p.parse_args()
     if a.semantic and a.semantic_plugin: raise ValueError('Choose one semantic mode')
     config=yaml.safe_load(Path(a.base).read_text())
+    configure_ack_timeout(config,a.bt_ack_timeout_ms,a.simulation_initial_pose)
     for name in ('local_costmap','global_costmap'):
         params=config[name][name]['ros__parameters']
         params.pop('robot_radius',None)
