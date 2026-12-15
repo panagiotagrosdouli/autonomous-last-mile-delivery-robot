@@ -70,8 +70,15 @@ class PIDNet(nn.Module):
         root=Path(os.environ.get('PIDNET_ROOT','third_party/PIDNet')).resolve()
         if not (root/'models/pidnet.py').is_file():
             raise RuntimeError('Set PIDNET_ROOT to a checkout of https://github.com/XuJiacong/PIDNet')
-        sys.path.insert(0,str(root))
-        from models.pidnet import get_pred_model
+        # Avoid a name collision with the local models/checkpoint directory.
+        import importlib.util
+        package=root/'models'
+        spec=importlib.util.spec_from_file_location('hermes_pidnet_upstream',package/'__init__.py',submodule_search_locations=[str(package)])
+        if spec is None or spec.loader is None: raise RuntimeError('Invalid PIDNet checkout')
+        module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module
+        # The upstream __init__ may import unrelated backbones; load only the needed submodule.
+        from importlib import import_module
+        get_pred_model=import_module('hermes_pidnet_upstream.pidnet').get_pred_model
         self.net=get_pred_model(name='pidnet_s',num_classes=len(CLASSES))
     def forward(self,x):
         return F.interpolate(self.net(x),size=x.shape[-2:],mode='bilinear',align_corners=False)

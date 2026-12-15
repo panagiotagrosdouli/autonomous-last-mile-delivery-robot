@@ -25,5 +25,5 @@ def main():
             times.append(time.perf_counter()-t); cm+=confusion(y.numpy(),pred.cpu().numpy(),len(CLASSES))
     s=scores(cm)
     def clean(x): return None if not np.isfinite(x) else float(x)
-    print(json.dumps({'miou':clean(s['miou']),'miou_gt_present':clean(np.nanmean(s['iou'][cm.sum(1)>0])),'gt_support_pixels':dict(zip(CLASSES,cm.sum(1).tolist())),'per_class':{c:{k:clean(s[k][i]) for k in ('iou','dice','recall','precision')} for i,c in enumerate(CLASSES)},'confusion':cm.tolist(),'inference_ms_p50':1000*np.percentile(times,50),'inference_ms_p95':1000*np.percentile(times,95),'inference_fps':1/np.mean(times)},indent=2,allow_nan=False))
+    print(json.dumps({'model':ck['model'],'input_size':ck.get('input_size',[512,1024]),'images':len(times),'device':dev,'miou':clean(s['miou']),'miou_gt_present':clean(np.nanmean(s['iou'][cm.sum(1)>0])),'gt_support_pixels':dict(zip(CLASSES,cm.sum(1).tolist())),'per_class':{c:{k:clean(s[k][i]) for k in ('iou','dice','recall','precision')} for i,c in enumerate(CLASSES)},'confusion':cm.tolist(),'inference_ms_p50':1000*np.percentile(times,50),'inference_ms_p95':1000*np.percentile(times,95),'inference_fps':1/np.mean(times)},indent=2,allow_nan=False))
 if __name__=='__main__': main()

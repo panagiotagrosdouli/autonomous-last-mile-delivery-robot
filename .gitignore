@@ -12,3 +12,6 @@ models/*.onnx
 *.db3
 *.mcap
 results/
+
+third_party/
+models/full/
