@@ -39,3 +39,6 @@ Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic. URDF differential drive, RGB-D, LiDA
 
 ### Ενιαία παρουσίαση
 `make demo-mapping CHECKPOINT=/absolute/private/checkpoint.pt` εκκινεί τη νέα ενιαία προσομοίωση, παρακολούθηση και logging. Εκκρεμεί runtime test του συνδυασμένου demo. Μετράμε p50/p95 processing time, wall RGB/mask rates και ποσοστό αβέβαιων pixels, όχι υποθετικά FPS. Η τοπική επαλήθευση της λήψης JPEG πέρασε 16/16 ελέγχους (βλ. experiments/results/local_full_formats_tests.json).
+
+### Επιβεβαιωμένα πραγματικά δεδομένα φυσικού UGV
+Το ROS 2 Jazzy workflow 49521799720 ολοκληρώθηκε επιτυχώς με το επίσημο Hunter dataset του Πανεπιστημίου Μάλαγα (https://doi.org/10.5281/zenodo.15301791). Επαληθεύτηκε το checksum και αναγνώστηκαν 207.345 πραγματικά serialized μηνύματα IMU, Ouster range/signal/reflectivity/near-IR εικόνων και GNSS, διάρκειας περίπου 864 s. GNSS μόνο 19 s. Δεν περιλαμβάνονται συμβατικό RGB ή έτοιμα 3D point clouds. Η επιτυχία αφορά ανάγνωση και χρονική ανάλυση rosbag, όχι εκτίμηση ακρίβειας SLAM φυσικού Hermes. Βλ. experiments/results/hunter_ugv_real_sensor_audit.json.

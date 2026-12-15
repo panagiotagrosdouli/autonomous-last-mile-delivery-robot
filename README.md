@@ -118,7 +118,7 @@ No autonomous operation in public spaces, no real motor activation, no pedestria
 [Verified pretrained RGB-D integration](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516458128) passed. [Real-data ROS replay and complementary dataset acquisition](docs/real_data_ros.md) explains the new timestamp-matched scoring workflow using actual labeled photographs. The fine-tuned replay is not yet a verified result. Physical sensor streams are not fabricated.
 
 ### Recorded physical-robot data
-[Official Málaga Hunter UGV recording](https://doi.org/10.5281/zenodo.15301791) is now supported by a checksum-verified acquisition and actual ROS 2 bag audit workflow. See [recorded robot datasets](docs/recorded_robot_datasets.md). Await successful execution before citing measured sensor counts.
+[Official Málaga Hunter UGV recording](https://doi.org/10.5281/zenodo.15301791) is now supported by a checksum-verified acquisition and actual ROS 2 bag audit workflow. See [recorded robot datasets](docs/recorded_robot_datasets.md). [Verified run](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49521799720) read 207345 real sensor records; see [full audit](experiments/results/hunter_ugv_real_sensor_audit.json). No conventional RGB or decoded point clouds in this bag.
 
 [Gazebo multimodal rosbag dataset capture](docs/simulation_dataset.md): isolated simulator-generated RGB-D, LiDAR, IMU, GNSS and odometry recording, distinct from physical data and labeled WalkScapes photographs.
 
