@@ -1,0 +1,25 @@
+name: Exploratory perception baseline
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pilot-perception.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'numpy<2' pillow 'transformers>=4.46,<5' datasets
+      - run: python -m scripts.download_sidewalk --dataset huggingface/semantic-segmentation-test-sample --out datasets/raw/pilot --limit 10 --accept-noncommercial-license
+      - run: OMP_NUM_THREADS=2 python -m evaluation.pretrained_baseline --data datasets/raw/pilot --out results/pilot.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exploratory-metrics-only
+          path: results/pilot.json
