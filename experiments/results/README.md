@@ -33,3 +33,6 @@ Not a representative accuracy or embedded-performance benchmark; only two evalua
 
 ## Completed larger real-image experiment
 [Matched WalkScapes comparison](walkscapes_comparison.md) contains the actual 128/32/32 experiment and three trained-model reports. Both run artifacts have exactly matching test manifests. Supported-class mIoU: baseline 29.14%, SegFormer 59.79%, LR-ASPP 37.20%, DeepLabV3+ 60.68%. These are preliminary single-seed results, not final robot-domain validation.
+
+## Local exact-source tests: provenance and map encoding
+Seven pure Python tests passed (7/7), using byte-identical copies of the five files from commit 2f4b1d7, verified against their Git blob hashes. See [local_provenance_map_tests.json](local_provenance_map_tests.json) for file identities and test scope. This verifies hash-change detection, repeated-seed summary/rejection checks, occupancy-grid orientation, invalid data rejection and preservation of unknown occupancy. No live ROS map export or new training run is established by these tests.

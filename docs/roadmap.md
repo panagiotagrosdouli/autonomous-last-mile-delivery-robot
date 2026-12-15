@@ -2,7 +2,7 @@
 | Module | Source status | Verified evidence |
 |---|---|---|
 | ROS Python package and C++ costmap | implemented | build passed at commit 715d523 |
-| Python tests / XML / URDF / YAML | implemented | 17 tests passed on prior validated commit; new provenance and map-export tests pending |
+| Python tests / XML / URDF / YAML | implemented | 17 tests passed on prior CI commit; seven additional exact-source local provenance/map unit tests passed; full latest CI pending |
 | Pretrained segmentation baseline | implemented | 10-image pilot and matched WalkScapes 32-image baseline (21.86% union mIoU, 29.14% supported-class mIoU) |
 | Training pipeline | implemented | synthetic end-to-end smoke passed |
 | Gazebo sensors, headless integration | implemented | stationary headless workflow passed (9 topics) |

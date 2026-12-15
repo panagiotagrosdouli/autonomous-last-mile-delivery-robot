@@ -106,3 +106,9 @@ See the [matched model comparison](experiments/results/walkscapes_comparison.md)
 
 ## Safety and ethics
 No autonomous operation in public spaces, no real motor activation, no pedestrian crossing authorization. Independent physical E-stop, selected motor drivers, validated braking, electrical design, calibration and supervised hardware testing remain required. Do not upload personal data or restricted dataset images/weights. All scientific claims must link to the corresponding observed results.
+
+## Extended validation
+- [Repeated-seed full dataset workflow](.github/workflows/walkscapes-multiseed.yml) — manually dispatchable, three seeds on the full author splits by default.
+- [Trained-checkpoint ROS integration](.github/workflows/trained-model-ros.yml) — local weights retained only in runner; no redistribution.
+- [Delivery/return mission integration](docs/mission.md) — full simulation mission workflow.
+- [Local provenance and map tests](experiments/results/local_provenance_map_tests.json) — seven pure Python tests verified. These do not replace runtime integration.

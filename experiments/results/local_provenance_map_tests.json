@@ -1,0 +1,17 @@
+{
+  "tested_commit": "2f4b1d711ab0d3a53210e0387a1a9d29448bb527",
+  "environment": "local Python container; ROS unavailable",
+  "command": "python -m pytest -q tests",
+  "scope": "two test modules copied from repository with verified identical Git blob hashes",
+  "passed": 7,
+  "failed": 0,
+  "files": {
+    "training/provenance.py": "2612dae1b644955ce25de81d8e5cad83f22037df",
+    "evaluation/aggregate_seeds.py": "6abe500faad8bb709f422161308f88da0d9be7eb",
+    "tests/test_provenance.py": "b7e3f9e547ace0156dacb55f1eb0b6e4a7278b97",
+    "scripts/save_observed_map.py": "5c467657447ffc84b335e77bbe65ed144f459397",
+    "tests/test_map_export.py": "8534a91fc2dbbd83b2105a5192e1f02b1d8fc848"
+  },
+  "observed_output": "7 passed in 0.06s",
+  "limitations": "Only these seven pure Python tests. No ROS runtime, map subscription, neural model training or full-repository build validated by this local run."
+}
