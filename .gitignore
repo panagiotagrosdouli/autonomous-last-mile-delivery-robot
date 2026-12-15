@@ -17,3 +17,5 @@ third_party/
 models/full/
 
 .trainenv/
+models/gpu/
+pytest-of-*/

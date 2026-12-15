@@ -5,13 +5,16 @@ from pathlib import Path
 import shutil
 import numpy as np
 from PIL import Image
-from training.labels import CITYSCAPES, IGNORE
+from training.labels import CITYSCAPES, CITYSCAPES_EXTENDED, IGNORE
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('--source',required=True); p.add_argument('--out',required=True); a=p.parse_args()
+    p.add_argument('--extended',action='store_true'); p.add_argument('--source',required=True); p.add_argument('--out',required=True); a=p.parse_args()
     root=Path(a.source); out=Path(a.out); lut=np.full(256,IGNORE,dtype=np.uint8)
-    for k,v in CITYSCAPES.items(): lut[k]=v
+    if out.exists() and any(out.iterdir()): raise ValueError('Use an empty output to prevent mixed taxonomies')
+    out.mkdir(parents=True,exist_ok=True)
+    (out/'taxonomy.txt').write_text('extended16' if a.extended else 'legacy13')
+    for k,v in (CITYSCAPES_EXTENDED if a.extended else CITYSCAPES).items(): lut[k]=v
     for split in ('train','val'):
         files=sorted((root/'leftImg8bit'/split).glob('*/*_leftImg8bit.png'))
         if not files: raise ValueError(f'No Cityscapes images in {split}')

@@ -1,4 +1,4 @@
-import argparse, random
+import argparse, random, json, time
 from pathlib import Path
 import numpy as np
 import torch
@@ -13,7 +13,7 @@ from training.provenance import split_identity,runtime
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('--data',required=True); p.add_argument('--model',choices=['segformer','segformer_b2','deeplabv3','deeplabv3plus','lraspp','pidnet'],default='segformer')
+    p.add_argument('--data',required=True); p.add_argument('--model',choices=['segformer','segformer_b2','segformer_b3','deeplabv3','deeplabv3plus','lraspp','pidnet'],default='segformer')
     p.add_argument('--epochs',type=int,default=50); p.add_argument('--batch',type=int,default=4)
     p.add_argument('--height',type=int,default=512); p.add_argument('--width',type=int,default=1024)
     p.add_argument('--dice-weight',type=float,default=0.); p.add_argument('--lr',type=float,default=6e-5)
@@ -55,7 +55,12 @@ def main():
     opt=torch.optim.AdamW(model.parameters(),lr=a.lr)
     scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(opt,T_max=a.epochs,eta_min=a.lr*.1) if a.cosine_lr else None
     best=-1.; stale=0
+    history=[]
+    Path(a.out).parent.mkdir(parents=True,exist_ok=True)
     for epoch in range(a.epochs):
+        start=time.monotonic()
+        losses=[]; validation=[]
+        if dev=='cuda': torch.cuda.reset_peak_memory_stats()
         model.train()
         for x,y in train:
             x,y=x.to(dev),y.to(dev)
@@ -64,13 +69,19 @@ def main():
             with torch.autocast(device_type=dev,enabled=a.amp):
                 loss=segmentation_loss(model(x),y,IGNORE,a.dice_weight,weight)
             if not torch.isfinite(loss):raise RuntimeError('Nonfinite training loss')
+            losses.append(loss.detach())
             scaler.scale(loss).backward()
             if a.balanced_ce:
                 scaler.unscale_(opt);torch.nn.utils.clip_grad_norm_(model.parameters(),1.0,error_if_nonfinite=not a.amp)
             scaler.step(opt);scaler.update()
         model.eval(); cm=np.zeros((len(CLASSES),len(CLASSES)),dtype=np.int64)
         with torch.inference_mode():
-            for x,y in val: cm+=confusion(y.numpy(),model(x.to(dev)).argmax(1).cpu().numpy(),len(CLASSES))
+            for x,y in val:
+                logits=model(x.to(dev))
+                cm+=confusion(y.numpy(),logits.argmax(1).cpu().numpy(),len(CLASSES))
+                if (y!=IGNORE).any():
+                    validation.append(segmentation_loss(logits,y.to(dev),IGNORE,a.dice_weight,weight))
+        if not losses or not validation: raise ValueError('Missing usable training or validation labels')
         stats=scores(cm); supported=cm.sum(1)>0
         miou=stats['miou'] if a.selection=='union' else float(np.nanmean(stats['iou'][supported]))
         if not np.isfinite(miou):raise ValueError('Validation has no usable labeled pixels')
@@ -79,6 +90,13 @@ def main():
         if a.person_selection_weight and not np.isfinite(person):raise ValueError('No usable person IoU on validation')
         criterion=(1-a.person_selection_weight)*miou+a.person_selection_weight*float(person) if a.person_selection_weight else miou
         print(f'val_person_iou={person:.4f} selection_score={criterion:.4f}',flush=True)
+        history.append(dict(epoch=epoch+1,lr=opt.param_groups[0]['lr'],
+            train_batch_loss=torch.stack(losses).mean().item(),
+            val_image_loss=torch.stack(validation).mean().item(),
+            val_miou=miou,score=criterion,seconds=time.monotonic()-start,
+            peak_cuda_bytes=torch.cuda.max_memory_allocated() if dev=='cuda' else None,
+            val_iou={c:float(i) if np.isfinite(i) else None for c,i in zip(CLASSES,stats['iou'])}))
+        Path(str(a.out)+'.history.json').write_text(json.dumps(history,allow_nan=False,indent=2))
         if scheduler:scheduler.step()
         if criterion>best:
             best=criterion; stale=0; Path(a.out).parent.mkdir(parents=True,exist_ok=True)

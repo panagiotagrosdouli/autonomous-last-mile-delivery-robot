@@ -7,7 +7,8 @@ class SegFormer(nn.Module):
     def __init__(self, pretrained=True, variant='b0'):
         super().__init__()
         from transformers import SegformerForSemanticSegmentation, SegformerConfig
-        variants={'b0':('nvidia/segformer-b0-finetuned-cityscapes-512-1024',[2,2,2,2],[32,64,160,256],256),'b2':('nvidia/segformer-b2-finetuned-cityscapes-1024-1024',[3,4,6,3],[64,128,320,512],768)}
+        variants={'b0':('nvidia/segformer-b0-finetuned-cityscapes-512-1024',[2,2,2,2],[32,64,160,256],256),'b2':('nvidia/segformer-b2-finetuned-cityscapes-1024-1024',[3,4,6,3],[64,128,320,512],768),
+                  'b3':('nvidia/segformer-b3-finetuned-cityscapes-1024-1024',[3,4,18,3],[64,128,320,512],768)}
         source,depths,hidden,decoder=variants[variant]
         if pretrained:
             # Transfer matching Cityscapes classifier channels as well as the encoder/decoder.
@@ -87,7 +88,7 @@ class PIDNet(nn.Module):
 
 def build(name,pretrained=False):
     if name=='segformer': return SegFormer(pretrained)
-    if name=='segformer_b2': return SegFormer(pretrained,variant='b2')
+    if name in ('segformer_b2','segformer_b3'): return SegFormer(pretrained,variant=name[-2:])
     if name=='deeplabv3': return CNN()
     if name=='deeplabv3plus': return DeepLabV3Plus(pretrained)
     if name=='lraspp': return LightweightCNN(pretrained)
