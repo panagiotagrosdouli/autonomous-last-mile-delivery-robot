@@ -21,7 +21,32 @@ class CNN(nn.Module):
         self.net=deeplabv3_resnet50(weights=None,weights_backbone=None,num_classes=len(CLASSES))
     def forward(self,x): return self.net(x)['out']
 
+class LightweightCNN(nn.Module):
+    def __init__(self, pretrained=False):
+        super().__init__()
+        from torchvision.models.segmentation import lraspp_mobilenet_v3_large
+        from torchvision.models import MobileNet_V3_Large_Weights
+        self.net=lraspp_mobilenet_v3_large(weights=None,weights_backbone=MobileNet_V3_Large_Weights.DEFAULT if pretrained else None,num_classes=len(CLASSES))
+    def forward(self,x): return self.net(x)['out']
+
+class PIDNet(nn.Module):
+    """Official inference architecture trained with main-head cross entropy only."""
+    def __init__(self):
+        super().__init__()
+        import os, sys
+        from pathlib import Path
+        root=Path(os.environ.get('PIDNET_ROOT','third_party/PIDNet')).resolve()
+        if not (root/'models/pidnet.py').is_file():
+            raise RuntimeError('Set PIDNET_ROOT to a checkout of https://github.com/XuJiacong/PIDNet')
+        sys.path.insert(0,str(root))
+        from models.pidnet import get_pred_model
+        self.net=get_pred_model(name='pidnet_s',num_classes=len(CLASSES))
+    def forward(self,x):
+        return F.interpolate(self.net(x),size=x.shape[-2:],mode='bilinear',align_corners=False)
+
 def build(name,pretrained=False):
     if name=='segformer': return SegFormer(pretrained)
     if name=='deeplabv3': return CNN()
+    if name=='lraspp': return LightweightCNN(pretrained)
+    if name=='pidnet': return PIDNet()
     raise ValueError(name)
