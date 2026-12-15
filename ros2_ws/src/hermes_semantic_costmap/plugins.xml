@@ -1,0 +1,5 @@
+<library path="hermes_semantic_layer">
+<class name="hermes_semantic_costmap::SemanticLayer" type="hermes_semantic_costmap::SemanticLayer" base_class_type="nav2_costmap_2d::Layer">
+<description>Experimental latest-frame semantic obstacle overlay, preserving other layers.</description>
+</class>
+</library>
