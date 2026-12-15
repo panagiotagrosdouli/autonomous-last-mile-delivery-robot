@@ -2,18 +2,32 @@ from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch.substitutions import LaunchConfiguration
+from launch.actions import OpaqueFunction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
+
+def sim(context, gz, root):
+    seed = int(LaunchConfiguration('seed').perform(context))
+    if not 0 <= seed < 2**31:
+        raise ValueError('Invalid Gazebo seed')
+    headless = LaunchConfiguration('headless').perform(context)
+    flags = '-s --headless-rendering ' if headless=='true' else ''
+    scene = LaunchConfiguration('scene').perform(context)
+    args = f"-r {flags}--seed {seed} {root/'worlds'/scene}"
+    return [IncludeLaunchDescription(PythonLaunchDescriptionSource(str(gz/'launch/gz_sim.launch.py')),
+                                     launch_arguments={'gz_args':args}.items())]
+
 
 def generate_launch_description():
     root=Path(get_package_share_directory('hermes_robot'))
     gz=Path(get_package_share_directory('ros_gz_sim'))
     urdf=root/'urdf/hermes.urdf'
     return LaunchDescription([
-        DeclareLaunchArgument('headless',default_value='false'),
-        IncludeLaunchDescription(PythonLaunchDescriptionSource(str(gz/'launch/gz_sim.launch.py')),
-                                 launch_arguments={'gz_args': PythonExpression(["'-r -s --headless-rendering " + str(root/'worlds/urban.sdf') + "' if '", LaunchConfiguration('headless'), "' == 'true' else '-r " + str(root/'worlds/urban.sdf') + "'"])}.items()),
+        DeclareLaunchArgument('headless',default_value='false',choices=['true','false']),
+        DeclareLaunchArgument('scene',default_value='urban.sdf',choices=['urban.sdf','district.sdf']),
+        DeclareLaunchArgument('seed',default_value='42'),
+        OpaqueFunction(function=sim,args=[gz, root]),
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[{'robot_description': urdf.read_text(),'use_sim_time':True}]),
         Node(package='ros_gz_sim', executable='create',arguments=['-world','urban','-name','hermes','-file',str(urdf),'-y','2','-z','.38'],output='screen'),

@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!ros2_ws/
+ros2_ws/*
+!ros2_ws/src/
+!scripts/
+!evaluation/
+!hardware/
+!training/
+!tests/
+!datasets/
+datasets/*
+!datasets/*.json
+**/__pycache__/

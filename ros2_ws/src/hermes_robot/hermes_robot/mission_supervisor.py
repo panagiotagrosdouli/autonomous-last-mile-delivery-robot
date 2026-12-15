@@ -2,6 +2,7 @@
 import math,time
 import rclpy
 from rclpy.node import Node
+from rclpy.clock import Clock, ClockType
 from rclpy.action import ActionClient
 from nav2_msgs.action import NavigateToPose
 from action_msgs.msg import GoalStatus
@@ -30,17 +31,18 @@ class Supervisor(Node):
         self.create_service(Trigger,'/delivery/start',self.start)
         self.create_service(Trigger,'/delivery/handoff_complete',self.handoff)
         self.create_service(Trigger,'/delivery/cancel',self.cancel)
-        self.create_timer(.2,self.tick)
+        self.watch_clock=Clock(clock_type=ClockType.STEADY_TIME)
+        self.create_timer(.2,self.tick,clock=self.watch_clock)
     def read_battery(self,msg):self.battery=msg.percentage;self.battery_stamp=time.monotonic()
     def read_stop(self,msg):
-        if msg.data:self.stopped=True
+        if msg.data and not self.stopped:self.halt()
     def fresh(self):return time.monotonic()-self.battery_stamp<2.
     def start(self,req,res):
         allowed=self.state==State.IDLE and self.fresh() and math.isfinite(self.battery) and .25<self.battery<=1 and not self.stopped and self.client.server_is_ready() and self.get_clock().now().nanoseconds>0
         if allowed:self.send(State.DELIVERING)
         res.success=allowed;res.message='Mission requested' if allowed else 'Not ready';return res
     def handoff(self,req,res):
-        allowed=self.state==State.WAIT_HANDOFF and battery_action(self.state,self.battery,self.fresh(),self.stopped)!='stop'
+        allowed=self.state==State.WAIT_HANDOFF and battery_action(self.state,self.battery,self.fresh(),self.stopped)=='continue' and self.client.server_is_ready()
         if allowed:self.send(State.RETURNING)
         res.success=allowed;return res
     def cancel(self,req,res):

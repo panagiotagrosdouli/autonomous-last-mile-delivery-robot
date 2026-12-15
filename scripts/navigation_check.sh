@@ -7,16 +7,17 @@ export LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen
 export ROS_DOMAIN_ID=71 ROS_LOCALHOST_ONLY=1
 MODE="${1:-geometry}"
 if [[ "$MODE" != geometry && "$MODE" != cancel && "$MODE" != mission ]]; then echo 'Expected geometry, cancel or mission'; exit 2; fi
-mkdir -p results
+OUT="${HERMES_RESULTS:-results}"
+mkdir -p "$OUT"
 python3 -m scripts.world_map --out /tmp/urban
 python3 -m scripts.nav2_config --simulation-initial-pose --out /tmp/hermes_nav2.yaml
-ros2 launch hermes_robot simulation.launch.py headless:=true >results/gazebo.log 2>&1 &
+ros2 launch hermes_robot simulation.launch.py headless:=true "seed:=${HERMES_SEED:-42}" >"$OUT"/gazebo.log 2>&1 &
 SIM=$!
 NAV=""; MISSION=""
-cleanup(){ rc=$?; if [ -n "$MISSION" ]; then kill -INT "$MISSION" 2>/dev/null || true; fi; if [ "$rc" -ne 0 ]; then tail -n 80 results/nav2.log 2>/dev/null || true; tail -n 30 results/gazebo.log 2>/dev/null || true; fi; if [ -n "$NAV" ]; then kill -INT "$NAV" 2>/dev/null || true; fi; kill -INT "$SIM" 2>/dev/null || true; }
+cleanup(){ rc=$?; if [ -n "$MISSION" ]; then kill -INT "$MISSION" 2>/dev/null || true; fi; if [ "$rc" -ne 0 ]; then tail -n 80 "$OUT"/nav2.log 2>/dev/null || true; tail -n 30 "$OUT"/gazebo.log 2>/dev/null || true; fi; if [ -n "$NAV" ]; then kill -INT "$NAV" 2>/dev/null || true; fi; kill -INT "$SIM" 2>/dev/null || true; }
 trap cleanup EXIT
 for topic in /clock /scan /odom; do timeout 90 ros2 topic echo --once --qos-reliability best_effort "$topic" >/dev/null; done
-ros2 launch hermes_robot navigation.launch.py map:=/tmp/urban.yaml params_file:=/tmp/hermes_nav2.yaml >results/nav2.log 2>&1 &
+ros2 launch hermes_robot navigation.launch.py map:=/tmp/urban.yaml params_file:=/tmp/hermes_nav2.yaml >"$OUT"/nav2.log 2>&1 &
 NAV=$!
 active=false
 for i in $(seq 1 45); do
@@ -24,23 +25,23 @@ for i in $(seq 1 45); do
   sleep 2
 done
 if [ "$active" != true ]; then echo 'Nav2 failed to activate'; exit 1; fi
-ros2 topic info /cmd_vel --verbose >results/cmd_vel_publishers.txt
-ros2 topic info /cmd_vel_requested --verbose >results/requested_publishers.txt
+ros2 topic info /cmd_vel --verbose >"$OUT"/cmd_vel_publishers.txt
+ros2 topic info /cmd_vel_requested --verbose >"$OUT"/requested_publishers.txt
 # Fail on an unexpected publisher that could bypass the final software gate.
-grep -q 'Publisher count: 1' results/cmd_vel_publishers.txt
-grep -q 'Node name: safety' results/cmd_vel_publishers.txt
+grep -q 'Publisher count: 1' "$OUT"/cmd_vel_publishers.txt
+grep -q 'Node name: safety' "$OUT"/cmd_vel_publishers.txt
 # All Nav2 outputs must pass the collision monitor, then independent safety gate.
-grep -q 'Publisher count: 1' results/requested_publishers.txt
-grep -q 'Node name: collision_monitor' results/requested_publishers.txt
-ros2 topic info /cmd_vel_nav --verbose >results/nav_publishers.txt
-ros2 topic info /cmd_vel_smoothed --verbose >results/smoother_publishers.txt
-python3 -m scripts.trial_checks | tee results/command_graph.json
+grep -q 'Publisher count: 1' "$OUT"/requested_publishers.txt
+grep -q 'Node name: collision_monitor' "$OUT"/requested_publishers.txt
+ros2 topic info /cmd_vel_nav --verbose >"$OUT"/nav_publishers.txt
+ros2 topic info /cmd_vel_smoothed --verbose >"$OUT"/smoother_publishers.txt
+python3 -m scripts.trial_checks | tee "$OUT"/command_graph.json
 if [ "$MODE" != geometry ]; then
-  ros2 launch hermes_robot mission_demo.launch.py >results/mission.log 2>&1 &
+  ros2 launch hermes_robot mission_demo.launch.py >"$OUT"/mission.log 2>&1 &
   MISSION=$!
   extra=()
   if [ "$MODE" = cancel ]; then extra+=(--cancel-active); fi
-  python3 -m scripts.delivery_mission_trial --simulation-only "${extra[@]}" --out "results/delivery_$MODE.json"
+  python3 -m scripts.delivery_mission_trial --simulation-only "${extra[@]}" --out "$OUT/delivery_$MODE.json"
 else
-  python3 -m scripts.navigation_trial --simulation-only --out results/navigation_trial.json
+  python3 -m scripts.navigation_trial --simulation-only --out "$OUT"/navigation_trial.json
 fi

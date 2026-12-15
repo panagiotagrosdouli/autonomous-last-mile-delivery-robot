@@ -6,10 +6,10 @@ import numpy as np
 from PIL import Image
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--out',required=True); p.add_argument('--resolution',type=float,default=.05); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('--scene',choices=['urban.sdf','district.sdf'],default='urban.sdf'); p.add_argument('--out',required=True); p.add_argument('--resolution',type=float,default=.05); a=p.parse_args()
     res=a.resolution
     if not .01<=res<=.5: raise ValueError('Resolution outside supported range')
-    world=ET.parse(Path(__file__).resolve().parents[1]/'ros2_ws/src/hermes_robot/worlds/urban.sdf')
+    world=ET.parse(Path(__file__).resolve().parents[1]/'ros2_ws/src/hermes_robot/worlds'/a.scene)
     origin=np.array([-15.,-10.]); w,h=np.ceil(np.array([30.,20.])/res).astype(int)
     # Map includes physical ground obstacles, not semantic rules. Outside sidewalk is unknown.
     grid=np.full((h,w),205,np.uint8)
