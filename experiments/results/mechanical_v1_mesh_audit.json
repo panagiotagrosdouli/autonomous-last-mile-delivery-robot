@@ -1,0 +1,72 @@
+{
+  "scope": "Local OpenSCAD export and mesh geometry checks; not fabrication readiness or physical testing",
+  "openscad_version": "OpenSCAD version 2021.01",
+  "source_sha256": "b092e057a44968c7ee8c938d3adf8dc70a32e1ee33ac2145e82895fb7758cfd2",
+  "source_git_blob_sha1": "2d02cf7999b4b2c1fc6954789cab2675fe8ea87c",
+  "units": "mm",
+  "mesh_results": {
+    "assembly": {
+      "extents_mm": [
+        650,
+        560,
+        510
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "faces": 9672,
+      "volume_mm3": 11960896.843532586,
+      "sha256": "5e8448ed227cec03ba2c16748d9762d9fd508f6ce00a37dbbae57b6f6406f354"
+    },
+    "axle_envelope": {
+      "extents_mm": [
+        24,
+        560,
+        24
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "faces": 252,
+      "volume_mm3": 252930.41129440002,
+      "sha256": "fa1cf180cf032eb0edfe58a4fb58efed4a54138c3c69a958891655dbb64a8e16"
+    },
+    "cargo": {
+      "extents_mm": [
+        500,
+        380,
+        220
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "faces": 28,
+      "volume_mm3": 2266816,
+      "sha256": "8e2670aa872acdb79f53c14e47e9f1e8558d3d670fc0198e8a7bf828294bc591"
+    },
+    "deck": {
+      "extents_mm": [
+        650,
+        420,
+        6
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "faces": 12,
+      "volume_mm3": 1638000,
+      "sha256": "08c9ad00a646a5bf2e62753a9ce6a9b4aa0309f714d90a1bd444d89aa00bbd71"
+    },
+    "lid": {
+      "extents_mm": [
+        500,
+        380,
+        4
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "faces": 12,
+      "volume_mm3": 760000,
+      "sha256": "d52bc5214463315bbe295c08968ab7c94b438f8143b3c0483f3e2432002b0d33"
+    }
+  },
+  "nominal_wheel_to_deck_side_gap_mm": 10,
+  "nominal_cargo_inner_volume_l": 39.533184,
+  "result": "pass"
+}
