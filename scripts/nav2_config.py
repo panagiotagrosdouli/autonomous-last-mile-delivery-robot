@@ -7,7 +7,11 @@ import yaml
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--base',default='/opt/ros/jazzy/share/nav2_bringup/params/nav2_params.yaml')
-    p.add_argument('--out',required=True); p.add_argument('--semantic',action='store_true'); p.add_argument('--semantic-plugin',action='store_true'); p.add_argument('--simulation-initial-pose',action='store_true'); a=p.parse_args()
+    p.add_argument('--out',required=True); p.add_argument('--semantic',action='store_true'); p.add_argument('--semantic-plugin',action='store_true'); p.add_argument('--simulation-initial-pose',action='store_true')
+    p.add_argument('--bt-ack-timeout-ms',type=int,default=None,help='Experimental simulation-only BT action acknowledgement timeout in milliseconds')
+    a=p.parse_args()
+    if a.bt_ack_timeout_ms is not None and (not a.simulation_initial_pose or not 1 <= a.bt_ack_timeout_ms <= 5000):
+        p.error('--bt-ack-timeout-ms requires --simulation-initial-pose and a value in 1..5000')
     if a.semantic and a.semantic_plugin: raise ValueError('Choose one semantic mode')
     config=yaml.safe_load(Path(a.base).read_text())
     for name in ('local_costmap','global_costmap'):
@@ -31,6 +35,8 @@ def main():
             plugins.insert(plugins.index('inflation_layer') if 'inflation_layer' in plugins else len(plugins),'semantic_grid_layer')
             params['semantic_grid_layer']={'plugin':'hermes_semantic_costmap::SemanticLayer','enabled':True,'topic':'/perception/semantic_grid','timeout':.5}
             params['global_frame']='odom'
+    if a.bt_ack_timeout_ms is not None:
+        config['bt_navigator']['ros__parameters']['default_server_timeout']=a.bt_ack_timeout_ms
     # Match the Hermes TF tree and the independent final velocity gate.
     if 'amcl' in config:
         amcl=config['amcl']['ros__parameters']
