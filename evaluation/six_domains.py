@@ -37,10 +37,13 @@ def main():
     p.add_argument("--checkpoint", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--pilot", action="store_true", help="WalkScapes only; never called six-domain evidence")
+    p.add_argument("--pilot-bdd", action="store_true", help="WalkScapes and BDD100K only; not full six-domain evidence")
     a = p.parse_args()
+    if a.pilot and a.pilot_bdd:
+        p.error("Choose one pilot scope")
     root, out = Path(a.root), Path(a.out)
     out.mkdir(parents=True, exist_ok=False)
-    names = ["walkscapes"] if a.pilot else list(DOMAINS)
+    names = ["walkscapes"] if a.pilot else (["walkscapes", "bdd100k"] if a.pilot_bdd else list(DOMAINS))
     # Verify all expected domains before running any full comparison.
     seen = set()
     for split in ("train", "val"):
@@ -91,7 +94,7 @@ def main():
         w = csv.DictWriter(fp, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    summary = {"scope": "walkscapes_only_pilot" if a.pilot else "six_domain_evaluation",
+    summary = {"scope": "walkscapes_only_pilot" if a.pilot else ("walkscapes_bdd100k_pilot" if a.pilot_bdd else "six_domain_evaluation"),
                "checkpoint_sha256": ck_hash, "domains": rows,
                "note": "External validation sets are not official hidden test results. Exact hash checks do not exclude near duplicates. Common mIoU is null if any required class lacks support."}
     (out/"summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False))
