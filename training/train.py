@@ -76,7 +76,7 @@ def main():
         if not np.isfinite(miou):raise ValueError('Validation has no usable labeled pixels')
         print(f'epoch={epoch+1} val_mIoU={miou:.4f} selection={a.selection}',flush=True)
         person=stats['iou'][CLASSES.index('person')]
-        if a.person_selection_weight and not np.isfinite(person):raise ValueError('No usable person IoU on validation')
+        if a.person_selection_weight and (not supported[CLASSES.index('person')] or not np.isfinite(person)):raise ValueError('No ground-truth person support on validation')
         criterion=(1-a.person_selection_weight)*miou+a.person_selection_weight*float(person) if a.person_selection_weight else miou
         print(f'val_person_iou={person:.4f} selection_score={criterion:.4f}',flush=True)
         if scheduler:scheduler.step()
