@@ -1,0 +1,19 @@
+{
+  "run_id": 49528115395,
+  "job_id": 152484926191,
+  "artifact_id": 16872259691,
+  "conclusion": "failure",
+  "phase": "dataset acquisition before training",
+  "observed_walkscapes": {
+    "train": 64,
+    "val": 16,
+    "test": 32
+  },
+  "bdd100k": {
+    "revision": "5f8a56d4461118f504dc0b7a0504a232689e4acb",
+    "error": "HTTP 404 for data/images/valid/shard_000/metadata.jsonl",
+    "observed_pairs": 0
+  },
+  "source": "successful WalkScapes download counters and actual BDD acquisition error in job logs",
+  "mitigation": "Match original validation tree using exact stems and original trainId masks; require 1000 pairs. Retry needed."
+}
