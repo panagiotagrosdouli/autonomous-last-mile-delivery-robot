@@ -22,3 +22,8 @@ navigation:
 	source /opt/ros/jazzy/setup.bash && source ros2_ws/install/setup.bash && ros2 launch hermes_robot navigation.launch.py map:=/tmp/urban.yaml params_file:=/tmp/hermes_nav2.yaml
 fusion:
 	source /opt/ros/jazzy/setup.bash && source ros2_ws/install/setup.bash && ros2 launch hermes_robot fusion.launch.py
+
+.PHONY: demo-mapping
+# Optional CHECKPOINT=/absolute/path.pt; no physical drivers.
+demo-mapping:
+	bash scripts/demo_mapping.sh "$(CHECKPOINT)"

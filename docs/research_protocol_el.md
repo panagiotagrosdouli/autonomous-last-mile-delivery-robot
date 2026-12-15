@@ -1,0 +1,41 @@
+# HERMES — Ερευνητικό πρωτόκολλο και τεκμηρίωση
+
+**Θέμα:** Ανάπτυξη και αξιολόγηση μοντέλου semantic segmentation για αναγνώριση στοιχείων του αστικού περιβάλλοντος σε last-mile delivery robot, με πιλοτική ενσωμάτωση ROS 2 και Gazebo.
+
+## 1. Εισαγωγή, βιβλιογραφία και ερευνητικό ερώτημα
+
+Το semantic segmentation προβλέπει κατηγορία ανά εικονοστοιχείο. Διαφέρει από το object detection (περιοχές αντικειμένων) και το instance segmentation (διακριτές οντότητες). Για το Hermes η μάσκα βοηθά τη σημασιολογική αντίληψη, αλλά δεν αποδεικνύει ελεύθερο χώρο: ένα πεζοδρόμιο μπορεί να περιλαμβάνει σκαλοπάτια ή εμπόδια. Η γεωμετρία βάθους και LiDAR, το SLAM, η εντόπιση, οι περιορισμοί κινηματικής και η ανεξάρτητη αλυσίδα ασφαλείας είναι ξεχωριστά υποσυστήματα. Ερευνητικό ερώτημα: ποια αρχιτεκτονική και ποιο πρωτόκολλο εκπαίδευσης επιτυγχάνουν την καλύτερη ισορροπία ανάμεσα στην ακρίβεια σπάνιων/κρίσιμων κλάσεων, την καθυστέρηση και την κατανάλωση πόρων στο συγκεκριμένο σύστημα;
+
+- Xie et al., SegFormer, NeurIPS 2021, https://arxiv.org/abs/2105.15203 : ιεραρχικός Transformer encoder και ελαφρύς decoder. Η οικογένεια B0–B5 επιτρέπει μελέτη ακρίβειας/κόστους. Το B2 είναι νέος υποψήφιος, όχι ήδη αξιολογημένο μοντέλο Hermes.
+- Chen et al., DeepLabV3+, ECCV 2018, https://doi.org/10.1007/978-3-030-01234-2_49 : atrous convolutions και decoder για χωρική λεπτομέρεια. Το Hermes έχει ResNet50 + ASPP + low-level skip, όχι απαραίτητα την ακριβή διαμόρφωση του paper.
+- Xu et al., PIDNet, CVPR 2023, https://openaccess.thecvf.com/content/CVPR2023/html/Xu_PIDNet_A_Real-Time_Semantic_Segmentation_Network_Inspired_by_PID_Controllers_CVPR_2023_paper.html : αποδοτική real-time αρχιτεκτονική. Η προηγούμενη δική μας υλοποίηση από scratch και main head μόνο δεν αναπαράγει το πλήρες training του paper.
+- Chabros et al., WalkScapes, Applied Sciences 16(19), 9781, 2026, https://doi.org/10.3390/app16199781 : 13 αρχιτεκτονικές, 1503 εικόνες, επίσημα 1057/224/222, 12 κλάσεις benchmark. Αναφέρουν pretrained Cityscapes, 1100 epochs και RTX 5000 Ada, περίπου 3 ημέρες ανά μοντέλο. SegNeXt-MSCAN-B 76.6% mIoU, RTFormer-Base 74.2%, FCN-UHRNet-W48 70.0%. Διαφορετική ταξινόμηση, γεωμετρία και test set από τα πιλοτικά Hermes· όχι άμεση σύγκριση. Το domain gap από οδική σε πεζοδρομιακή οπτική τεκμηριώνει ανάγκη fine-tuning.
+- Neuhold et al., Mapillary Vistas, ICCV 2017, https://doi.org/10.1109/ICCV.2017.534 : 25000 εικόνες, 66 αρχικές κλάσεις. Κάλυψη πιο λεπτομερών αστικών στοιχείων. Απαιτείται επίσημη πρόσβαση και αντιστοίχιση του σωστού label version.
+- DELTA, Sensors 24(12), 3863, 2024, https://doi.org/10.3390/s24123863 : πολυτροπική αντίληψη πεζοδρομίων με RGB και LiDAR, χρήση SegFormer.
+- Deep Learning-Based NMPC for Local Motion Planning of Last-Mile Delivery Robot, 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9655314/ : συνδυασμός segmentation και τοπικού σχεδιασμού κίνησης. Τα συνθετικά πειράματα εκεί δεν υποκαθιστούν αξιολόγηση σε πραγματικές φωτογραφίες.
+- ROS 2 Jazzy / Gazebo Harmonic / Nav2: https://docs.nav2.org/jazzy/configuration_and_development/first_time_robot_setup_guide/gazebo/ και https://gazebosim.org/docs/harmonic/ros_installation/ .
+
+## 2. Dataset και manual annotation
+
+Ελάχιστες απαιτούμενες κλάσεις: δρόμος, πεζοδρόμιο, πεζός, αυτοκίνητο, σηματοδότης, διάβαση. WalkScapes καλύπτει δρόμο/πεζοδρόμιο/πεζό/γενικά οχήματα/διάβαση αλλά όχι διακριτό σηματοδότη. Η εσωτερική κλάση car συγχωνεύει vehicle/train, όχι αυτοκίνητα μόνο. Το Cityscapes έχει traffic light και car, όχι ξεχωριστή διάβαση. Τα Mapillary Vistas και segments/sidewalk-semantic (https://huggingface.co/datasets/segments/sidewalk-semantic) είναι υποψήφια για την κάλυψη και των έξι, με πρόσβαση βάσει άδειας. Δεν ισχυριζόμαστε ότι η αναγνώριση όλων έχει επιβεβαιωθεί.
+
+Η λήψη WalkScapes επαληθεύει SHA-1 Git blob από pinned upstream. Διορθώθηκε η επιλογή JPEG: ο πλήρης κατάλογος έχει 1057 train, 224 val, 222 test. Τα παλιότερα πειράματα ήταν PNG-only. Διατηρούμε επίσημο split, δεν μπερδεύουμε διαδοχικά frames. Για δεδομένα του δικού μας ρομπότ: opt-in camera logging με ROS, metadata (διαδρομή, κάμερα, ύψος, φωτισμός), διαχωρισμός ανά session/route, ανθρώπινη επισήμανση σε CVAT, δεύτερος έλεγχος δείγματος. Σαφές ignore=255 για αμφίβολα pixels. Δεν έχουμε φυσική κάμερα Hermes ή ανθρώπινα annotations από αυτήν. Τα simulator frames είναι ξεχωριστά, όχι πραγματικές φωτογραφίες. Καμία ταυτοποίηση/παρακολούθηση ατόμων σε WalkScapes, μη εμπορική χρήση.
+
+## 3. Επιλογή και εκπαίδευση
+
+Προηγούμενο πιλοτικό πρωτόκολλο 128/32/32, 192x320, 8 epochs, seed 42, CPU. Νέα κατεύθυνση: πλήρες dataset, υψηλότερη ανάλυση, pretrained B0/B2, weighted CE + Dice, rare-image sampling, cosine LR, checkpoint selection αποκλειστικά στο validation. Πρωτόκολλο GPU με 512x1024, 100 epochs ως ανώτατο όριο, early stopping, seeds 42/43/44, AMP και ρητή απαίτηση CUDA. Οι ρυθμίσεις είναι αρχικές ερευνητικές επιλογές και όχι εγγυημένο optimum. Η επιλογή μεταξύ B0 και B2 βασίζεται στην επαλήθευση· το test χρησιμοποιείται μετά το πάγωμα επιλογών. Δεν διαθέτουμε αυτήν τη στιγμή επιβεβαιωμένο GPU runner. Τα CPU workflows παραμένουν ξεχωριστά. Προτεινόμενη μελλοντική επέκταση: SegNeXt/RTFormer, με επίσημα pretrained checkpoints και ελεγμένη αναπαραγωγή· δεν έχει υλοποιηθεί η εκπαίδευσή τους εδώ.
+
+## 4. Αξιολόγηση
+
+IoU=TP/(TP+FP+FN), precision=TP/(TP+FP), recall=TP/(TP+FN), Dice=2TP/(2TP+FP+FN). mIoU: αριθμητικός μέσος των IoU με δηλωμένο σύνολο κλάσεων. Αναφέρονται υποστήριξη ανά κλάση, confusion matrix, p50/p95 latency, FPS, hardware, ανάλυση, batch=1. Σπάνιες κατηγορίες δεν αποκρύπτονται· κλάσεις χωρίς GT δηλώνονται ως μη επικυρωμένες. Οι μετρήσεις inference CPU δεν είναι end-to-end ROS latency ούτε επιδόσεις Jetson. Αξιολόγηση σε ανεξάρτητα σύνολα και πολλαπλά seeds· οι 32 παλιές test εικόνες έχουν ήδη εξεταστεί, άρα νέα βελτιστοποίηση μόνο στο validation και τελικός έλεγχος σε νέο ανεξάρτητο dataset.
+
+Πραγματικά πιλοτικά mIoU σε εννέα κοινές κλάσεις: SegFormer B0 59.79%, DeepLabV3+ 60.68%, LR-ASPP 37.20%, PIDNet scratch 24.15%, pretrained baseline 29.14%. SegFormer person recall 48.55%: ανεπαρκής για ασφαλή λειτουργία. Τα πλήρη JSON/figures και τα source-run links βρίσκονται στο experiments/results. Δεν διαγράφουμε ανεπιθύμητα αποτελέσματα. Το νέο evaluation.visualize_test παράγει σταθερό, μη επιλεγμένο με βάση την ακρίβεια δείγμα panels RGB/GT/prediction/error τοπικά, με hashes και manifest. Απαιτεί πραγματικό checkpoint και dataset, δεν παράγει εικόνες εκτίμησης χωρίς inference.
+
+## 6. Πιλοτική ενσωμάτωση ROS 2 και προσομοίωση
+
+Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic. URDF differential drive, RGB-D, LiDAR, IMU, odometry, GNSS simulation, TF, ros_gz_bridge, slam_toolbox, EKF, Nav2, collision monitor, ανεξάρτητο software E-stop. Η semantic mask προβάλλεται σε aligned βάθος και semantic occupancy grid. Geometry-only Nav2 στόχοι πέρασαν, παραγόμενος SLAM map και EKF integration πέρασαν, pretrained RGB-D runtime πέρασε. Τα πραγματικά dataset RGB frames μπορούν να αναπαραχθούν μέσω ROS 2 με timestamps και να αξιολογηθούν έναντι GT χωρίς κατασκευή ψεύτικου βάθους. Εκκρεμεί επαλήθευση fine-tuned ROS replay, πλήρους αποστολής, semantic-aware navigation, πλήρους dataset, φυσικού bag audit και simulation recording. Hardware δεν είναι διαθέσιμο. Οι εντολές είναι για απομονωμένη προσομοίωση, όχι δημόσιο δρόμο.
+
+Εκτέλεση: βλ. Makefile, docs/runbook.md, docs/real_data_ros.md, docs/simulation_dataset.md. GPU validation: bash scripts/research_gpu.sh /private/processed_dataset 100 2. Μετά από πάγωμα συνταγής, evaluation.evaluate --split test και evaluation.visualize_test σε εγκεκριμένο ανεξάρτητο test set. Πριν από φυσική λειτουργία απαιτούνται βαθμονόμηση και ανεξάρτητες δοκιμές ασφαλείας. Αυτή είναι εξελισσόμενη αναφορά με τεκμηριωμένα αποτελέσματα, όχι δήλωση πλήρους επικύρωσης.
+
+### Ενιαία παρουσίαση
+`make demo-mapping CHECKPOINT=/absolute/private/checkpoint.pt` εκκινεί τη νέα ενιαία προσομοίωση, παρακολούθηση και logging. Εκκρεμεί runtime test του συνδυασμένου demo. Μετράμε p50/p95 processing time, wall RGB/mask rates και ποσοστό αβέβαιων pixels, όχι υποθετικά FPS. Η τοπική επαλήθευση της λήψης JPEG πέρασε 16/16 ελέγχους (βλ. experiments/results/local_full_formats_tests.json).

@@ -123,3 +123,6 @@ No autonomous operation in public spaces, no real motor activation, no pedestria
 [Gazebo multimodal rosbag dataset capture](docs/simulation_dataset.md): isolated simulator-generated RGB-D, LiDAR, IMU, GNSS and odometry recording, distinct from physical data and labeled WalkScapes photographs.
 
 [Pedestrian-focused model improvement](docs/pedestrian_improvement.md): validation-only controlled recipe comparison with training-only class balance and rare-image sampling. New accuracy claims require completed runs.
+
+## Thesis research protocol (Greek)
+[Ερευνητικό πρωτόκολλο και βιβλιογραφία](docs/research_protocol_el.md) follows the requested thesis sections; includes observed results, explicit gaps, GPU validation and real-image visual evaluation. SegFormer-B2 support is experimental until verified.
