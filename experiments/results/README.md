@@ -36,3 +36,5 @@ Not a representative accuracy or embedded-performance benchmark; only two evalua
 
 ## Local exact-source tests: provenance and map encoding
 Seven pure Python tests passed (7/7), using byte-identical copies of the five files from commit 2f4b1d7, verified against their Git blob hashes. See [local_provenance_map_tests.json](local_provenance_map_tests.json) for file identities and test scope. This verifies hash-change detection, repeated-seed summary/rejection checks, occupancy-grid orientation, invalid data rejection and preservation of unknown occupancy. No live ROS map export or new training run is established by these tests.
+
+PIDNet real-image run 49518604166 failed at dataset tree acquisition (HTTP 403 rate limit exceeded), before training. The subsequent workflow passes the standard read-only GitHub Actions token to the API request; no model result is inferred from this failure.

@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 90
     env:
       OMP_NUM_THREADS: '2'
+      GITHUB_TOKEN: ${{ github.token }}
       TRAIN_IMAGES: ${{ inputs.train_images || '128' }}
       VAL_IMAGES: ${{ inputs.val_images || '32' }}
       TEST_IMAGES: ${{ inputs.test_images || '32' }}
@@ -45,7 +46,7 @@ jobs:
       - name: Matched protocol training
         run: |
           for model in segformer lraspp deeplabv3plus; do
-            python -m training.train --data /tmp/walkscapes --model "$model" --height 192 --width 320 --epochs "$EPOCHS" --batch 4 --dice-weight .3 --out "/tmp/$model.pt" | tee "results/$model-training.txt"
+            python -m training.train --data /tmp/walkscapes --model "$model" --height 192 --width 320 --epochs "$EPOCHS" --batch 4 --dice-weight .3 --selection union --out "/tmp/$model.pt" | tee "results/$model-training.txt"
             python -m evaluation.evaluate --data /tmp/walkscapes --checkpoint "/tmp/$model.pt" | tee "results/$model.json"
           done
       - uses: actions/upload-artifact@v4

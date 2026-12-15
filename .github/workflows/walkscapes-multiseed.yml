@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 350
     env:
       OMP_NUM_THREADS: '2'
+      GITHUB_TOKEN: ${{ github.token }}
       TRAIN_IMAGES: ${{ inputs.train_images }}
       VAL_IMAGES: ${{ inputs.val_images }}
       TEST_IMAGES: ${{ inputs.test_images }}

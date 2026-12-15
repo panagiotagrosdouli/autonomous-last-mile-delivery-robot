@@ -1,10 +1,17 @@
 name: Hermes validation
 on:
   push:
+    paths-ignore:
+      - '**/*.md'
+      - 'experiments/results/**'
+      - 'docs/**'
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: hermes-ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   unit:
     runs-on: ubuntu-24.04

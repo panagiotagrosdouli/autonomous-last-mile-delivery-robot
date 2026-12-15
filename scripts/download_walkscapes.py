@@ -1,7 +1,9 @@
 """Acquire the authors' public anonymized pedestrian dataset for noncommercial research.
 Uses a pinned Git tree and author-defined splits, verifies each downloaded blob.
 No raw data are published by this project."""
-import argparse, concurrent.futures, hashlib, io, json, random, time
+import argparse, concurrent.futures, hashlib, io, json, os, random, time
+from urllib.error import HTTPError
+from urllib.parse import urlparse
 from pathlib import Path
 from urllib.request import Request,urlopen
 import numpy as np
@@ -12,9 +14,21 @@ REPO='KNSyNAPS-org/walkscapes-dataset-data'
 REV='938f6ab86028e51a66cc4196a432c055e1fb981c'
 MAP={'0':'road','1':'sidewalk','2':'obstacle','3':'obstacle','4':'other','5':'sky','6':'person','7':'car','8':'vegetation','9':'other','10':'crosswalk','11':'obstacle','12':'car','13':'other','255':'ignore'}
 def fetch(url):
+    headers={'User-Agent':'Hermes-academic-research'}
+    # Send the optional read-only Actions token ONLY to the API host, never raw image URLs.
+    if urlparse(url).hostname=='api.github.com':
+        token=os.environ.get('GITHUB_TOKEN')
+        if token: headers['Authorization']='Bearer '+token
+        headers['Accept']='application/vnd.github+json'
+        headers['X-GitHub-Api-Version']='2022-11-28'
     for attempt in range(3):
         try:
-            with urlopen(Request(url,headers={'User-Agent':'Hermes-academic-research'}),timeout=90) as r: return r.read()
+            with urlopen(Request(url,headers=headers),timeout=90) as r: return r.read()
+        except HTTPError as exc:
+            if exc.code in (401,403,429):
+                raise RuntimeError(f'GitHub access/rate limit ({exc.code}); use authorized read-only access or retry after the provider reset. No images were substituted.') from exc
+            if exc.code<500 or attempt==2:raise
+            time.sleep(2**attempt)
         except OSError:
             if attempt==2:raise
             time.sleep(2**attempt)

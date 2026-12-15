@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 60
     env:
       OMP_NUM_THREADS: '2'
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,7 +27,7 @@ jobs:
           cp /tmp/walkscapes/source.json results/data_manifest.json
           python -m scripts.audit_dataset --data /tmp/walkscapes | tee results/class_coverage.json
       - run: |
-          python -m training.train --data /tmp/walkscapes --model pidnet --scratch --height 192 --width 320 --epochs 8 --batch 4 --dice-weight .3 --seed 42 --out /tmp/pidnet.pt | tee results/pidnet-training.txt
+          python -m training.train --data /tmp/walkscapes --model pidnet --scratch --height 192 --width 320 --epochs 8 --batch 4 --dice-weight .3 --selection union --seed 42 --out /tmp/pidnet.pt | tee results/pidnet-training.txt
           python -m evaluation.evaluate --data /tmp/walkscapes --checkpoint /tmp/pidnet.pt | tee results/pidnet.json
       - uses: actions/upload-artifact@v4
         if: always()

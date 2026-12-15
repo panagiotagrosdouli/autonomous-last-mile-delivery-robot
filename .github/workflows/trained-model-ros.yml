@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 90
     env:
       OMP_NUM_THREADS: '2'
+      GITHUB_TOKEN: ${{ github.token }}
     defaults:
       run:
         shell: bash
