@@ -31,6 +31,23 @@ def main():
             plugins.insert(plugins.index('inflation_layer') if 'inflation_layer' in plugins else len(plugins),'semantic_grid_layer')
             params['semantic_grid_layer']={'plugin':'hermes_semantic_costmap::SemanticLayer','enabled':True,'topic':'/perception/semantic_grid','timeout':.5}
             params['global_frame']='odom'
+    # Match the Hermes TF tree and the independent final velocity gate.
+    if 'amcl' in config:
+        amcl=config['amcl']['ros__parameters']
+        amcl.update({'base_frame_id':'base_link','odom_frame_id':'odom','global_frame_id':'map','scan_topic':'/scan'})
+    if 'collision_monitor' in config:
+        config['collision_monitor']['ros__parameters'].update({'base_frame_id':'base_link','odom_frame_id':'odom','cmd_vel_out_topic':'/cmd_vel_requested'})
+    if 'velocity_smoother' in config:
+        config['velocity_smoother']['ros__parameters'].update({'max_velocity':[.25,0.,.5],'min_velocity':[0.,0.,-.5],'max_accel':[.5,0.,1.],'max_decel':[-.5,0.,-1.]})
+    if 'controller_server' in config:
+        controller=config['controller_server']['ros__parameters']
+        controller.update({'controller_frequency':15.,'costmap_update_timeout':1.})
+        controller['progress_checker'].update({'required_movement_radius':.12,'movement_time_allowance':25.})
+        # Keep MPPI on the standard Jazzy defaults, with a CPU-friendly, low-speed envelope.
+        follow=controller.get('FollowPath',{})
+        if 'MPPIController' in follow.get('plugin',''):
+            follow.update({'vx_max':.25,'vx_min':0.,'vy_max':0.,'wz_max':.5,'batch_size':600,'visualize':False,'ax_max':.5,'ax_min':-.5,'az_max':1.})
+            follow['CostCritic']['consider_footprint']=True
     for node in ('controller_server','behavior_server','velocity_smoother','collision_monitor'):
         if node in config: config[node]['ros__parameters']['enable_stamped_cmd_vel']=False
     dest=Path(a.out); dest.parent.mkdir(parents=True,exist_ok=True); dest.write_text(yaml.safe_dump(config,sort_keys=False))

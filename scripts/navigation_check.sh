@@ -22,4 +22,7 @@ for i in $(seq 1 60); do
 done
 ros2 topic info /cmd_vel --verbose >results/cmd_vel_publishers.txt
 ros2 topic info /cmd_vel_requested --verbose >results/requested_publishers.txt
+# Fail on an unexpected publisher that could bypass the final software gate.
+grep -q 'Publisher count: 1' results/cmd_vel_publishers.txt
+grep -q 'Node name: safety' results/cmd_vel_publishers.txt
 python3 -m scripts.navigation_trial --simulation-only --out results/navigation_trial.json
