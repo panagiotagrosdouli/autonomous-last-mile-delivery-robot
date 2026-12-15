@@ -1,0 +1,8 @@
+epoch=1 val_mIoU=0.0839 selection=union
+epoch=2 val_mIoU=0.1002 selection=union
+epoch=3 val_mIoU=0.1131 selection=union
+epoch=4 val_mIoU=0.1212 selection=union
+epoch=5 val_mIoU=0.1206 selection=union
+epoch=6 val_mIoU=0.1305 selection=union
+epoch=7 val_mIoU=0.1339 selection=union
+epoch=8 val_mIoU=0.1461 selection=union
