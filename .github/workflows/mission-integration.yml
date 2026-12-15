@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/mission-integration.yml'
       - 'scripts/delivery_mission_trial.py'
+      - 'scripts/mission_odometry.py'
+      - 'ros2_ws/src/hermes_robot/hermes_robot/mission_supervisor.py'
 permissions:
   contents: read
 jobs:
