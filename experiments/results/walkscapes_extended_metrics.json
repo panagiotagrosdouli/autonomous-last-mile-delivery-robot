@@ -1,0 +1,60 @@
+{
+  "scope": "Recomputed from existing observed confusion matrices, no additional inference. No image-level confidence interval can be recovered from aggregate matrices.",
+  "results": [
+    {
+      "source": "walkscapes_matched_baseline.json",
+      "source_blob": "03d22e21f66ae7c71655059193fec86efd8ad588",
+      "model": "segformer_cityscapes_baseline",
+      "pixels": 1903534,
+      "pixel_accuracy": 0.46948412794307853,
+      "mean_pixel_accuracy_gt_present": 0.4606115082059092,
+      "miou_gt_present": 0.29140569199095634,
+      "person_recall": 0.17308877928483354,
+      "person_iou": 0.1415070564516129
+    },
+    {
+      "source": "walkscapes_segformer.json",
+      "source_blob": "5c9bba59286e0a8abe9cfb81606e26120928d38f",
+      "model": "segformer",
+      "pixels": 1903534,
+      "pixel_accuracy": 0.8301895316815986,
+      "mean_pixel_accuracy_gt_present": 0.6951839772464659,
+      "miou_gt_present": 0.5978942681971773,
+      "person_recall": 0.4855117139334155,
+      "person_iou": 0.45844855188473294
+    },
+    {
+      "source": "walkscapes_lraspp.json",
+      "source_blob": "80d274cd0171caaf39b488863db2cd4d71acad7a",
+      "model": "lraspp",
+      "pixels": 1903534,
+      "pixel_accuracy": 0.6933109679154668,
+      "mean_pixel_accuracy_gt_present": 0.49884122157075933,
+      "miou_gt_present": 0.3719994394913517,
+      "person_recall": 0.19266337854500618,
+      "person_iou": 0.026325765553262288
+    },
+    {
+      "source": "walkscapes_deeplabv3plus.json",
+      "source_blob": "c7246179b8b9c14d08ad612c621987002526469a",
+      "model": "deeplabv3plus",
+      "pixels": 1903534,
+      "pixel_accuracy": 0.8153298023570895,
+      "mean_pixel_accuracy_gt_present": 0.7297757001432731,
+      "miou_gt_present": 0.6068330950428756,
+      "person_recall": 0.5892416769420469,
+      "person_iou": 0.38706084843575983
+    },
+    {
+      "source": "walkscapes_pidnet.json",
+      "source_blob": "5a265948d3936463cf6e589531525b5f0dfce8f8",
+      "model": "pidnet",
+      "pixels": 1903534,
+      "pixel_accuracy": 0.5672202335235409,
+      "mean_pixel_accuracy_gt_present": 0.35787286655046857,
+      "miou_gt_present": 0.24149148358994635,
+      "person_recall": 0,
+      "person_iou": 0
+    }
+  ]
+}

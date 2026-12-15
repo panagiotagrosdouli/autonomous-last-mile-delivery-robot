@@ -1,0 +1,10 @@
+{
+  "scope": "Pure Python NumPy tests on constructed confusion-matrix fixtures; not real dataset inference",
+  "passed": 3,
+  "failed": 0,
+  "observed_output": "3 passed in 0.04s",
+  "source_blobs": {
+    "evaluation/scene_statistics.py": "c95dac797ac868052fc72750f3ac4e51df01afd5",
+    "tests/test_scene_statistics.py": "09c887dbc333bc2b258eef2bbd312724e279df3e"
+  }
+}
