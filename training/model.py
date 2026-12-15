@@ -4,13 +4,15 @@ from torch.nn import functional as F
 from .labels import CLASSES
 
 class SegFormer(nn.Module):
-    def __init__(self, pretrained=True):
+    def __init__(self, pretrained=True, variant='b0'):
         super().__init__()
         from transformers import SegformerForSemanticSegmentation, SegformerConfig
+        variants={'b0':('nvidia/segformer-b0-finetuned-cityscapes-512-1024',[2,2,2,2],[32,64,160,256],256),'b2':('nvidia/segformer-b2-finetuned-cityscapes-1024-1024',[3,4,6,3],[64,128,320,512],768)}
+        source,depths,hidden,decoder=variants[variant]
         if pretrained:
             # Transfer matching Cityscapes classifier channels as well as the encoder/decoder.
             from .labels import CITYSCAPES
-            self.net=SegformerForSemanticSegmentation.from_pretrained('nvidia/segformer-b0-finetuned-cityscapes-512-1024')
+            self.net=SegformerForSemanticSegmentation.from_pretrained(source)
             old=self.net.decode_head.classifier
             new=nn.Conv2d(old.in_channels,len(CLASSES),kernel_size=1)
             with torch.no_grad():
@@ -22,7 +24,7 @@ class SegFormer(nn.Module):
             self.net.decode_head.classifier=new
             self.net.config.num_labels=len(CLASSES)
         else:
-            self.net=SegformerForSemanticSegmentation(SegformerConfig(num_labels=len(CLASSES),depths=[2,2,2,2],hidden_sizes=[32,64,160,256],decoder_hidden_size=256))
+            self.net=SegformerForSemanticSegmentation(SegformerConfig(num_labels=len(CLASSES),depths=depths,hidden_sizes=hidden,decoder_hidden_size=decoder))
     def forward(self,x):
         return F.interpolate(self.net(pixel_values=x).logits,size=x.shape[-2:],mode='bilinear',align_corners=False)
 
@@ -85,6 +87,7 @@ class PIDNet(nn.Module):
 
 def build(name,pretrained=False):
     if name=='segformer': return SegFormer(pretrained)
+    if name=='segformer_b2': return SegFormer(pretrained,variant='b2')
     if name=='deeplabv3': return CNN()
     if name=='deeplabv3plus': return DeepLabV3Plus(pretrained)
     if name=='lraspp': return LightweightCNN(pretrained)

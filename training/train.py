@@ -13,13 +13,15 @@ from training.provenance import split_identity,runtime
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('--data',required=True); p.add_argument('--model',choices=['segformer','deeplabv3','deeplabv3plus','lraspp','pidnet'],default='segformer')
+    p.add_argument('--data',required=True); p.add_argument('--model',choices=['segformer','segformer_b2','deeplabv3','deeplabv3plus','lraspp','pidnet'],default='segformer')
     p.add_argument('--epochs',type=int,default=50); p.add_argument('--batch',type=int,default=4)
     p.add_argument('--height',type=int,default=512); p.add_argument('--width',type=int,default=1024)
     p.add_argument('--dice-weight',type=float,default=0.); p.add_argument('--lr',type=float,default=6e-5)
     p.add_argument('--scratch',action='store_true')
     p.add_argument('--selection',choices=['union','gt-present'],default='gt-present')
     p.add_argument('--deterministic',action='store_true')
+    p.add_argument('--require-cuda',action='store_true')
+    p.add_argument('--amp',action='store_true')
     p.add_argument('--balanced-ce',action='store_true')
     p.add_argument('--person-boost',type=float,default=1.)
     p.add_argument('--cosine-lr',action='store_true')
@@ -33,6 +35,8 @@ def main():
     provenance={'train':split_identity(a.data,'train'),'val':split_identity(a.data,'val'),'runtime':runtime(),'config':vars(a).copy()}
     provenance['config'].pop('data');provenance['config'].pop('out')
     dev='cuda' if torch.cuda.is_available() else 'cpu'
+    if (a.require_cuda or a.amp) and dev!='cuda':raise RuntimeError('CUDA required; refusing silent CPU fallback')
+    scaler=torch.amp.GradScaler('cuda',enabled=a.amp)
     if a.patience<1 or not np.isfinite(a.person_boost) or a.person_boost<1 or not 0<=a.person_selection_weight<=1:raise ValueError('Invalid balance or selection settings')
     ds=SegDataset(a.data,'train',(a.height,a.width));sampler=None;weight=None
     if a.balanced_ce or a.person_boost>1:
@@ -56,9 +60,14 @@ def main():
         for x,y in train:
             x,y=x.to(dev),y.to(dev)
             if not (y!=IGNORE).any(): continue
-            opt.zero_grad(); loss=segmentation_loss(model(x),y,IGNORE,a.dice_weight,weight)
+            opt.zero_grad(set_to_none=True)
+            with torch.autocast(device_type=dev,enabled=a.amp):
+                loss=segmentation_loss(model(x),y,IGNORE,a.dice_weight,weight)
             if not torch.isfinite(loss):raise RuntimeError('Nonfinite training loss')
-            loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(),1.0,error_if_nonfinite=True) if a.balanced_ce else None; opt.step()
+            scaler.scale(loss).backward()
+            if a.balanced_ce:
+                scaler.unscale_(opt);torch.nn.utils.clip_grad_norm_(model.parameters(),1.0,error_if_nonfinite=not a.amp)
+            scaler.step(opt);scaler.update()
         model.eval(); cm=np.zeros((len(CLASSES),len(CLASSES)),dtype=np.int64)
         with torch.inference_mode():
             for x,y in val: cm+=confusion(y.numpy(),model(x.to(dev)).argmax(1).cpu().numpy(),len(CLASSES))
