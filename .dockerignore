@@ -17,3 +17,4 @@ experiments/*
 !experiments/results/
 experiments/results/*
 !experiments/results/validation18/
+!experiments/results/full_cpu/

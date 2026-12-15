@@ -22,7 +22,7 @@ class Supervisor(Node):
         if not math.isfinite(self.goal_timeout) or self.goal_timeout<=0:raise ValueError('Invalid goal timeout')
         self.goal_deadline=math.inf
         self.state=State.IDLE;self.battery=float('nan');self.battery_stamp=-math.inf;self.stopped=False
-        self.handle=None;self.pending=False;self.return_pending=False
+        self.goal_handle=None;self.pending=False;self.return_pending=False
         self.client=ActionClient(self,NavigateToPose,'navigate_to_pose')
         self.state_pub=self.create_publisher(String,'/delivery/state',10)
         self.stop_pub=self.create_publisher(Bool,'/estop',10)
@@ -52,9 +52,9 @@ class Supervisor(Node):
     def halt(self):
         self.state=State.STOPPED;self.stopped=True;self.return_pending=False
         self.stop_pub.publish(Bool(data=True))
-        if self.handle is not None:self.handle.cancel_goal_async()
+        if self.goal_handle is not None:self.goal_handle.cancel_goal_async()
     def send(self,state):
-        if self.pending or self.handle is not None or not self.client.server_is_ready():self.halt();return
+        if self.pending or self.goal_handle is not None or not self.client.server_is_ready():self.halt();return
         self.state=state;self.pending=True;self.goal_deadline=time.monotonic()+self.goal_timeout
         prefix='goal' if state==State.DELIVERING else 'home'
         goal=NavigateToPose.Goal();goal.pose.header.frame_id='map';goal.pose.header.stamp=self.get_clock().now().to_msg()
@@ -62,13 +62,13 @@ class Supervisor(Node):
         self.client.send_goal_async(goal).add_done_callback(self.accepted)
     def accepted(self,future):
         self.pending=False
-        try:self.handle=future.result()
+        try:self.goal_handle=future.result()
         except Exception:self.halt();return
-        if not self.handle.accepted:self.handle=None;self.halt();return
-        self.handle.get_result_async().add_done_callback(self.done)
-        if self.stopped or self.return_pending:self.handle.cancel_goal_async()
+        if not self.goal_handle.accepted:self.goal_handle=None;self.halt();return
+        self.goal_handle.get_result_async().add_done_callback(self.done)
+        if self.stopped or self.return_pending:self.goal_handle.cancel_goal_async()
     def done(self,future):
-        self.handle=None;self.goal_deadline=math.inf
+        self.goal_handle=None;self.goal_deadline=math.inf
         if self.stopped:return
         try:status=future.result().status
         except Exception:self.halt();return
@@ -81,14 +81,14 @@ class Supervisor(Node):
     def tick(self):
         self.state_pub.publish(String(data=self.state.value))
         if self.state not in (State.DELIVERING,State.WAIT_HANDOFF,State.RETURNING):return
-        if (self.pending or self.handle is not None) and time.monotonic()>self.goal_deadline:
+        if (self.pending or self.goal_handle is not None) and time.monotonic()>self.goal_deadline:
             self.get_logger().error('Navigation goal deadline exceeded');self.halt();return
         action=battery_action(self.state,self.battery,self.fresh(),self.stopped)
         if action=='stop':self.halt()
         elif action=='return' and not self.return_pending:
-            if self.pending or self.handle is not None:
+            if self.pending or self.goal_handle is not None:
                 self.return_pending=True
-                if self.handle is not None:self.handle.cancel_goal_async()
+                if self.goal_handle is not None:self.goal_handle.cancel_goal_async()
             else:self.send(State.RETURNING)
 def main():
     rclpy.init();n=Supervisor()

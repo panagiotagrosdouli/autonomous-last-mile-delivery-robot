@@ -1,0 +1,43 @@
+{
+  "repo": "KNSyNAPS-org/walkscapes-dataset-data",
+  "revision": "938f6ab86028e51a66cc4196a432c055e1fb981c",
+  "license": "CC BY-NC 4.0",
+  "attribution": "WalkScapes Dataset, \u00a9 2026 Kacper Chabros et al.; DOI 10.3390/app16199781",
+  "modifications": "13-class mapping, maximum side 1024, full official splits",
+  "mapping": {
+    "0": "road",
+    "1": "sidewalk",
+    "2": "obstacle",
+    "3": "obstacle",
+    "4": "other",
+    "5": "sky",
+    "6": "person",
+    "7": "car",
+    "8": "vegetation",
+    "9": "other",
+    "10": "crosswalk",
+    "11": "obstacle",
+    "12": "car",
+    "13": "other",
+    "255": "ignore"
+  },
+  "formats": "all",
+  "max_side": 1024,
+  "split_manifests": {
+    "train": {
+      "count": 1057,
+      "jpg_images": 722,
+      "canonical_sha256": "24d986cc6113822b296fdbbcb25e43c6464afa9a760e3191be58a5a6946ddd84"
+    },
+    "val": {
+      "count": 224,
+      "jpg_images": 158,
+      "canonical_sha256": "e9752091fd1ace117cb46e8860a616f4692b4701cbc1ed6a2c4116a9a35d0383"
+    },
+    "test": {
+      "count": 222,
+      "jpg_images": 151,
+      "canonical_sha256": "0ce6b4029b2f62b713dd37ac36a8165de78975aba7777b06dc88b1a914440273"
+    }
+  }
+}

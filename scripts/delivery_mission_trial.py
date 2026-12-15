@@ -6,17 +6,22 @@ import rclpy
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from nav_msgs.msg import Odometry
+from sensor_msgs.msg import BatteryState
 from std_msgs.msg import Bool,String
 from std_srvs.srv import Trigger
 
 class MissionTrial(Node):
     def __init__(self):
         super().__init__('delivery_mission_trial',parameter_overrides=[Parameter('use_sim_time',value=True)])
+        self.battery_at=-math.inf
+        self.create_subscription(BatteryState,'/battery_state',self.battery,10)
         self.stationary=0;self.stamp=0;self.state=None;self.states=[];self.pose=None;self.speed=None;self.travel=0.
         self.create_subscription(String,'/delivery/state',self.on_state,10)
         self.create_subscription(Odometry,'/odom',self.odom,10)
         self.stop=self.create_publisher(Bool,'/estop',10)
         self.mission_clients={name:self.create_client(Trigger,'/delivery/'+name) for name in ('start','handoff_complete','cancel')}
+    def battery(self,msg):
+        self.battery_at=time.monotonic() if .25<msg.percentage<=1 else -math.inf
     def on_state(self,msg):
         if msg.data!=self.state:self.states.append(msg.data)
         self.state=msg.data
@@ -52,8 +57,8 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--simulation-only',action='store_true',required=True);p.add_argument('--operator',action='store_true');p.add_argument('--cancel-active',action='store_true');p.add_argument('--out',required=True);a=p.parse_args()
     rclpy.init();n=MissionTrial();report={'success':False};start=time.monotonic()
     try:
-        n.wait(lambda:n.state=='idle' and n.pose is not None and n.get_clock().now().nanoseconds>0,30,'simulation readiness')
-        # Allow battery discovery and confirm an explicitly started mission.
+        n.wait(lambda:n.state=='idle' and time.monotonic()-n.battery_at<2 and n.pose is not None and n.get_clock().now().nanoseconds>0,30,'simulation readiness')
+        # Confirm actual fresh odometry before the explicit start.
         n.settled()
         initial=n.pose;initial_travel=n.travel
         n.request('start');n.wait_state('delivering')

@@ -1,0 +1,13 @@
+{
+  "run": 49524159411,
+  "commit": "d23e0733b16acd34d3b35a48cff3a30fb6f81469",
+  "job": 152471232498,
+  "artifact": 16872814633,
+  "success": false,
+  "states": [],
+  "wall_duration_s": 30.001044008999997,
+  "error": "Timeout: simulation readiness, state=None",
+  "mission_log": "AttributeError: handle cannot be modified after node creation",
+  "diagnosis": "Mission supervisor attempted to overwrite Node.handle on startup. No delivery goal was sent.",
+  "fix": "Use goal_handle. Regression test scans ROS node assignments. Runtime acceptance pending."
+}
