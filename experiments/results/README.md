@@ -47,3 +47,5 @@ Six new acquisition regression cases passed locally, plus the previous seven map
 
 ## Successful full SLAM/EKF/motion integration retry
 [Run 49517875684](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49517875684) passed, including actual map export. Odometry travel 0.35325 m, all seven Boolean safety checks passed, observed map 463 x 45 cells at 0.05 m resolution (6699 free, 164 occupied, 13972 unknown). See [slam_ekf_motion_verified.json](slam_ekf_motion_verified.json). Original map files and logs are in the [run artifact](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49517875684/artifacts/16869805322). This corrects the earlier map-export failure; no claim of real sensor or absolute mapping accuracy.
+
+The original observed SLAM map artifact was additionally inspected offline: its legacy gray value 205 would decode as free at threshold 0.25. A cell-preserving corrected PNG/YAML derivative and source hashes are archived in [maps](maps/README.md). Decoded cell counts were verified locally; no new map-server runtime test claimed.
