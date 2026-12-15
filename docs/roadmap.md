@@ -1,18 +1,23 @@
 # Implementation and validation status
-| Module | Source status | Runtime validation |
+| Module | Source status | Verified evidence |
 |---|---|---|
-| ROS/Gazebo/URDF/bridges | initial source | pending |
-| LiDAR, IMU, RGB-D, GNSS, TF | simulated configuration | pending |
-| SLAM, EKF, Nav2, mission | launch/config/action | pending |
-| SegFormer, DeepLabV3, LR-ASPP, PIDNet-S | training adapters (PIDNet external) | pending |
-| Data conversion, grouped split, audit | source and unit tests | pending execution |
-| Detection, tracking, overlay, traversability | source and unit tests | pending |
-| Semantic obstacle cloud and optional Nav2 layer | experimental | pending |
-| Software gate, battery gate, kinematics | source and unit tests | pending |
-| ONNX export | source | pending |
-| Hardware sizing and motor firmware | provisional bench reference | pending component selection |
-| Mock ros2_control, rolling semantic grid, calibration and TensorRT benchmark scripts | source | pending |
-| Real datasets, annotated crosswalks, training, benchmarks | not acquired/run | blocked by data and compute |
-| Physical build, board-specific drivers, GNSS fusion, actual calibration, persistent semantic mapping, traffic-signal state | incomplete | pending |
-
-No public-road or unsupervised operation. No achieved metrics reported.
+| ROS Python package and C++ costmap | implemented | build passed at commit 715d523 |
+| Python tests / XML / URDF / YAML | implemented | 14 tests passed at first CI run; rerun latest |
+| Pretrained segmentation baseline | implemented | 10 real labeled images, mIoU 37.24%, exploratory only |
+| Training pipeline | implemented | synthetic end-to-end smoke passed |
+| Gazebo sensors, headless integration | implemented | workflow pending |
+| LiDAR, IMU, RGB-D, simulated GNSS, TF | configuration | runtime pending |
+| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action | runtime pending |
+| SegFormer, DeepLabV3, LR-ASPP, PIDNet-S | adapters, PIDNet external | full comparison pending |
+| Dataset acquisition/conversion/audit/capture | implemented | pilot dataset download passed; robot annotations absent |
+| Detection, tracking, overlay, traversability | implemented | runtime pending |
+| Rolling/persistent semantic obstacle map and C++ layer | implemented | initial plugin build passed; latest runtime pending |
+| Traffic signal RGB heuristic | advisory only | no real accuracy validation |
+| Outdoor dual EKF + GNSS | opt-in template | unvalidated heading and hardware |
+| Software gate, battery gate, kinematics | implemented | pure tests passed previously |
+| ONNX/TensorRT benchmarks | scripts | actual edge device test pending |
+| Hardware sizing, motor firmware, serial telemetry | provisional bench reference | not physically tested |
+| Real model fine-tuning and independent evaluation | pilot workflow | final thesis experiment pending |
+| Physical construction, board-specific actuator interface, actual calibration, safety certification | not completed | hardware unavailable |
+ 
+No public-road or unsupervised operation. A green build does not prove robot performance. Review Actions and experiments/results before citing any result.

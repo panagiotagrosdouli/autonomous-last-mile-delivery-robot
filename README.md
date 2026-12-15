@@ -48,3 +48,14 @@ Unit tests: `python -m pytest tests`. No runtime-validation results are claimed 
 
 - [Mock ros2_control and simulated GNSS](docs/control_and_gnss.md)
 - [CI and validation gates](docs/validation.md)
+
+## Recent implementation and verified results
+- [Baseline experiment and metrics](experiments/results/README.md)
+- [Pilot fine-tuning](docs/pilot_training.md)
+- [Headless simulation](docs/simulation.md)
+- [Capture, traffic and persistent semantic mapping](docs/data_collection_and_mapping.md)
+- [Custom C++ semantic layer](docs/semantic_costmap.md)
+- [Outdoor GNSS and hardware bench](docs/outdoor_and_hardware.md)
+- [Thesis outline](docs/thesis_outline.md)
+
+[Latest validation matrix](docs/roadmap.md) · [GitHub Actions](../../actions). The initial ROS build and AI smoke test passed; physical integration remains unverified.

@@ -17,4 +17,5 @@ setup(name=package_name, version='0.1.0', packages=[package_name],
           'semantic_grid = hermes_robot.semantic_grid:main',
           'persistent_map = hermes_robot.persistent_map:main',
           'traffic_state = hermes_robot.traffic_state:main',
-          'capture = hermes_robot.capture:main']})
+          'capture = hermes_robot.capture:main',
+          'serial_bench = hermes_robot.serial_bench:main']})
