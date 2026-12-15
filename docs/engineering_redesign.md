@@ -1,0 +1,7 @@
+# Engineering redesign: phase 1
+Base: c7ff7011cd30018aa10af0b14297493f51c31d84. Previous research branches and results remain unchanged.
+- Data integrity: cross-split decoded pixel SHA-256 and dHash review candidates. Run python -m scripts.audit_leakage --data /private/data --training-only --out /private/leakage.json before selection. Full test audit is separate and should be handled by the final evaluator. No automated removal of near duplicates.
+- Perception: evaluation reports streaming top-label ECE and risk/coverage at fixed thresholds. No change to unfiltered IoU or to measured inference timer; softmax for calibration is outside the timer. These metrics do not establish safe robot operation.
+- Navigation: acceptance function counts missing planned trials as unsuccessful, reports a Wilson interval, and requires complete independent contact evidence for zero collisions. This is an analysis module, not a simulator contact sensor.
+- Known blockers: prior semantic Nav2 run 49521900082 failed with costmap timeout; real bag run 49521799720 passed its audit, not autonomous driving. Full GPU and independent robot-view annotations unavailable. The 95% target is not an achieved result.
+- Phase 2: integrate contact instrumentation and randomized independent scenes, audit TF/timing without weakening safety, compare B0/B2 and additional architectures with approved GPU/datasets, validate detection/instance segmentation/tracking against annotated labels, then hardware latency and physical safety.
