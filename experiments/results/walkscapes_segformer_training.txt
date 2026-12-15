@@ -1,0 +1,8 @@
+epoch=1 val_mIoU=0.2123
+epoch=2 val_mIoU=0.2480
+epoch=3 val_mIoU=0.2986
+epoch=4 val_mIoU=0.2983
+epoch=5 val_mIoU=0.3403
+epoch=6 val_mIoU=0.3637
+epoch=7 val_mIoU=0.4190
+epoch=8 val_mIoU=0.4221

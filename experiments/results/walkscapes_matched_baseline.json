@@ -306,5 +306,6 @@
   "note": "Baseline cannot predict crosswalk or curb separately.",
   "source_run": 49517031846,
   "source_commit": "1274421e99b17b5c750dda75ff6b5bd87551a612",
-  "dataset_revision": "938f6ab86028e51a66cc4196a432c055e1fb981c"
+  "dataset_revision": "938f6ab86028e51a66cc4196a432c055e1fb981c",
+  "test_manifest_canonical_sha256": "4b50b8ff29fd39236aa4d6b8acab3bdf99ec64a0b39c15225c26ab4170eb7097"
 }

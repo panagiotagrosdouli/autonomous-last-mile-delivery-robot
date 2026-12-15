@@ -30,3 +30,6 @@ Not a representative accuracy or embedded-performance benchmark; only two evalua
 
 ## Matched WalkScapes baseline
 [Run 49517031846](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49517031846) passed on 32 author test images at 192x320, CPU. mIoU 21.86% over classes with nonzero union; 29.14% on ground-truth-supported classes. Sidewalk IoU 19.72%, person 14.15%, crosswalk 0% (not represented as a separate Cityscapes class). The full observed confusion matrix, support and precision/recall are stored in walkscapes_matched_baseline.json. Traffic lights, curbs, bicycles and buildings lack separate ground-truth support in this mapped dataset. Verify exact test manifests before comparing fine-tuned results.
+
+## Completed larger real-image experiment
+[Matched WalkScapes comparison](walkscapes_comparison.md) contains the actual 128/32/32 experiment and three trained-model reports. Both run artifacts have exactly matching test manifests. Supported-class mIoU: baseline 29.14%, SegFormer 59.79%, LR-ASPP 37.20%, DeepLabV3+ 60.68%. These are preliminary single-seed results, not final robot-domain validation.
