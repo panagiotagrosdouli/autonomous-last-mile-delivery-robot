@@ -9,7 +9,14 @@ MODE="${1:-geometry}"
 if [[ "$MODE" != geometry && "$MODE" != mission ]]; then echo 'Expected geometry or mission'; exit 2; fi
 mkdir -p results
 python3 -m scripts.world_map --out /tmp/urban
-python3 -m scripts.nav2_config --simulation-initial-pose --out /tmp/hermes_nav2.yaml
+# Mission-only hypothesis: a delayed action acknowledgement, not a safety timeout.
+# Set HERMES_MISSION_BT_ACK_MS=baseline to reproduce the installed defaults.
+CONFIG_ARGS=()
+if [[ "$MODE" == mission && "${HERMES_MISSION_BT_ACK_MS:-2000}" != baseline ]]; then
+  CONFIG_ARGS+=(--bt-ack-timeout-ms "${HERMES_MISSION_BT_ACK_MS:-2000}")
+fi
+python3 -m scripts.nav2_config --simulation-initial-pose --out /tmp/hermes_nav2.yaml "${CONFIG_ARGS[@]}"
+cp /tmp/hermes_nav2.yaml results/nav2_generated.yaml
 ros2 launch hermes_robot simulation.launch.py headless:=true >results/gazebo.log 2>&1 &
 SIM=$!
 NAV=""; MISSION=""
@@ -24,6 +31,8 @@ for i in $(seq 1 45); do
   sleep 2
 done
 if [ "$active" != true ]; then echo 'Nav2 failed to activate'; exit 1; fi
+# Archive the effective runtime value alongside the generated YAML.
+timeout 10 ros2 param get /bt_navigator default_server_timeout >results/bt_ack_timeout.txt
 ros2 topic info /cmd_vel --verbose >results/cmd_vel_publishers.txt
 ros2 topic info /cmd_vel_requested --verbose >results/requested_publishers.txt
 # Fail on an unexpected publisher that could bypass the final software gate.
