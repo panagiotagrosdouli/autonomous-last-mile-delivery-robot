@@ -1,0 +1,23 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 50
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    drive_controller:
+      type: diff_drive_controller/DiffDriveController
+drive_controller:
+  ros__parameters:
+    left_wheel_names: ["left_joint"]
+    right_wheel_names: ["right_joint"]
+    wheel_separation: 0.5
+    wheel_radius: 0.12
+    publish_rate: 30.0
+    base_frame_id: base_link
+    odom_frame_id: odom
+    enable_odom_tf: true
+    open_loop: true
+    cmd_vel_timeout: 0.25
+    linear.x.max_velocity: 0.25
+    linear.x.min_velocity: 0.0
+    angular.z.max_velocity: 0.5
+    angular.z.min_velocity: -0.5

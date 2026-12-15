@@ -45,3 +45,6 @@ To run perception, activate the AI environment before building ROS packages (or 
 - [Experiment templates](experiments/README.md)
 
 Unit tests: `python -m pytest tests`. No runtime-validation results are claimed until CI and simulation logs are available.
+
+- [Mock ros2_control and simulated GNSS](docs/control_and_gnss.md)
+- [CI and validation gates](docs/validation.md)

@@ -2,7 +2,7 @@
 #include <Arduino.h>
 #include <math.h>
 const int PWM[2]={5,6}, DIR[2]={7,8}, ENC_A[2]={2,3}, ENC_B[2]={9,10};
-const int ESTOP=4, ENABLE=11; // active-high driver enable, external pull-down required
+const int ESTOP=4, ENABLE=11; // healthy LOW E-stop contact; active-high driver enable
 const float TICKS_PER_REV=1024.0f, MAX_RATE=3.0f, KP=20.0f, KI=8.0f;
 volatile long ticks[2]={0,0};
 long previous[2]={0,0}; float target[2]={0,0}, integral[2]={0,0};
