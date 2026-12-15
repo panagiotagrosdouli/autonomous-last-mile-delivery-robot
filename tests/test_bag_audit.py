@@ -10,3 +10,12 @@ def test_sensor_allowlist():
     with pytest.raises(ValueError):select_topics(types,['/cmd_vel'])
     with pytest.raises(ValueError):select_topics(types,['/motor/image'])
     with pytest.raises(ValueError):select_topics(types,['/scan','/scan'])
+
+
+def test_header_delays():
+    from scripts.hunter_headers import timing as headers
+    stats = headers([10,20,20,19,30],[11,21,31])
+    assert stats['duplicates']==stats['regressions']==1
+    assert stats['nearest_mti_p95_ms']==pytest.approx(1.8e-6)
+    with pytest.raises(ValueError):
+        headers([1],[])

@@ -31,7 +31,7 @@ class Detection(Node):
             if score>=self.get_parameter('threshold').value and name in ('person','car','truck','bus','bicycle','motorcycle','traffic light'):
                 detections.append({'box':box,'label':name,'score':score})
         stamp=msg.header.stamp
-        self.pub.publish(String(data=json.dumps({'stamp_ns':stamp.sec*10**9+stamp.nanosec,'frame_id':msg.header.frame_id,'tracks':self.tracker.update(detections)},allow_nan=False)))
+        self.pub.publish(String(data=json.dumps({'stamp_ns':stamp.sec*10**9+stamp.nanosec,'frame_id':msg.header.frame_id,'size':[msg.width,msg.height],'tracks':self.tracker.update(detections)},allow_nan=False)))
 def main():
     rclpy.init(); node=Detection()
     try: rclpy.spin(node)
