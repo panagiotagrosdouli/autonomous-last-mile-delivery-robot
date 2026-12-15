@@ -131,3 +131,7 @@ No autonomous operation in public spaces, no real motor activation, no pedestria
 
 ## Six-domain thesis extension
 [Six real datasets, cross-domain protocol and repeated Gazebo trials (Greek)](docs/six_dataset_thesis_el.md). The full comparison requires all six licensed datasets; the automatic real-image run is a WalkScapes pilot only. New simulator results must be verified from Actions artifacts before citing.
+
+## Active thesis scope: simulation only
+
+See [simulation-only requirements and acceptance](docs/simulation_only_scope.md). Physical construction and procurement are optional future work, not thesis acceptance criteria.

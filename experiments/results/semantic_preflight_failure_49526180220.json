@@ -1,0 +1,19 @@
+{
+  "run_id": 49526180220,
+  "job_id": 152478200621,
+  "artifact_id": 16873151817,
+  "conclusion": "failure",
+  "phase": "semantic grid preflight before navigation goal",
+  "samples": 14,
+  "age_p95_s": 0.5587,
+  "fresh_fraction": 0.8571428571428571,
+  "max_receive_gap_wall_s": 1.2001696780000657,
+  "frames": {
+    "odom": 14
+  },
+  "mean_marked_cells": 60,
+  "freshness_limit_sim_s": 0.5,
+  "required_fresh_fraction": 0.9,
+  "source": "actual workflow job log",
+  "note": "No navigation trial result; not evidence of collision or successful mission. Lower-resolution profile is an unverified mitigation."
+}
