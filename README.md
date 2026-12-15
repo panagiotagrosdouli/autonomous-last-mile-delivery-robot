@@ -1,78 +1,105 @@
-# Hermes — Autonomous Last-Mile Delivery Robot
+# HERMES — Autonomous Last-Mile Delivery Robot
 
-ROS 2 research prototype for sidewalk delivery: RGB-D perception, semantic segmentation, localization, mapping and navigation.
+A simulation-first research platform for pedestrian-oriented delivery robotics using semantic segmentation, RGB-D/LiDAR perception, sensor fusion and ROS 2 navigation.
 
-**Status:** initial implementation, not runtime-validated. Simulation only until supervised hardware validation. No real-world performance claims.
+**Scope:** noncommercial academic research, supervised closed-course simulation only. This is not a certified or physically validated robot. **Build success is not navigation success.** See the [validation matrix](docs/roadmap.md) and [observed results](experiments/results/README.md).
 
-## Quick start (Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic)
-Install ROS 2 Jazzy from https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html, then:
+[![ROS and Python validation](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/workflows/ci.yml/badge.svg)](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/workflows/ci.yml)
+[![Headless Gazebo](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/workflows/simulation.yml/badge.svg)](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/workflows/simulation.yml)
+
+## Architecture
+
+```mermaid
+flowchart TD
+    RGB[RGB-D camera] --> SEG[Semantic segmentation]
+    RGB --> DET[Detection and tracking]
+    SEG --> PROJ[Aligned depth projection]
+    PROJ --> GRID[Rolling / persistent semantic grid]
+    LIDAR[LiDAR] --> SLAM[SLAM or AMCL]
+    ENC[Odometry and IMU] --> EKF[EKF]
+    GPS[GNSS] --> EKF
+    GRID --> COST[Optional semantic costmap plugin]
+    LIDAR --> COST
+    SLAM --> NAV[Nav2 planner and controller]
+    COST --> NAV
+    NAV --> SMOOTH[Velocity smoother]
+    SMOOTH --> COLL[Collision Monitor]
+    COLL --> GATE[Independent software velocity gate]
+    GATE --> ROBOT[Simulated differential drive]
+```
+
+The GNSS fusion configuration is opt-in and requires calibrated heading and TF ownership; it is not enabled in the default simulation. A semantic mask does not establish physical clearance or permission to cross a road.
+
+## Start here: Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic
+
+Install ROS 2 Jazzy following the [official instructions](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html), then:
+
 ```bash
 git clone https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot.git
 cd autonomous-last-mile-delivery-robot
-bash scripts/install_ros_deps.sh
-source /opt/ros/jazzy/setup.bash
-cd ros2_ws
-rosdep install --from-paths src --ignore-src -r -y
-colcon build --symlink-install
-source install/setup.bash
-ros2 launch hermes_robot simulation.launch.py
+bash scripts/bootstrap.sh
+make sim
 ```
-In a separate sourced terminal, use `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/cmd_vel_requested`. The safety node stops on missing or invalid forward scan, stale commands, or E-stop. To reset the software stop, publish Bool false to /estop; this is not a hardware safety system.
 
-For mapping: `ros2 launch hermes_robot mapping.launch.py`. For navigation after saving a map, first generate reviewed Hermes parameters from the repository root using `python3 -m scripts.nav2_config --out /tmp/hermes_nav2.yaml`, then run `ros2 launch hermes_robot navigation.launch.py map:=/absolute/path/map.yaml params_file:=/tmp/hermes_nav2.yaml`. See docs/architecture.md for TF and topic conventions, docs/experiments.md for the research protocol and docs/roadmap.md for limitations.
-
-## AI
-Create an environment with system site packages (for ROS Python integration) using the Ubuntu system Python:
+In separate terminals from the project root:
 ```bash
-python3 -m venv --system-site-packages .venv
-source .venv/bin/activate
-pip install -r requirements-ai.txt
-python -m training.train --data datasets/processed --model segformer --epochs 50
-python -m evaluation.evaluate --data datasets/processed --checkpoint models/checkpoint.pt
+make teleop          # supervised simulation, never alongside Nav2
+make perception      # after the simulator is publishing RGB/depth
+make mapping         # SLAM Toolbox
+make rviz            # GUI on a machine with a display
 ```
-See datasets/README.md for the required masks and dataset mapping. Cityscapes pretrained inference is supported as a baseline but cannot detect crosswalks as a distinct class. Do not assume a model has learned a class without annotated examples.
+For simulation navigation, stop teleop and SLAM first, generate a reference simulation map and parameters, then:
+```bash
+make reference-map
+make navigation
+```
+The simulation initial pose is (0, 2, 0). Confirm the command graph and lifecycle states before sending goals. Real deployments require a separately reviewed map and localization settings.
 
-## Research objectives
-Compare pretrained and fine-tuned semantic segmentation, then geometry-only vs semantic-aware navigation in controlled trials. Record per-class IoU, mIoU, Dice, recall, throughput, latency, collisions, interventions and navigation completion.
+## AI research
 
-To run perception, activate the AI environment before building ROS packages (or launch using the same interpreter), add the repository root to PYTHONPATH, and run `ros2 launch hermes_robot perception.launch.py checkpoint:=/absolute/path/models/checkpoint.pt` (omit checkpoint for Cityscapes baseline). ROS executables may use system Python; verify interpreter and dependencies. Semantic point cloud output is experimental; it is not automatically enabled in Nav2.
+The academic data pipeline supports Cityscapes, explicitly mapped indexed labels, the gated Sidewalk Semantic dataset, custom ROS camera capture, and the public anonymized [WalkScapes dataset](docs/walkscapes.md). Public research data are not republished here.
 
-## Additional tools
-- [Advanced perception and models](docs/advanced_perception.md)
-- [Hardware design](hardware/requirements.md) and [bench firmware](hardware/firmware/README.md)
-- [Calibration and edge deployment](docs/deployment.md)
-- [Validation matrix](docs/roadmap.md) and [test procedure](docs/runbook.md)
-- [Experiment templates](experiments/README.md)
+```bash
+source .venv/bin/activate
+python -m scripts.download_walkscapes --out datasets/processed/walkscapes --train 128 --val 32 --test 32 --accept-research-terms
+python -m scripts.audit_dataset --data datasets/processed/walkscapes
+python -m training.train --data datasets/processed/walkscapes --model segformer --height 192 --width 320 --epochs 8 --out models/hermes.pt
+python -m evaluation.evaluate --data datasets/processed/walkscapes --checkpoint models/hermes.pt
+```
 
-Unit tests: `python -m pytest tests`. No runtime-validation results are claimed until CI and simulation logs are available.
+Review the dataset license before using the flag. WalkScapes is CC BY-NC 4.0; it does not separately label every Hermes class (e.g. traffic lights and curbs). The [full benchmark protocol](docs/reproducibility.md) includes SegFormer, LR-ASPP, DeepLabV3+ and PIDNet-S, matched resolution and multiple seeds. Use a target GPU for full training and hardware timing. PIDNet uses pinned upstream code and simplified main-head training.
 
-- [Mock ros2_control and simulated GNSS](docs/control_and_gnss.md)
-- [CI and validation gates](docs/validation.md)
+## Verified evidence
 
-## Recent implementation and verified results
-- [Baseline experiment and metrics](experiments/results/README.md)
-- [Pilot fine-tuning](docs/pilot_training.md)
-- [Headless simulation](docs/simulation.md)
-- [Capture, traffic and persistent semantic mapping](docs/data_collection_and_mapping.md)
-- [Custom C++ semantic layer](docs/semantic_costmap.md)
-- [Outdoor GNSS and hardware bench](docs/outdoor_and_hardware.md)
-- [Thesis outline](docs/thesis_outline.md)
+| Check | Evidence |
+|---|---|
+| ROS Python and C++ packages | [Build passed](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513040931) |
+| Gazebo stationary sensor/control topics | [9 topic checks passed](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513593219) |
+| Pretrained segmentation | [37.24% exploratory mIoU on 10 labeled images](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513480849) |
+| Tiny real-image model training | [Three models completed 6/2/2 image pilot](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49514275872) |
+| PIDNet / ONNX numerical equivalence | [Synthetic test passed](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516256986) |
+| Larger WalkScapes experiment | [Run status](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49515491727) |
+| Navigation and perception | Inspect current [Actions](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions); initial failures are documented. Do not claim a successful mission until verified. |
 
-[Latest validation matrix](docs/roadmap.md) · [GitHub Actions](../../actions). The initial ROS build and AI smoke test passed; physical integration remains unverified.
+See [results](experiments/results/README.md) for limitations, exact sources and recorded failures.
 
-### Verified pilot outcomes (not final research metrics)
-- ROS 2: 2 packages compiled, including C++ costmap plugin.
-- Gazebo headless: nine stationary sensor/control topics verified.
-- Pretrained model: 37.24% exploratory mIoU on ten labeled sidewalk images.
-- Tiny model comparison: SegFormer, LR-ASPP and DeepLabV3+ trained and evaluated successfully on 6/2/2 images; not statistically meaningful.
-- [Navigation integration trial](docs/navigation_trials.md) and [ROS perception runtime](docs/perception_runtime.md) have separate workflows; inspect actual logs before claiming success.
-- Full Sidewalk Semantic Dataset needs authorized access and HF_TOKEN secret; see [pilot training](docs/pilot_training.md).
+## Repository layout
 
-For a real-data pedestrian-view research dataset and reproducible comparison, see [WalkScapes](docs/walkscapes.md) and [full research protocol](docs/reproducibility.md). 
+| Directory | Purpose |
+|---|---|
+| ros2_ws/src/hermes_robot | URDF, Gazebo world, ROS nodes, mapping, localization and launch files |
+| ros2_ws/src/hermes_semantic_costmap | Custom C++ Nav2 marking-only semantic layer |
+| training / evaluation | Models, fine-tuning, metrics, export and benchmarking |
+| scripts / datasets | Reproducible acquisition, conversion, audit, calibration and runtime tests |
+| hardware | Conceptual CAD, BOM, engineering sizing and bench firmware |
+| experiments | Verified metrics, trial templates and evidence |
+| docs | Technical documentation and research report |
 
-### Additional integration and physical design
-- [Parametric conceptual CAD and hardware BOM](hardware/cad/README.md)
-- [Simulation delivery/return supervisor](docs/mission.md)
-- [Reproducible full model benchmark](docs/reproducibility.md)
-- [Verified PIDNet / ONNX smoke results](experiments/results/README.md)
-- [Current validation matrix](docs/roadmap.md)
+## Documentation
+- [Architecture and ROS topic ownership](docs/architecture.md) · [Runbook](docs/runbook.md) · [Validation](docs/validation.md)
+- [Advanced perception](docs/advanced_perception.md) · [Semantic costmap](docs/semantic_costmap.md) · [Data capture and persistent mapping](docs/data_collection_and_mapping.md)
+- [Model benchmarking](docs/reproducibility.md) · [Research report](docs/research_report.md) · [Bibliography](docs/bibliography.md)
+- [Mission supervisor](docs/mission.md) · [Conceptual CAD](hardware/cad/README.md) · [Hardware requirements](hardware/requirements.md) · [Safety limitations](docs/roadmap.md)
+
+## Safety and ethics
+No autonomous operation in public spaces, no real motor activation, no pedestrian crossing authorization. Independent physical E-stop, selected motor drivers, validated braking, electrical design, calibration and supervised hardware testing remain required. Do not upload personal data or restricted dataset images/weights. All scientific claims must link to the corresponding observed results.

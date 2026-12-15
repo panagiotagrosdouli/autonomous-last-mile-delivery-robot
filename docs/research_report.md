@@ -1,0 +1,40 @@
+# Hermes — Research report (working draft)
+**Design, development and evaluation of an autonomous last-mile delivery robot using semantic segmentation, sensor fusion and ROS 2 navigation**
+
+## Abstract
+Hermes investigates how a compact semantic segmentation model can support sidewalk-oriented robot perception and navigation. The modular architecture integrates a differential-drive simulation, RGB-D and LiDAR observations, ROS 2 localization and Nav2, and an experimental semantic costmap. Verified work includes ROS package compilation, stationary Gazebo sensor integration, a pretrained urban segmentation baseline, a small real-image training pilot and PIDNet/ONNX execution. Autonomous navigation and larger-data experiments are subject to separate acceptance gates. This report does not assert a completed physical robot or final model accuracy.
+
+## 1. Research motivation and objectives
+Last-mile delivery in pedestrian environments requires a perception system capable of distinguishing walkable surfaces from traffic infrastructure and dynamic obstacles. Camera viewpoint, lighting, occlusion and computational constraints affect performance. We investigate (i) segmentation accuracy on pedestrian-view data, (ii) computational cost of CNN and Transformer models, and (iii) whether semantic obstacle evidence improves controlled navigation relative to geometry-only sensing. The null hypothesis for the navigation study is that semantic integration does not improve the prespecified mission success or intervention rate under matched scenarios. Final claims require independent test data and repeated trials.
+
+## 2. System architecture and mathematical basis
+For differential drive with wheel radius r and track b, body velocity v = r(omega_R + omega_L)/2 and yaw rate w = r(omega_R - omega_L)/b. Inverse kinematics are omega_L = (v - b*w/2)/r and omega_R = (v + b*w/2)/r. The nominal simulation uses r=0.12 m and b=0.5 m. These are geometric assumptions, not physical measurements.
+
+An RGB image I of shape H x W x 3 is mapped by a segmentation network to class logits of shape C x H x W. Softmax gives per-pixel class probabilities and argmax gives class IDs; low-confidence runtime pixels become unknown (255). The threshold is uncalibrated. For aligned metric depth Z and calibrated intrinsics fx, fy, cx, cy, a pixel (u,v) is projected to ((u-cx)Z/fx, (v-cy)Z/fy, Z) in the camera optical frame. TF2 maps points to odom/map; obstacle evidence is rasterized. A semantic grid cannot infer safe traversability from a label alone. The C++ layer marks observed occupied cells and preserves geometry layers.
+
+The local EKF combines odometry and IMU data. SLAM Toolbox or AMCL supplies map->odom, never both simultaneously. Outdoor GNSS requires a calibrated ENU heading and dual-filter configuration. The command chain is Nav2 -> velocity smoother -> Collision Monitor -> independent software gate -> simulator. Physical safety remains outside the validated scope.
+
+## 3. Dataset methodology
+Cityscapes supports pretraining but has no distinct crosswalk in its standard 19 classes. The Segments.ai sidewalk sample supports an initial exploratory evaluation. The full dataset is gated and requires approved access. WalkScapes (Chabros et al., 2026) provides 1503 real pedestrian-view images with author-defined train/validation/test splits. We preserve those splits and record pinned file hashes. The 128/32/32 subset is a resource-limited research experiment, not final evaluation. WalkScapes lacks separate labels for traffic lights and curbs; aggregate vehicle and obstacle classes are explicitly documented. Custom robot camera data must be collected with appropriate permissions, annotated and split by route/session. The test set remains frozen. Audit class support, exact duplicates and possible near duplicates.
+
+## 4. Models and training
+The candidate set comprises SegFormer-B0, LR-ASPP MobileNet, a ResNet-50-based DeepLabV3+ adaptation, and PIDNet-S with main-head-only training. Initialization differs (Cityscapes versus ImageNet versus random PIDNet), and must be reported rather than attributing all differences to architecture. Cross entropy plus optional Dice loss addresses overlap and imbalance. Training uses AdamW, horizontal flip and photometric augmentation, validation-based checkpoint selection and early stopping. The full local benchmark uses three seeds and matched resolution; GPU memory may require documented batch-size adjustments.
+
+## 5. Evaluation methodology
+For class i, IoU_i = TP_i/(TP_i+FP_i+FN_i), Dice_i = 2TP_i/(2TP_i+FP_i+FN_i), precision_i = TP_i/(TP_i+FP_i), recall_i = TP_i/(TP_i+FN_i). Report both mean over classes with nonzero union and mean over ground-truth-supported classes, support counts and undefined values. Pixel recall does not establish instance detection reliability. Report inference p50/p95 latency, throughput, memory and target-device power; separate inference-only timings from ROS end-to-end delay. For paired navigation trials, use identical routes and seeds, record action outcome, traveled distance, duration, independent collision evidence and interventions. Raw LiDAR range is not footprint clearance. Evaluate differences across repeated trials and independent sessions, not pixels as independent samples.
+
+## 6. Verified preliminary results
+The initial ROS build passed for both Python and C++ packages. Nine stationary Gazebo topic checks passed; no movement was established by that run. Pretrained SegFormer-B0 on ten labeled sidewalk images achieved exploratory mIoU 37.24%, with IoU 36.00% for sidewalk and 1.69% for person. The crosswalk class was not available in the pretrained model. On a distinct tiny 6/2/2 pilot at 128x256 and two epochs, SegFormer, LR-ASPP and DeepLabV3+ achieved 6.07%, 4.50% and 0.99% mIoU respectively. Two test images are insufficient for ranking models. These results cannot be compared directly with the ten-image baseline. The PIDNet synthetic ONNX test yielded maximum absolute logit difference 0.00046849 and 100% argmax agreement on one fixed input; this is numerical verification, not real-image accuracy.
+The initial Nav2 trial failed (goal rejected, no motion) because AMCL expected an absent base_footprint frame. Diagnostics also showed multiple publishers on the requested command topic. Corrected frame and remap configuration is under test. The initial ROS perception smoke failed during topic discovery before model initialization; the retry explicitly waits for message types. The larger real-data training run has no final metrics at the time of this draft. See [verified evidence](../experiments/results/README.md) and GitHub Actions for source logs.
+
+## 7. Limitations and future acceptance
+The robot is not physically built. Hardware dimensions, motor sizing, CAD, electrical architecture and firmware are provisional. No public-space autonomy, crosswalk authorization, physical calibration, embedded TensorRT timing or safety certification is established. The final thesis must report actual full-data and robot-domain results, including unsuccessful trials. A complete deployment requires selected hardware, independent emergency stop, measured braking and calibrated sensor transforms.
+
+## References
+1. Cordts et al., The Cityscapes Dataset for Semantic Urban Scene Understanding, CVPR 2016.
+2. Neuhold et al., The Mapillary Vistas Dataset for Semantic Understanding of Street Scenes, ICCV 2017.
+3. Xie et al., SegFormer: Simple and Efficient Design for Semantic Segmentation with Transformers, NeurIPS 2021.
+4. Xu et al., PIDNet: A Real-time Semantic Segmentation Network Inspired by PID Controllers, CVPR 2023.
+5. Chen et al., Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation, ECCV 2018.
+6. Chabros et al., WalkScapes: A Pedestrian-View Urban Semantic Segmentation Dataset for Public-Space Monitoring and Autonomous Mobility, Applied Sciences 16(19), 9781, 2026. https://doi.org/10.3390/app16199781
+7. ROS 2 Jazzy, Gazebo Harmonic and Nav2 technical documentation (see bibliography).
