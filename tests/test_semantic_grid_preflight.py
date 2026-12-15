@@ -7,3 +7,10 @@ def test_freshness():
 def test_empty_stream():
     assert statistics([],[])['fresh_fraction']==0
     assert statistics([],[])['age_p95_s'] is None
+
+
+def test_grid_time():
+    from scripts.semantic_grid_preflight import advancing
+    assert advancing([1, 2, 3])
+    for seq in ([], [0, 1], [1, 1], [2, 1]):
+        assert not advancing(seq)

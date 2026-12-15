@@ -33,13 +33,24 @@ public:
     sub_=node->create_subscription<Grid>(topic, rclcpp::QoS(1).best_effort(),
       [this](Grid::ConstSharedPtr msg) {
         const auto & i=msg->info; const auto & q=i.origin.orientation;
-        if (msg->header.frame_id!=layered_costmap_->getGlobalFrameID() ||
+        if (msg->header.stamp.sec < 0 || msg->header.stamp.nanosec >= 1000000000U ||
+            (msg->header.stamp.sec == 0 && msg->header.stamp.nanosec == 0) ||
+            std::any_of(msg->data.begin(), msg->data.end(), [](auto c){return c < -1 || c > 100;}) ||
+            msg->header.frame_id!=layered_costmap_->getGlobalFrameID() ||
             i.width==0 || i.height==0 || !std::isfinite(i.resolution) || i.resolution<=0 ||
             !std::isfinite(i.origin.position.x) || !std::isfinite(i.origin.position.y) ||
             !std::isfinite(q.x) || !std::isfinite(q.y) || !std::isfinite(q.z) || !std::isfinite(q.w) ||
             std::abs(q.x)+std::abs(q.y)+std::abs(q.z)+std::abs(q.w-1)>1e-5 ||
             static_cast<size_t>(i.width)*i.height!=msg->data.size()) return;
-        std::lock_guard<std::mutex> lock(mutex_); latest_=msg;
+        std::lock_guard<std::mutex> lock(mutex_);
+        const auto now = clock_->now();
+        const auto stamp = rclcpp::Time(msg->header.stamp,clock_->get_clock_type());
+        if (stamp > now || (now-stamp).seconds() > timeout_) return;
+        if (latest_) {
+          const auto prior = rclcpp::Time(latest_->header.stamp,clock_->get_clock_type());
+          if (prior <= now && stamp <= prior) return;
+        }
+        latest_=msg;
       }, options);
     current_=!enabled_;
   }

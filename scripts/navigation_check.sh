@@ -4,9 +4,9 @@ set -eo pipefail
 source /opt/ros/jazzy/setup.bash
 source ros2_ws/install/setup.bash
 export LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen
-export ROS_DOMAIN_ID=71
+export ROS_DOMAIN_ID=71 ROS_LOCALHOST_ONLY=1
 MODE="${1:-geometry}"
-if [[ "$MODE" != geometry && "$MODE" != mission ]]; then echo 'Expected geometry or mission'; exit 2; fi
+if [[ "$MODE" != geometry && "$MODE" != cancel && "$MODE" != mission ]]; then echo 'Expected geometry, cancel or mission'; exit 2; fi
 mkdir -p results
 python3 -m scripts.world_map --out /tmp/urban
 python3 -m scripts.nav2_config --simulation-initial-pose --out /tmp/hermes_nav2.yaml
@@ -34,10 +34,13 @@ grep -q 'Publisher count: 1' results/requested_publishers.txt
 grep -q 'Node name: collision_monitor' results/requested_publishers.txt
 ros2 topic info /cmd_vel_nav --verbose >results/nav_publishers.txt
 ros2 topic info /cmd_vel_smoothed --verbose >results/smoother_publishers.txt
-if [ "$MODE" = mission ]; then
+python3 -m scripts.trial_checks | tee results/command_graph.json
+if [ "$MODE" != geometry ]; then
   ros2 launch hermes_robot mission_demo.launch.py >results/mission.log 2>&1 &
   MISSION=$!
-  python3 -m scripts.delivery_mission_trial --simulation-only --out results/delivery_mission.json
+  extra=()
+  if [ "$MODE" = cancel ]; then extra+=(--cancel-active); fi
+  python3 -m scripts.delivery_mission_trial --simulation-only "${extra[@]}" --out "results/delivery_$MODE.json"
 else
   python3 -m scripts.navigation_trial --simulation-only --out results/navigation_trial.json
 fi
