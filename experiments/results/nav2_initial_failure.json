@@ -1,0 +1,12 @@
+{
+  "run": 49514445516,
+  "commit": "37038e92ea9e5dd0d3fde59ee2c50e5b08630bda",
+  "success": false,
+  "action_status": "Goal rejected",
+  "distance_m": 0,
+  "min_lidar_range_m": 1.9001163244247437,
+  "collision_count": null,
+  "root_cause": "AMCL expected base_footprint, absent in Hermes TF; bt_navigator inactive",
+  "corrective_action": "Explicit base_link configuration and initial pose before lifecycle activation",
+  "note": "Raw LiDAR minimum, not footprint clearance; no motion."
+}

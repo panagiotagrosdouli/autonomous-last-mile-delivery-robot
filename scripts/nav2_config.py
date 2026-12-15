@@ -7,7 +7,7 @@ import yaml
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--base',default='/opt/ros/jazzy/share/nav2_bringup/params/nav2_params.yaml')
-    p.add_argument('--out',required=True); p.add_argument('--semantic',action='store_true'); p.add_argument('--semantic-plugin',action='store_true'); a=p.parse_args()
+    p.add_argument('--out',required=True); p.add_argument('--semantic',action='store_true'); p.add_argument('--semantic-plugin',action='store_true'); p.add_argument('--simulation-initial-pose',action='store_true'); a=p.parse_args()
     if a.semantic and a.semantic_plugin: raise ValueError('Choose one semantic mode')
     config=yaml.safe_load(Path(a.base).read_text())
     for name in ('local_costmap','global_costmap'):
@@ -35,13 +35,15 @@ def main():
     if 'amcl' in config:
         amcl=config['amcl']['ros__parameters']
         amcl.update({'base_frame_id':'base_link','odom_frame_id':'odom','global_frame_id':'map','scan_topic':'/scan'})
+        if a.simulation_initial_pose:
+            amcl.update({'set_initial_pose':True,'initial_pose':{'x':0.0,'y':2.0,'z':0.0,'yaw':0.0}})
     if 'collision_monitor' in config:
         config['collision_monitor']['ros__parameters'].update({'base_frame_id':'base_link','odom_frame_id':'odom','cmd_vel_out_topic':'/cmd_vel_requested'})
     if 'velocity_smoother' in config:
         config['velocity_smoother']['ros__parameters'].update({'max_velocity':[.25,0.,.5],'min_velocity':[0.,0.,-.5],'max_accel':[.5,0.,1.],'max_decel':[-.5,0.,-1.]})
     if 'controller_server' in config:
         controller=config['controller_server']['ros__parameters']
-        controller.update({'controller_frequency':15.,'costmap_update_timeout':1.})
+        controller.update({'controller_frequency':20.,'costmap_update_timeout':1.})
         controller['progress_checker'].update({'required_movement_radius':.12,'movement_time_allowance':25.})
         # Keep MPPI on the standard Jazzy defaults, with a CPU-friendly, low-speed envelope.
         follow=controller.get('FollowPath',{})
