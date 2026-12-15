@@ -26,7 +26,8 @@ def timing(stamps, reference):
 
 
 def audit(archive):
-    from rosbags.highlevel import AnyReader
+    import sqlite3
+    from contextlib import closing
     from rosbags.typesys import Stores, get_typestore
     from scripts.download_malaga_bag import extract_checked
     from tempfile import TemporaryDirectory
@@ -36,25 +37,31 @@ def audit(archive):
     flags = defaultdict(Counter)
     with TemporaryDirectory() as tmp:
         bag = extract_checked(archive,tmp)
-        with AnyReader([bag],default_typestore=get_typestore(Stores.ROS2_JAZZY)) as reader:
-            selected = [c for c in reader.connections if c.msgtype in
-                        ('sensor_msgs/msg/Image','sensor_msgs/msg/Imu','sensor_msgs/msg/NavSatFix')]
-            for conn, _, raw in reader.messages(connections=selected):
-                m = reader.deserialize(raw,conn.msgtype)
+        store = get_typestore(Stores.ROS2_JAZZY)
+        db, = bag.glob('*.db3')
+        with closing(sqlite3.connect(db.as_uri()+'?mode=ro&immutable=1',uri=True)) as reader:
+            reader.execute('PRAGMA trusted_schema = OFF')
+            rows = reader.execute("""
+                SELECT t.name, t.type, m.data FROM messages AS m
+                JOIN topics AS t ON t.id=m.topic_id
+                WHERE t.type IN ('sensor_msgs/msg/Image','sensor_msgs/msg/Imu','sensor_msgs/msg/NavSatFix')
+                AND t.serialization_format='cdr' ORDER BY m.id""")
+            for topic, typ, raw in rows:
+                m = store.deserialize_cdr(raw,typ)
                 t = m.header.stamp
-                times[conn.topic].append(t.sec*10**9+t.nanosec)
-                counts = flags[conn.topic]
-                if conn.msgtype.endswith('/Image'):
+                times[topic].append(t.sec*10**9+t.nanosec)
+                counts = flags[topic]
+                if typ.endswith('/Image'):
                     counts[m.encoding] += 1
                     counts['length_mismatch'] += int(len(m.data)!=m.height*m.step)
-                elif conn.msgtype.endswith('/Imu'):
+                elif typ.endswith('/Imu'):
                     v,a = m.angular_velocity,m.linear_acceleration
                     counts['invalid_vectors'] += int(not np.isfinite([v.x,v.y,v.z,a.x,a.y,a.z]).all())
                 else:
                     counts['invalid_fixes'] += int(m.status.status<0 or not
                         (-90<=m.latitude<=90 and -180<=m.longitude<=180))
     if sum(map(len,times.values())) != 207345 or '/mti/imu' not in times:
-        raise ValueError('Sensor count differs from the archived sequence')
+        raise ValueError(f'Sensor count differs: {[(k,len(v)) for k,v in times.items()]}')
     return {'sha256':SHA,'source':'https://doi.org/10.5281/zenodo.15301791',
             'note':'Nearest header differences allow reuse. No physical clock calibration or position accuracy inferred.',
             'topics':{k:{**timing(v,times['/mti/imu']),**flags[k]} for k,v in times.items()}}

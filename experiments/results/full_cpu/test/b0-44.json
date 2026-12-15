@@ -1,0 +1,388 @@
+{
+  "evaluation_split": "test",
+  "evaluation_content_sha256": "14e149347a98fdde3df31be83168b335d6567d8f7c198ed7c0e445d1ab6b3654",
+  "test_content_sha256": "14e149347a98fdde3df31be83168b335d6567d8f7c198ed7c0e445d1ab6b3654",
+  "checkpoint_sha256": "d653f0b34754bcecf612fd87bf0aec3fd98d1871720fb29c5e6d4d3f083c1f44",
+  "seed": 44,
+  "best_epoch": 1,
+  "validation_score": 0.48415916435650874,
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "torch": "2.6.0+cpu",
+    "cuda": null,
+    "device_name": "x86_64",
+    "torch_threads": 2
+  },
+  "training_provenance": {
+    "train": {
+      "images": 1057,
+      "sha256": "23a70aaf3f59ddcaa16157eba6316cd47a8ea0a9b99d7e751261d076da77ebf5"
+    },
+    "val": {
+      "images": 224,
+      "sha256": "efa4a529b2985204fbfd50d1c011719c65a192b7be5783ac01099be0373235a3"
+    },
+    "runtime": {
+      "python": "3.12.16",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "torch": "2.6.0+cpu",
+      "cuda": null,
+      "device_name": "x86_64",
+      "torch_threads": 2
+    },
+    "config": {
+      "model": "segformer",
+      "epochs": 1,
+      "batch": 4,
+      "height": 128,
+      "width": 256,
+      "dice_weight": 0.3,
+      "lr": 6e-05,
+      "scratch": false,
+      "selection": "gt-present",
+      "deterministic": false,
+      "require_cuda": false,
+      "amp": false,
+      "balanced_ce": false,
+      "person_boost": 1.0,
+      "cosine_lr": false,
+      "patience": 10,
+      "person_selection_weight": 0.0,
+      "seed": 44
+    }
+  },
+  "model": "segformer",
+  "input_size": [
+    128,
+    256
+  ],
+  "images": 222,
+  "device": "cpu",
+  "miou": 0.36513019525865226,
+  "miou_gt_present": 0.48684026034486966,
+  "gt_support_pixels": {
+    "road": 422253,
+    "sidewalk": 2699736,
+    "person": 46326,
+    "car": 203993,
+    "traffic_light": 0,
+    "crosswalk": 231966,
+    "curb": 0,
+    "bicycle": 0,
+    "obstacle": 913682,
+    "vegetation": 1279634,
+    "building": 0,
+    "sky": 666520,
+    "other": 570632
+  },
+  "per_class": {
+    "road": {
+      "iou": 0.2151561007461602,
+      "dice": 0.35412092424017744,
+      "recall": 0.26297977752674345,
+      "precision": 0.541942410932162
+    },
+    "sidewalk": {
+      "iou": 0.7964648006552174,
+      "dice": 0.8867023727542294,
+      "recall": 0.9440974969404415,
+      "precision": 0.8358858297993892
+    },
+    "person": {
+      "iou": 0.509288248799833,
+      "dice": 0.6748720785506845,
+      "recall": 0.5793722747485214,
+      "precision": 0.808068643685082
+    },
+    "car": {
+      "iou": 0.09061767309731586,
+      "dice": 0.16617679198240912,
+      "recall": 0.09132176104082003,
+      "precision": 0.9215889977243494
+    },
+    "traffic_light": {
+      "iou": null,
+      "dice": null,
+      "recall": null,
+      "precision": null
+    },
+    "crosswalk": {
+      "iou": 0.32604912356244503,
+      "dice": 0.4917602489514274,
+      "recall": 0.6267470232706517,
+      "precision": 0.4046154616853226
+    },
+    "curb": {
+      "iou": 0.0,
+      "dice": 0.0,
+      "recall": null,
+      "precision": 0.0
+    },
+    "bicycle": {
+      "iou": 0.0,
+      "dice": 0.0,
+      "recall": null,
+      "precision": 0.0
+    },
+    "obstacle": {
+      "iou": 0.5512093690721057,
+      "dice": 0.7106833933085709,
+      "recall": 0.6713659675904746,
+      "precision": 0.754892405234646
+    },
+    "vegetation": {
+      "iou": 0.7446071394640912,
+      "dice": 0.8536101023784871,
+      "recall": 0.8942228793545655,
+      "precision": 0.8165260689682731
+    },
+    "building": {
+      "iou": 0.0,
+      "dice": 0.0,
+      "recall": null,
+      "precision": 0.0
+    },
+    "sky": {
+      "iou": 0.8679048981149271,
+      "dice": 0.9292816770177207,
+      "recall": 0.9486977134969693,
+      "precision": 0.9106444384278168
+    },
+    "other": {
+      "iou": 0.28026498959173146,
+      "dice": 0.43782340667006164,
+      "recall": 0.3789219672223079,
+      "precision": 0.518407077524305
+    }
+  },
+  "confusion": [
+    [
+      111044,
+      224314,
+      167,
+      968,
+      0,
+      50245,
+      2467,
+      3,
+      10848,
+      4787,
+      45,
+      0,
+      17365
+    ],
+    [
+      39905,
+      2548814,
+      477,
+      106,
+      0,
+      61660,
+      2142,
+      3,
+      12081,
+      5671,
+      52,
+      114,
+      28711
+    ],
+    [
+      9,
+      2514,
+      26840,
+      76,
+      0,
+      970,
+      586,
+      17,
+      6931,
+      2446,
+      0,
+      0,
+      5937
+    ],
+    [
+      574,
+      4313,
+      2915,
+      18629,
+      0,
+      24675,
+      3995,
+      28,
+      76650,
+      18142,
+      139,
+      715,
+      53218
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      34145,
+      50799,
+      164,
+      0,
+      0,
+      145384,
+      207,
+      0,
+      402,
+      4,
+      0,
+      0,
+      861
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2012,
+      30790,
+      2141,
+      261,
+      0,
+      24892,
+      20835,
+      62,
+      613415,
+      116425,
+      123,
+      32769,
+      69957
+    ],
+    [
+      166,
+      2931,
+      252,
+      30,
+      0,
+      2762,
+      5639,
+      0,
+      72006,
+      1144278,
+      80,
+      28448,
+      23042
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      16,
+      4,
+      0,
+      848,
+      836,
+      0,
+      9899,
+      20811,
+      1,
+      632326,
+      1779
+    ],
+    [
+      17045,
+      184762,
+      243,
+      140,
+      0,
+      47878,
+      5130,
+      3,
+      10354,
+      88834,
+      18,
+      0,
+      216225
+    ]
+  ],
+  "inference_ms_p50": 51.202456500050175,
+  "inference_ms_p95": 114.82672155001404,
+  "inference_ms_p99": 175.9583590100828,
+  "pixel_accuracy": 0.7757150155613383,
+  "mean_pixel_accuracy_gt_present": 0.5997474290212773,
+  "parameters": 3717485,
+  "image_bootstrap": {
+    "estimate": 0.48684026034486966,
+    "percentile_95_interval": [
+      0.4647907547982373,
+      0.5049383422269608
+    ],
+    "accepted_draws": 1000,
+    "rejected_draws": 0,
+    "repetitions": 1000,
+    "seed": 42,
+    "unit": "image",
+    "paired_difference": false,
+    "supported_class_indices": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      8,
+      9,
+      11,
+      12
+    ],
+    "note": "Conditional image-level interval; correlated images/routes and rare-class exclusions limit interpretation."
+  },
+  "inference_fps": 16.992878775538674
+}

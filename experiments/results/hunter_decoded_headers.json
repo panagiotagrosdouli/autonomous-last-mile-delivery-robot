@@ -1,0 +1,88 @@
+{
+  "sha256": "5bc05ce9bbc940d20be974962372dde272c988fd3b54b734aac186abc2c78de2",
+  "source": "https://doi.org/10.5281/zenodo.15301791",
+  "note": "Nearest header differences allow reuse. No physical clock calibration or position accuracy inferred.",
+  "topics": {
+    "/mti/imu": {
+      "count": 86380,
+      "regressions": 0,
+      "duplicates": 0,
+      "nonpositive": 0,
+      "span_s": 863.823139461,
+      "median_hz": 480.31870106453033,
+      "gaps_over_2x_median": 13855,
+      "nearest_mti_p95_ms": 0.0,
+      "invalid_vectors": 0
+    },
+    "/ouster/imu": {
+      "count": 86374,
+      "regressions": 0,
+      "duplicates": 0,
+      "nonpositive": 0,
+      "span_s": 863.816348035,
+      "median_hz": 99.95011489765459,
+      "gaps_over_2x_median": 2,
+      "nearest_mti_p95_ms": 25.201501449999995,
+      "invalid_vectors": 0
+    },
+    "/ouster/range_image": {
+      "count": 8638,
+      "regressions": 0,
+      "duplicates": 0,
+      "nonpositive": 0,
+      "span_s": 863.695702446,
+      "median_hz": 9.999991400007396,
+      "gaps_over_2x_median": 0,
+      "nearest_mti_p95_ms": 25.1266203,
+      "mono16": 8638,
+      "length_mismatch": 0
+    },
+    "/ouster/signal_image": {
+      "count": 8638,
+      "regressions": 0,
+      "duplicates": 0,
+      "nonpositive": 0,
+      "span_s": 863.695702446,
+      "median_hz": 9.999991400007396,
+      "gaps_over_2x_median": 0,
+      "nearest_mti_p95_ms": 25.1266203,
+      "mono16": 8638,
+      "length_mismatch": 0
+    },
+    "/ouster/reflec_image": {
+      "count": 8638,
+      "regressions": 0,
+      "duplicates": 0,
+      "nonpositive": 0,
+      "span_s": 863.695702446,
+      "median_hz": 9.999991400007396,
+      "gaps_over_2x_median": 0,
+      "nearest_mti_p95_ms": 25.1266203,
+      "mono16": 8638,
+      "length_mismatch": 0
+    },
+    "/ouster/nearir_image": {
+      "count": 8638,
+      "regressions": 0,
+      "duplicates": 0,
+      "nonpositive": 0,
+      "span_s": 863.695702446,
+      "median_hz": 9.999991400007396,
+      "gaps_over_2x_median": 0,
+      "nearest_mti_p95_ms": 25.1266203,
+      "mono16": 8638,
+      "length_mismatch": 0
+    },
+    "/hunter/fix": {
+      "count": 39,
+      "regressions": 0,
+      "duplicates": 0,
+      "nonpositive": 0,
+      "span_s": 19.002052079,
+      "median_hz": 5.000769743482765,
+      "gaps_over_2x_median": 2,
+      "nearest_mti_p95_ms": 23.7140002,
+      "invalid_fixes": 0
+    }
+  }
+}
