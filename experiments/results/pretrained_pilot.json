@@ -1,0 +1,24 @@
+{
+  "source_run": 49513480849,
+  "source_commit": "46ecb0a8c58f25e1806ef8d433cc310763a23cd2",
+  "dataset_revision": "820e1da2eaf57add263d470621bc2a3f43a021e7",
+  "images": 10,
+  "device": "cpu",
+  "miou": 0.3724457955815843,
+  "per_class_iou": {
+    "road": 0.7632741293256774,
+    "sidewalk": 0.35999232134011677,
+    "person": 0.016874024772504454,
+    "car": 0.8347258316332384,
+    "traffic_light": 0,
+    "crosswalk": 0,
+    "curb": 0,
+    "bicycle": 0.17529392627669285,
+    "obstacle": 0.2618879896209729,
+    "vegetation": 0.7297197225931796,
+    "building": 0.782851202236237,
+    "sky": 0.9171761947619764,
+    "other": 0
+  },
+  "note": "Transcribed from verified Actions logs; full confusion matrix in run artifact. Exploratory sample only."
+}

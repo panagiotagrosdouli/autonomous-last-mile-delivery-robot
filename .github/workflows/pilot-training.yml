@@ -1,0 +1,33 @@
+name: Exploratory sidewalk fine-tuning
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pilot-training.yml'
+permissions:
+  contents: read
+jobs:
+  fine-tune:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5' 'datasets>=3,<6'
+      - run: python -m scripts.download_sidewalk --out /tmp/sidewalk --limit 64 --accept-noncommercial-license
+      - run: python -m scripts.download_sidewalk --dataset huggingface/semantic-segmentation-test-sample --revision 820e1da2eaf57add263d470621bc2a3f43a021e7 --out /tmp/holdout --limit 10 --accept-noncommercial-license
+      - run: python -m scripts.pilot_split --source /tmp/sidewalk --holdout /tmp/holdout --out /tmp/pilot
+      - run: python -m scripts.audit_dataset --data /tmp/pilot
+      - run: |
+          mkdir -p results
+          python -m training.train --data /tmp/pilot --model segformer --height 128 --width 256 --epochs 2 --batch 4 --dice-weight .3 --out /tmp/pilot.pt
+          python -m evaluation.evaluate --data /tmp/pilot --checkpoint /tmp/pilot.pt | tee results/fine_tuned_pilot.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exploratory-fine-tuning-metrics
+          path: results/fine_tuned_pilot.json

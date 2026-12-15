@@ -1,0 +1,2 @@
+# Exploratory fine-tuning
+Two epochs on 32 unique labeled sidewalk images, eight validation images and ten upstream sample images for evaluation; exact-image deduplication only. No route metadata; near duplicates may remain. Reduced 128x256 input and CPU for CI feasibility. Do not compare directly with the recorded 512x1024 baseline; match resolution and scoring protocol first. No accuracy claim until execution succeeds. Thesis evaluation requires independent robot routes, full datasets and repeat seeds.
