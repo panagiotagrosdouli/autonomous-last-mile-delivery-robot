@@ -1,5 +1,9 @@
 # HERMES — Autonomous Last-Mile Delivery Robot
 
+[Greek research report](docs/thesis_el.md) · [Acceptance evidence](docs/status_el.md) · [Reproduction and operator guide](docs/reproduce_el.md) · [Presentation outline](docs/defense_el.md)
+
+**CPU study, 15 December 2026.** On the 222-image WalkScapes test split, one-epoch SegFormer-B0 at 128 × 256 achieved 49.63% supported-class mIoU (sample SD 0.86 percentage points, three seeds). See the [archived measurements](experiments/results/full_cpu/test/summary.json). The combined trained delivery and return remains unverified. Earlier status notes below are historical.
+
 A simulation-first research platform for pedestrian-oriented delivery robotics using semantic segmentation, RGB-D/LiDAR perception, sensor fusion and ROS 2 navigation.
 
 **Scope:** noncommercial academic research, supervised closed-course simulation only. This is not a certified or physically validated robot. **Build success is not navigation success.** See the [validation matrix](docs/roadmap.md) and [observed results](experiments/results/README.md).

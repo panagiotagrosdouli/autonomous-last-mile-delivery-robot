@@ -1,3 +1,5 @@
+> See the [updated evidence matrix](status_el.md) for subsequent trials and unresolved requirements.
+
 # HERMES — acceptance matrix (2026-12-15)
 
 Scope: research software and controlled simulation, not physical robot certification. This matrix follows the thesis requirements and the extended master prompt. Status is based on observed evidence, not on file existence.
