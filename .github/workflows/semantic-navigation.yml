@@ -1,6 +1,9 @@
 name: Semantic-aware Nav2 simulation trial
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/semantic-navigation.yml'
 permissions:
   contents: read
 jobs:

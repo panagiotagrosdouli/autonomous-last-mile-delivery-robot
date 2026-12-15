@@ -12,3 +12,10 @@ Sources: [training run 49515491727](https://github.com/panagiotagrosdouli/autono
 The principal accuracy comparison is mIoU over the same nine GT-supported classes; union mIoU includes predicted classes with no GT and therefore varies in denominator. SegFormer improved sidewalk IoU by 62.51 percentage points, crosswalk by 71.92 points, and supported-class mIoU by 30.65 points. DeepLabV3+ has slightly higher supported-class mIoU on this subset; SegFormer has lower inference latency in the recorded CPU runs and higher person/sidewalk IoU. LR-ASPP has the fastest recorded inference but low person IoU. These are exploratory tradeoffs, not a statistically established winner. CPU runner hardware may differ between workflows; FPS is inference-only and not comparable to target-device ROS latency. Initializations differ. Four project classes (traffic_light, curb, bicycle, building) have no separate GT support; no claims about those classes. One seed, modest data, no independent robot-camera test and no safety conclusion. Do not select thresholds on the test set. Preserve these results and perform independent multi-seed validation before deployment.
 
 No raw images, masks or trained weights are redistributed. Reproduce weights locally using the pinned data acquisition and training commands under the noncommercial research license.
+
+## Figures
+![Supported-class mIoU](figures/walkscapes_miou.svg)
+
+![CPU inference latency p95](figures/walkscapes_latency.svg)
+
+Figures are derived directly from the archived metrics JSON, not generated estimates. The separate PIDNet real-image run uses the same deterministic author-split subset, with random initialization and simplified main-head training; compare its manifest before adding results.
