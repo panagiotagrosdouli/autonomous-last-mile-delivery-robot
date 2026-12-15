@@ -1,0 +1,16 @@
+{
+  "run_id": 49524159411,
+  "job_id": 152471232498,
+  "artifact_id": 16872814633,
+  "conclusion": "failure",
+  "phase": "mission supervisor constructor, before any navigation goal",
+  "exception": "AttributeError: handle cannot be modified after node creation",
+  "observed_report": {
+    "success": false,
+    "error": "Timeout: simulation readiness, state=None",
+    "states": [],
+    "wall_duration_s": 30.001044008999997
+  },
+  "source": "original downloaded mission.log and delivery_mission.json",
+  "mitigation": "Rename self.handle to self.goal_handle; add readiness diagnostics and mission log output. Requires fresh ROS 2 execution."
+}
