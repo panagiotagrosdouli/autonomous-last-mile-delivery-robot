@@ -1,0 +1,5 @@
+# Bounded GPU validation search
+
+The previous CPU runs are still queued and should not be duplicated without a reason. The new local GPU experiment is a stronger alternative, not a measured improvement.
+
+Run `bash scripts/search_target95_gpu.sh /private/walkscapes /private/new-output 100 2` on authorized CUDA hardware. It compares pretrained SegFormer-B0 and B2 with standard or balanced recipes on full train/validation splits, at 512x1024, AMP, up to 100 epochs per run. It ranks candidates by the minimum of supported mIoU, sidewalk/person/crosswalk IoU and person precision/recall, then replicates the selected recipe across seeds 43 and 44. Every validation metric must exceed 95% across all three seeds. No automatic test access, no fabricated results, no unlimited restart or paid runner provisioning. All attempts are retained. If the threshold is not reached, report the gap; further work requires better annotations, independent data and a new preregistered recipe. The target is ambitious and not guaranteed. A final independent robot-domain test, navigation and physical safety remain separate.

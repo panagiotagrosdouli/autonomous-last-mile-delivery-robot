@@ -71,7 +71,7 @@ def main():
             future=handle.cancel_goal_async();node.wait(future.done,3)
         msg=Bool();msg.data=True;node.estop.publish(msg)
         rclpy.spin_once(node,timeout_sec=.2)
-        report={'mode':a.mode,'success':success,'action_status':status,'distance_m':node.distance,'duration_wall_s':time.monotonic()-start,
+        report={'mode':a.mode,'goal_xy':[a.goal_x,a.goal_y],'initial_xy':[a.initial_x,a.initial_y],'success':success,'action_status':status,'distance_m':node.distance,'duration_wall_s':time.monotonic()-start,
             'min_lidar_range_m':node.clearance if math.isfinite(node.clearance) else None,'collision_count':None,
             'note':'Controlled simulation trial; clearance is minimum raw LiDAR range, not footprint clearance.'}
         path=Path(a.out);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
