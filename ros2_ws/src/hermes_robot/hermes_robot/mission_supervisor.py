@@ -16,6 +16,10 @@ class Supervisor(Node):
         self.declare_parameter('simulation_only',False)
         if not self.get_parameter('simulation_only').value or not self.get_parameter('use_sim_time').value:raise RuntimeError('Simulation only; explicit sim time required')
         for k,v in [('goal_x',2.),('goal_y',2.),('home_x',0.),('home_y',2.)]:self.declare_parameter(k,v)
+        self.declare_parameter('goal_timeout_s',120.)
+        self.goal_timeout=float(self.get_parameter('goal_timeout_s').value)
+        if not math.isfinite(self.goal_timeout) or self.goal_timeout<=0:raise ValueError('Invalid goal timeout')
+        self.goal_deadline=math.inf
         self.state=State.IDLE;self.battery=float('nan');self.battery_stamp=-math.inf;self.stopped=False
         self.handle=None;self.pending=False;self.return_pending=False
         self.client=ActionClient(self,NavigateToPose,'navigate_to_pose')
@@ -47,7 +51,7 @@ class Supervisor(Node):
         if self.handle is not None:self.handle.cancel_goal_async()
     def send(self,state):
         if self.pending or self.handle is not None or not self.client.server_is_ready():self.halt();return
-        self.state=state;self.pending=True
+        self.state=state;self.pending=True;self.goal_deadline=time.monotonic()+self.goal_timeout
         prefix='goal' if state==State.DELIVERING else 'home'
         goal=NavigateToPose.Goal();goal.pose.header.frame_id='map';goal.pose.header.stamp=self.get_clock().now().to_msg()
         goal.pose.pose.position.x=self.get_parameter(prefix+'_x').value;goal.pose.pose.position.y=self.get_parameter(prefix+'_y').value;goal.pose.pose.orientation.w=1.
@@ -60,7 +64,7 @@ class Supervisor(Node):
         self.handle.get_result_async().add_done_callback(self.done)
         if self.stopped or self.return_pending:self.handle.cancel_goal_async()
     def done(self,future):
-        self.handle=None
+        self.handle=None;self.goal_deadline=math.inf
         if self.stopped:return
         try:status=future.result().status
         except Exception:self.halt();return
@@ -73,6 +77,8 @@ class Supervisor(Node):
     def tick(self):
         self.state_pub.publish(String(data=self.state.value))
         if self.state not in (State.DELIVERING,State.WAIT_HANDOFF,State.RETURNING):return
+        if (self.pending or self.handle is not None) and time.monotonic()>self.goal_deadline:
+            self.get_logger().error('Navigation goal deadline exceeded');self.halt();return
         action=battery_action(self.state,self.battery,self.fresh(),self.stopped)
         if action=='stop':self.halt()
         elif action=='return' and not self.return_pending:

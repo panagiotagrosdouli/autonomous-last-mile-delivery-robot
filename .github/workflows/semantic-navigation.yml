@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/semantic-navigation.yml'
+      - 'scripts/semantic_navigation_check.sh'
 permissions:
   contents: read
 jobs:
