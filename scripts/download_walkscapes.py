@@ -37,12 +37,24 @@ def blob(path,entries,rev):
     actual=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
     if actual!=entries[path]['sha']:raise ValueError(f'Git blob mismatch: {path}')
     return data
+def select_images(entries,split,formats='png'):
+    suffixes=('.png',) if formats=='png' else ('.png','.jpg','.jpeg')
+    imgs=sorted(x for x in entries if x.startswith(f'dataset/imgs/{split}/') and Path(x).suffix.lower() in suffixes)
+    if len({Path(x).stem for x in imgs})!=len(imgs):raise ValueError(f'Duplicate image stems in {split}')
+    for x in imgs:
+        if f'dataset/masks/{split}/{Path(x).stem}_mask.png' not in entries:raise ValueError(f'Missing mask for {x}')
+    random.Random(42).shuffle(imgs)
+    return imgs
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--out',required=True);p.add_argument('--revision',default=REV)
     p.add_argument('--train',type=int,default=128);p.add_argument('--val',type=int,default=32);p.add_argument('--test',type=int,default=32)
+    p.add_argument('--formats',choices=['png','all'],default='png',help='png reproduces the original pilot; all includes JPEG')
+    p.add_argument('--max-side',type=int,default=640)
     p.add_argument('--accept-research-terms',action='store_true'); a=p.parse_args()
     if not a.accept_research_terms:raise ValueError('Review the upstream CC BY-NC 4.0 terms first')
+    if a.max_side<64:raise ValueError('Invalid max-side')
     if min(a.train,a.val,a.test)<1:raise ValueError('Positive split sizes required')
     root=Path(a.out)
     if root.exists() and any(root.iterdir()):raise ValueError('Use empty output')
@@ -51,8 +63,7 @@ def main():
     entries={e['path']:e for e in tree['tree'] if e['type']=='blob'}
     manifest=[]
     for split,n in [('train',a.train),('val',a.val),('test',a.test)]:
-        imgs=sorted(x for x in entries if x.startswith(f'dataset/imgs/{split}/') and x.lower().endswith('.png'))
-        random.Random(42).shuffle(imgs)
+        imgs=select_images(entries,split,a.formats)
         if len(imgs)<n:raise ValueError(f'Not enough images in {split}: {len(imgs)}')
         for d in ('images','masks'):(root/split/d).mkdir(parents=True,exist_ok=True)
         def pair(path):
@@ -64,7 +75,7 @@ def main():
             if raw.ndim==3 and raw.shape[2]>=3 and np.array_equal(raw[:,:,0],raw[:,:,1]) and np.array_equal(raw[:,:,0],raw[:,:,2]):raw=raw[:,:,0]
             if raw.shape!=(rgb.height,rgb.width) or not np.isin(raw,list(map(int,MAP))).all():raise ValueError(f'Unexpected mask format or class IDs: {maskpath}, {label.mode}, {raw.shape}')
             # Store a bounded-resolution local derivative; training resizes again to its configured shape.
-            scale=min(1.,640/max(rgb.size));size=(max(1,round(rgb.width*scale)),max(1,round(rgb.height*scale)))
+            scale=min(1.,a.max_side/max(rgb.size));size=(max(1,round(rgb.width*scale)),max(1,round(rgb.height*scale)))
             rgb.resize(size,Image.Resampling.BILINEAR).save(root/split/'images'/f'{name}.png')
             Image.fromarray(convert(raw,MAP)).resize(size,Image.Resampling.NEAREST).save(root/split/'masks'/f'{name}.png')
             return {'split':split,'image':path,'mask':maskpath,'image_git_sha':entries[path]['sha'],'mask_git_sha':entries[maskpath]['sha']}
@@ -72,5 +83,5 @@ def main():
             for i,item in enumerate(pool.map(pair,imgs[:n]),1):
                 manifest.append(item)
                 if i%16==0:print(split,i,flush=True)
-    (root/'source.json').write_text(json.dumps({'repo':REPO,'revision':a.revision,'license':'CC BY-NC 4.0','attribution':'WalkScapes Dataset, © 2026 Kacper Chabros et al.; DOI 10.3390/app16199781','modifications':'class aggregation, resolution reduction, deterministic subset of author splits','mapping':MAP,'pairs':manifest},indent=2))
+    (root/'source.json').write_text(json.dumps({'repo':REPO,'revision':a.revision,'license':'CC BY-NC 4.0','attribution':'WalkScapes Dataset, © 2026 Kacper Chabros et al.; DOI 10.3390/app16199781','modifications':'class aggregation, resolution reduction, deterministic subset of author splits','mapping':MAP,'formats':a.formats,'max_side':a.max_side,'pairs':manifest},indent=2))
 if __name__=='__main__':main()

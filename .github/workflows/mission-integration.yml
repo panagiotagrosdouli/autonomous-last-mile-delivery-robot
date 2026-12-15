@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/mission-integration.yml'
+      - 'scripts/delivery_mission_trial.py'
 permissions:
   contents: read
 jobs:
