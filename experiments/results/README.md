@@ -52,3 +52,6 @@ The original observed SLAM map artifact was additionally inspected offline: its 
 
 ## PIDNet real-image training completed
 [Run 49520149838](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49520149838) passed: 128/32/32 real WalkScapes images, 8 epochs, seed 42, 192x320, from scratch. Matched manifest verified against both previous artifacts. Supported-class mIoU 24.15%, sidewalk IoU 61.66%, person IoU 0%, crosswalk IoU 20.83%, inference p95 38.62 ms, 27.29 FPS on CPU. [Full report](walkscapes_pidnet.json). This is a simplified training baseline and unsuitable for safety decisions.
+
+## Independent arithmetic and artifact audit
+[walkscapes_evidence_audit.json](walkscapes_evidence_audit.json) records the verified repository blob IDs, recomputed supported-class mIoU and identical original test-manifest SHA-256 from the three downloaded workflow ZIPs. All five reports agree with their archived confusion matrices for support, per-class IoU and supported-class mean IoU (floating point tolerance 1e-10). Each contains 1,903,534 valid labeled pixels across nine supported classes; these pixels are not independent statistical samples. This is a consistency audit, not a new inference experiment. The reproducible audit script also checks Dice, precision, recall and union mIoU. See [taxonomy caveats](../../docs/walkscapes.md).

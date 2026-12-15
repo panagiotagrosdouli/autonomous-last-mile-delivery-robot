@@ -46,6 +46,8 @@ The corrected SLAM/EKF/motion workflow (49517875684) succeeded, including export
 
 The additional PIDNet-S real-image run (49520149838) completed on the identical test manifest, achieving 24.15% supported-class mIoU, 61.66% sidewalk IoU, 0% person IoU and 20.83% crosswalk IoU. Its simplified main-head-only training from random initialization differs from the pretrained alternatives. The result is not suitable for safe deployment. All four pilot model reports are archived.
 
+An archival consistency audit recomputed the support, IoU and supported-class mIoU of all five archived WalkScapes reports; each matched. Three original artifact test manifests independently produced the same SHA-256. The 1,903,534 valid labeled pixels must not be interpreted as independent scenes. The internal car category merges vehicles and trains; walls and animals are merged into obstacles. The official sidewalk annotation includes some stairs and curb cuts, so sidewalk classification is not sufficient for traversability. See the pinned upstream taxonomy and evidence audit.
+
 ## 7. Limitations and future acceptance
 The robot is not physically built. Hardware dimensions, motor sizing, CAD, electrical architecture and firmware are provisional. No public-space autonomy, crosswalk authorization, physical calibration, embedded TensorRT timing or safety certification is established. The final thesis must report actual full-data and robot-domain results, including unsuccessful trials. A complete deployment requires selected hardware, independent emergency stop, measured braking and calibrated sensor transforms.
 

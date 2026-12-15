@@ -1,0 +1,85 @@
+{
+  "verified_commit": "613d205e8d07a8f7496e0385cd14f313e760681a",
+  "status": "pass",
+  "reports": [
+    {
+      "report": "walkscapes_matched_baseline.json",
+      "git_blob_sha": "03d22e21f66ae7c71655059193fec86efd8ad588",
+      "model": "segformer_cityscapes_baseline",
+      "miou_gt_present_recomputed": 0.29140569199095634,
+      "labeled_pixels": 1903534,
+      "supported_classes": 9,
+      "person_recall": 0.17308877928483354,
+      "person_precision": 0.4367950213924543,
+      "person_iou": 0.1415070564516129,
+      "checked": "support, per-class IoU and supported-class mIoU"
+    },
+    {
+      "report": "walkscapes_segformer.json",
+      "git_blob_sha": "5c9bba59286e0a8abe9cfb81606e26120928d38f",
+      "model": "segformer",
+      "miou_gt_present_recomputed": 0.5978942681971774,
+      "labeled_pixels": 1903534,
+      "supported_classes": 9,
+      "person_recall": 0.4855117139334155,
+      "person_precision": 0.8915935465609963,
+      "person_iou": 0.45844855188473294,
+      "checked": "support, per-class IoU and supported-class mIoU"
+    },
+    {
+      "report": "walkscapes_lraspp.json",
+      "git_blob_sha": "80d274cd0171caaf39b488863db2cd4d71acad7a",
+      "model": "lraspp",
+      "miou_gt_present_recomputed": 0.3719994394913517,
+      "labeled_pixels": 1903534,
+      "supported_classes": 9,
+      "person_recall": 0.19266337854500618,
+      "person_precision": 0.02959000094688003,
+      "person_iou": 0.026325765553262288,
+      "checked": "support, per-class IoU and supported-class mIoU"
+    },
+    {
+      "report": "walkscapes_deeplabv3plus.json",
+      "git_blob_sha": "c7246179b8b9c14d08ad612c621987002526469a",
+      "model": "deeplabv3plus",
+      "miou_gt_present_recomputed": 0.6068330950428757,
+      "labeled_pixels": 1903534,
+      "supported_classes": 9,
+      "person_recall": 0.5892416769420469,
+      "person_precision": 0.5300887409872435,
+      "person_iou": 0.38706084843575983,
+      "checked": "support, per-class IoU and supported-class mIoU"
+    },
+    {
+      "report": "walkscapes_pidnet.json",
+      "git_blob_sha": "5a265948d3936463cf6e589531525b5f0dfce8f8",
+      "model": "pidnet",
+      "miou_gt_present_recomputed": 0.24149148358994635,
+      "labeled_pixels": 1903534,
+      "supported_classes": 9,
+      "person_recall": 0,
+      "person_precision": 0,
+      "person_iou": 0,
+      "checked": "support, per-class IoU and supported-class mIoU"
+    }
+  ],
+  "downloaded_artifacts": [
+    {
+      "id": 16868685107,
+      "test_pairs": 32,
+      "canonical_test_manifest_sha256": "4b50b8ff29fd39236aa4d6b8acab3bdf99ec64a0b39c15225c26ab4170eb7097"
+    },
+    {
+      "id": 16867286682,
+      "test_pairs": 32,
+      "canonical_test_manifest_sha256": "4b50b8ff29fd39236aa4d6b8acab3bdf99ec64a0b39c15225c26ab4170eb7097"
+    },
+    {
+      "id": 16869546583,
+      "test_pairs": 32,
+      "canonical_test_manifest_sha256": "4b50b8ff29fd39236aa4d6b8acab3bdf99ec64a0b39c15225c26ab4170eb7097"
+    }
+  ],
+  "scope": "Recomputed archived confusion-matrix arithmetic via repository reads; independently hashed ordered source manifests from three original ZIP artifacts in local Python. Not new inference, not verification of model weights or independent scene-level sampling.",
+  "taxonomy_note": "car is a merged vehicle/train label, not car-only. Walls and generic obstacles are merged. Four project categories lack distinct ground truth."
+}
