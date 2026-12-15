@@ -1,0 +1,2 @@
+# Validation gates
+CI checks Python syntax, pure unit tests, XML/YAML structure and ROS 2 build. A green build does not prove simulation works. See the GitHub Actions tab for real results. Run scripts/smoke_ros.sh while simulation is active to check sensor availability; inspect TF and topic publishers manually. Then execute stationary safety tests, supervised teleop, SLAM and Nav2 trials. Record exact package versions, machine, GPU and seeds. Real data training and physical trials are separate acceptance gates. No CI status is asserted in this file.
