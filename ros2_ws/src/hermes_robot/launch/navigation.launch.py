@@ -9,8 +9,8 @@ from pathlib import Path
 def generate_launch_description():
     nav=Path(get_package_share_directory('nav2_bringup'))
     return LaunchDescription([DeclareLaunchArgument('map'),
-        DeclareLaunchArgument('params_file',default_value=str(nav/'params/nav2_params.yaml')),
-        GroupAction([SetRemap(src='/cmd_vel',dst='/cmd_vel_requested'),
+        DeclareLaunchArgument('params_file',description='Hermes-generated Nav2 parameters with explicit collision monitor output'),
+        GroupAction([SetRemap(src='/cmd_vel',dst='/cmd_vel_nav'),
           IncludeLaunchDescription(PythonLaunchDescriptionSource(str(nav/'launch/bringup_launch.py')),
             launch_arguments={'map':LaunchConfiguration('map'),'params_file':LaunchConfiguration('params_file'),
             'use_sim_time':'true','use_composition':'False'}.items())])])

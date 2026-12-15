@@ -19,7 +19,7 @@ ros2 launch hermes_robot simulation.launch.py
 ```
 In a separate sourced terminal, use `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/cmd_vel_requested`. The safety node stops on missing or invalid forward scan, stale commands, or E-stop. To reset the software stop, publish Bool false to /estop; this is not a hardware safety system.
 
-For mapping: `ros2 launch hermes_robot mapping.launch.py`. For navigation after saving a map: `ros2 launch hermes_robot navigation.launch.py map:=/absolute/path/map.yaml`. See docs/architecture.md for TF and topic conventions, docs/experiments.md for the research protocol and docs/roadmap.md for limitations.
+For mapping: `ros2 launch hermes_robot mapping.launch.py`. For navigation after saving a map, first generate reviewed Hermes parameters from the repository root using `python3 -m scripts.nav2_config --out /tmp/hermes_nav2.yaml`, then run `ros2 launch hermes_robot navigation.launch.py map:=/absolute/path/map.yaml params_file:=/tmp/hermes_nav2.yaml`. See docs/architecture.md for TF and topic conventions, docs/experiments.md for the research protocol and docs/roadmap.md for limitations.
 
 ## AI
 Create an environment with system site packages (for ROS Python integration) using the Ubuntu system Python:
@@ -67,3 +67,5 @@ Unit tests: `python -m pytest tests`. No runtime-validation results are claimed 
 - Tiny model comparison: SegFormer, LR-ASPP and DeepLabV3+ trained and evaluated successfully on 6/2/2 images; not statistically meaningful.
 - [Navigation integration trial](docs/navigation_trials.md) and [ROS perception runtime](docs/perception_runtime.md) have separate workflows; inspect actual logs before claiming success.
 - Full Sidewalk Semantic Dataset needs authorized access and HF_TOKEN secret; see [pilot training](docs/pilot_training.md).
+
+For a real-data pedestrian-view research dataset and reproducible comparison, see [WalkScapes](docs/walkscapes.md) and [full research protocol](docs/reproducibility.md). 

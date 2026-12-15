@@ -27,4 +27,9 @@ ros2 topic info /cmd_vel_requested --verbose >results/requested_publishers.txt
 # Fail on an unexpected publisher that could bypass the final software gate.
 grep -q 'Publisher count: 1' results/cmd_vel_publishers.txt
 grep -q 'Node name: safety' results/cmd_vel_publishers.txt
+# All Nav2 outputs must pass the collision monitor, then independent safety gate.
+grep -q 'Publisher count: 1' results/requested_publishers.txt
+grep -q 'Node name: collision_monitor' results/requested_publishers.txt
+ros2 topic info /cmd_vel_nav --verbose >results/nav_publishers.txt
+ros2 topic info /cmd_vel_smoothed --verbose >results/smoother_publishers.txt
 python3 -m scripts.navigation_trial --simulation-only --out results/navigation_trial.json
