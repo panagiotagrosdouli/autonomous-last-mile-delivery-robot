@@ -42,6 +42,8 @@ The larger WalkScapes experiment trained three models for eight epochs (128/32/3
 
 The supported-class mIoU provides the common nine-class denominator. SegFormer improves sidewalk and crosswalk segmentation substantially compared with the pretrained baseline, but pedestrian IoU remains under 50%; this is not evidence of safe autonomous operation. The slight DeepLabV3+ advantage in supported-class mIoU is not statistically conclusive, and timing is CPU inference-only. All full confusion matrices are preserved in experiments/results, with limitations and source run links.
 
+The corrected SLAM/EKF/motion workflow (49517875684) succeeded, including export of the actual OccupancyGrid. The observed map was 463 x 45 cells at 0.05 m resolution, with 6699 free, 164 occupied and 13972 unknown cells. All seven Boolean software safety checks passed and odometry distance was 0.35325 m. This is a simulated mapping test, not absolute map accuracy or physical robot validation. The ROS RGB-D workflow (49516458128) also passed the full ten-topic check using pretrained SegFormer inference on simulator RGB-D images. Real-image replay and fine-tuned deployment remain separate tests.
+
 ## 7. Limitations and future acceptance
 The robot is not physically built. Hardware dimensions, motor sizing, CAD, electrical architecture and firmware are provisional. No public-space autonomy, crosswalk authorization, physical calibration, embedded TensorRT timing or safety certification is established. The final thesis must report actual full-data and robot-domain results, including unsuccessful trials. A complete deployment requires selected hardware, independent emergency stop, measured braking and calibrated sensor transforms.
 

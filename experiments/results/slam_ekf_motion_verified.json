@@ -1,0 +1,33 @@
+{
+  "run": 49517875684,
+  "job": 152449228337,
+  "conclusion": "success",
+  "motion": {
+    "motion_distance_m": 0.3532499998101682,
+    "motion_forwarded": true,
+    "watchdog_zero": true,
+    "estop_zero": true,
+    "estop_latched": true,
+    "reset_zero": true,
+    "reset_accepts_new_command": true,
+    "stationary_after_stop": true
+  },
+  "map": {
+    "frame": "map",
+    "stamp_ns": 17600000000,
+    "width": 463,
+    "height": 45,
+    "resolution_m": 0.05000000074505806,
+    "origin": [
+      -11.370842588345552,
+      -0.2696002070073318,
+      0
+    ],
+    "free_cells": 6699,
+    "occupied_cells": 164,
+    "unknown_cells": 13972
+  },
+  "source": "observed simulated SLAM grid, not a reference map",
+  "artifact_id": 16869805322,
+  "note": "No physical robot or absolute map accuracy established."
+}

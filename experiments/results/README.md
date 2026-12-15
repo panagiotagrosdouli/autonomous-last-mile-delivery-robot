@@ -44,3 +44,6 @@ Six new acquisition regression cases passed locally, plus the previous seven map
 
 ## Verified ROS 2 RGB-D perception integration
 [Run 49516458128](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516458128) passed: two ROS packages built, pretrained model loaded and ten clock, camera and perception topics received messages. See [ros_rgbd_integration.json](ros_rgbd_integration.json). Sensor images are from Gazebo, not a physical robot. Fine-tuned checkpoint integration and real-image ROS replay remain separate tests.
+
+## Successful full SLAM/EKF/motion integration retry
+[Run 49517875684](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49517875684) passed, including actual map export. Odometry travel 0.35325 m, all seven Boolean safety checks passed, observed map 463 x 45 cells at 0.05 m resolution (6699 free, 164 occupied, 13972 unknown). See [slam_ekf_motion_verified.json](slam_ekf_motion_verified.json). Original map files and logs are in the [run artifact](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49517875684/artifacts/16869805322). This corrects the earlier map-export failure; no claim of real sensor or absolute mapping accuracy.

@@ -75,6 +75,7 @@ Review the dataset license before using the flag. WalkScapes is CC BY-NC 4.0; it
 |---|---|
 | ROS Python and C++ packages | [Build passed](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513040931) |
 | Gazebo stationary sensor/control topics | [9 topic checks passed](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513593219) |
+| SLAM / EKF and map export | [Observed grid and seven safety checks passed](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49517875684) |
 | Controlled movement and software safety | [0.36255 m, seven checks passed; map export failed](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516458355) |
 | Pretrained segmentation | [37.24% exploratory mIoU on 10 labeled images](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513480849) |
 | Tiny real-image model training | [Three models completed 6/2/2 image pilot](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49514275872) |
