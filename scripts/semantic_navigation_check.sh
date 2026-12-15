@@ -22,9 +22,9 @@ check(){ timeout 180 ros2 topic echo "$1" "$2" --once --qos-reliability best_eff
 check /clock rosgraph_msgs/msg/Clock
 check /scan sensor_msgs/msg/LaserScan
 check /camera/image sensor_msgs/msg/Image
-.venv/bin/python -u -c 'from hermes_robot.segmentation import main;main()' --ros-args -p use_sim_time:=true -p max_image_age_s:=2.0 -p baseline_height:=192 -p baseline_width:=320 >results/segmentation.log 2>&1 &
+.venv/bin/python -u -c 'from hermes_robot.segmentation import main;main()' --ros-args -p use_sim_time:=true -p max_image_age_s:=0.5 -p baseline_height:=192 -p baseline_width:=320 >results/segmentation.log 2>&1 &
 SEG=$!
-ros2 run hermes_robot semantic_points --ros-args -p use_sim_time:=true >results/projection.log 2>&1 &
+ros2 run hermes_robot semantic_points --ros-args -p use_sim_time:=true -p max_image_age_s:=0.5 >results/projection.log 2>&1 &
 PROJECT=$!
 ros2 run hermes_robot semantic_grid --ros-args -p use_sim_time:=true >results/grid.log 2>&1 &
 GRID=$!

@@ -10,6 +10,7 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy
 from cv_bridge import CvBridge
 import torch
 from torch.nn import functional as F
+from .perception_core import fresh
 
 class Segmentation(Node):
     def __init__(self):
@@ -45,7 +46,7 @@ class Segmentation(Node):
         start=time.perf_counter()
         stamp=msg.header.stamp.sec*10**9+msg.header.stamp.nanosec
         age_s=(self.get_clock().now().nanoseconds-stamp)/1e9
-        if age_s<0 or age_s>self.get_parameter('max_image_age_s').value:
+        if not fresh(stamp,self.get_clock().now().nanoseconds,self.get_parameter('max_image_age_s').value):
             self.rejected+=1
             if self.rejected in (1,10,100):self.get_logger().warn(f'Rejected image age={age_s:.3f}s; check ROS clock and sensor timestamps')
             return
@@ -61,6 +62,12 @@ class Segmentation(Node):
             pred=lut[pred]
         pred=pred.astype(np.uint8)
         pred[conf<self.get_parameter('confidence_threshold').value]=255
+        now=self.get_clock().now().nanoseconds
+        if not fresh(stamp,now,self.get_parameter('max_image_age_s').value):
+            self.rejected+=1
+            self.stats.publish(String(data=json.dumps({'stamp_ns':stamp,'processing_ms':1000*(time.perf_counter()-start),'image_age_sim_or_ros_ms':(now-stamp)/1e6,'dropped':'stale_after_inference'})))
+            if self.rejected in (1,10,100): self.get_logger().warn('Discarded stale completed inference')
+            return
         out=self.bridge.cv2_to_imgmsg(pred,encoding='mono8'); out.header=msg.header; self.pub.publish(out)
         c=self.bridge.cv2_to_imgmsg(conf.astype(np.float32),encoding='32FC1'); c.header=msg.header; self.conf_pub.publish(c)
         age=(self.get_clock().now().nanoseconds-stamp)/1e9

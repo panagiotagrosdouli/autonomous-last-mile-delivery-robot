@@ -16,6 +16,7 @@ def main():
     p.add_argument('--data',required=True); p.add_argument('--model',choices=['segformer','segformer_b2','deeplabv3','deeplabv3plus','lraspp','pidnet'],default='segformer')
     p.add_argument('--epochs',type=int,default=50); p.add_argument('--batch',type=int,default=4)
     p.add_argument('--height',type=int,default=512); p.add_argument('--width',type=int,default=1024)
+    p.add_argument('--focal-gamma',type=float,default=0.); p.add_argument('--boundary-weight',type=float,default=0.)
     p.add_argument('--dice-weight',type=float,default=0.); p.add_argument('--lr',type=float,default=6e-5)
     p.add_argument('--scratch',action='store_true')
     p.add_argument('--selection',choices=['union','gt-present'],default='gt-present')
@@ -29,7 +30,7 @@ def main():
     p.add_argument('--person-selection-weight',type=float,default=0.)
     p.add_argument('--seed',type=int,default=42); p.add_argument('--out',default='models/checkpoint.pt')
     a=p.parse_args(); random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
-    if min(a.epochs,a.batch,a.height,a.width)<1 or a.lr<=0 or a.dice_weight<0:raise ValueError('Invalid training configuration')
+    if min(a.epochs,a.batch,a.height,a.width)<1 or a.lr<=0 or any(not np.isfinite(v) or v<0 for v in (a.dice_weight,a.focal_gamma,a.boundary_weight)):raise ValueError('Invalid training configuration')
     if a.deterministic:
         torch.use_deterministic_algorithms(True);torch.backends.cudnn.benchmark=False
     provenance={'train':split_identity(a.data,'train'),'val':split_identity(a.data,'val'),'runtime':runtime(),'config':vars(a).copy()}
@@ -62,7 +63,7 @@ def main():
             if not (y!=IGNORE).any(): continue
             opt.zero_grad(set_to_none=True)
             with torch.autocast(device_type=dev,enabled=a.amp):
-                loss=segmentation_loss(model(x),y,IGNORE,a.dice_weight,weight)
+                loss=segmentation_loss(model(x),y,IGNORE,a.dice_weight,weight,a.focal_gamma,a.boundary_weight)
             if not torch.isfinite(loss):raise RuntimeError('Nonfinite training loss')
             scaler.scale(loss).backward()
             if a.balanced_ce:

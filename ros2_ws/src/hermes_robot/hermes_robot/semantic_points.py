@@ -6,10 +6,13 @@ from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image,CameraInfo,PointCloud2,PointField
 from cv_bridge import CvBridge
 from message_filters import Subscriber,ApproximateTimeSynchronizer
+from .perception_core import pair_stamp,project,fresh
+from copy import deepcopy
 
 class SemanticPoints(Node):
     def __init__(self):
         super().__init__('semantic_points'); self.bridge=CvBridge(); self.info=None; self.rejected={}
+        self.declare_parameter('max_image_age_s',2.0)
         self.create_subscription(CameraInfo,'/camera/camera_info',self.calib,qos_profile_sensor_data)
         self.mask=Subscriber(self,Image,'/perception/mask',qos_profile=qos_profile_sensor_data)
         self.depth=Subscriber(self,Image,'/camera/depth_image',qos_profile=qos_profile_sensor_data)
@@ -21,6 +24,10 @@ class SemanticPoints(Node):
         if self.rejected[reason] in (1,10,100): self.get_logger().warn(reason)
     def calib(self,msg): self.info=msg
     def project(self,mask,depth):
+        def ns(m):return m.header.stamp.sec*10**9+m.header.stamp.nanosec
+        try: stamp=pair_stamp(ns(mask),ns(depth))
+        except ValueError as exc:self.reject(str(exc));return
+        if not fresh(stamp,self.get_clock().now().nanoseconds,self.get_parameter('max_image_age_s').value):self.reject('Stale RGB-D pair');return
         info=self.info
         if info is None: self.reject('No camera calibration'); return
         if mask.header.frame_id!=depth.header.frame_id or info.header.frame_id!=depth.header.frame_id:
@@ -32,14 +39,12 @@ class SemanticPoints(Node):
         if z.shape!=labels.shape or z.shape!=(info.height,info.width): self.reject('RGB-D or calibration dimensions differ'); return
         fx,fy,cx,cy=info.k[0],info.k[4],info.k[2],info.k[5]
         if not np.isfinite([fx,fy,cx,cy]).all() or fx<=0 or fy<=0: self.reject('Invalid camera intrinsics'); return
-        valid=np.isin(labels,[0,2,3,4,5,6,7,8,9,10,255]) & np.isfinite(z) & (z>.15) & (z<8)
-        self.emit(valid,z,fx,fy,cx,cy,depth,self.pub)
-        static=np.isin(labels,[0,5,6,9,10]) & np.isfinite(z) & (z>.15) & (z<8)
-        self.emit(static,z,fx,fy,cx,cy,depth,self.static_pub)
-    def emit(self,valid,z,fx,fy,cx,cy,depth,pub):
-        v,u=np.nonzero(valid); v,u=v[::4],u[::4]; zz=z[v,u]
-        xyz=np.column_stack(((u-cx)*zz/fx,(v-cy)*zz/fy,zz)).astype('<f4')
-        out=PointCloud2(); out.header=depth.header; out.height=1; out.width=len(xyz)
+        header=deepcopy(depth.header)
+        header.stamp.sec,header.stamp.nanosec=divmod(stamp,10**9)
+        self.emit(project(labels,z,(fx,fy,cx,cy),[0,2,3,4,5,6,7,8,9,10,255]),header,self.pub)
+        self.emit(project(labels,z,(fx,fy,cx,cy),[0,5,6,9,10]),header,self.static_pub)
+    def emit(self,xyz,header,pub):
+        out=PointCloud2(); out.header=header; out.height=1; out.width=len(xyz)
         out.fields=[PointField(name=n,offset=i*4,datatype=PointField.FLOAT32,count=1) for i,n in enumerate('xyz')]
         out.point_step=12; out.row_step=12*len(xyz); out.is_dense=True; out.data=xyz.tobytes(); pub.publish(out)
 def main():
