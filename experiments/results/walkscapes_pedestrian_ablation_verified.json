@@ -1,0 +1,757 @@
+{
+  "scope": "Validation-only ablation on actual WalkScapes images. No independent test result.",
+  "source_run_id": 49523039450,
+  "source_run_commit": "613d205e8d07a8f7496e0385cd14f313e760681a",
+  "source_job_id": 152467299651,
+  "artifact_id": 16871777157,
+  "extraction": "Actual successful job log JSON; original artifact not separately downloaded.",
+  "control": {
+    "evaluation_split": "val",
+    "evaluation_content_sha256": "a617970bfee906b99a382525715e4ea02c2100ae69ec9aa89266340061a0bac7",
+    "checkpoint_sha256": "9a2f1c3bb8d70df669d34c2ca902c1fc59b027209818cc9b573380837e04b61c",
+    "seed": 42,
+    "best_epoch": 12,
+    "validation_score": 0.6787508923182091,
+    "runtime": {
+      "python": "3.12.16",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "torch": "2.15.0+cpu",
+      "cuda": null,
+      "device_name": "x86_64",
+      "torch_threads": 2
+    },
+    "training_provenance": {
+      "train": {
+        "images": 256,
+        "sha256": "bb6c0db7e513f8e6e03abad8253beff7b4c9140db86658e22894950e0e87cf36"
+      },
+      "val": {
+        "images": 64,
+        "sha256": "a617970bfee906b99a382525715e4ea02c2100ae69ec9aa89266340061a0bac7"
+      },
+      "runtime": {
+        "python": "3.12.16",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "torch": "2.15.0+cpu",
+        "cuda": null,
+        "device_name": "x86_64",
+        "torch_threads": 2
+      },
+      "config": {
+        "model": "segformer",
+        "epochs": 12,
+        "batch": 4,
+        "height": 192,
+        "width": 320,
+        "dice_weight": 0.3,
+        "lr": 0.00006,
+        "scratch": false,
+        "selection": "gt-present",
+        "deterministic": false,
+        "balanced_ce": false,
+        "person_boost": 1,
+        "cosine_lr": false,
+        "patience": 10,
+        "person_selection_weight": 0,
+        "seed": 42
+      }
+    },
+    "model": "segformer",
+    "input_size": [
+      192,
+      320
+    ],
+    "images": 64,
+    "device": "cpu",
+    "miou": 0.610875803086388,
+    "miou_gt_present": 0.6787508923182091,
+    "gt_support_pixels": {
+      "road": 224864,
+      "sidewalk": 1000337,
+      "person": 31130,
+      "car": 99636,
+      "traffic_light": 0,
+      "crosswalk": 774496,
+      "curb": 0,
+      "bicycle": 0,
+      "obstacle": 461265,
+      "vegetation": 385757,
+      "building": 0,
+      "sky": 629318,
+      "other": 186412
+    },
+    "per_class": {
+      "road": {
+        "iou": 0.23298764626823668,
+        "dice": 0.37792373179633654,
+        "recall": 0.39394478440301695,
+        "precision": 0.36315485243656964
+      },
+      "sidewalk": {
+        "iou": 0.7942979682038902,
+        "dice": 0.8853579308223709,
+        "recall": 0.9453114300480738,
+        "precision": 0.8325556252068997
+      },
+      "person": {
+        "iou": 0.6717142017053808,
+        "dice": 0.8036232521326181,
+        "recall": 0.7338580147767427,
+        "precision": 0.8880466472303207
+      },
+      "car": {
+        "iou": 0.7153438335094819,
+        "dice": 0.8340529980463858,
+        "recall": 0.8355514071219238,
+        "precision": 0.8325599535972158
+      },
+      "traffic_light": {
+        "iou": null,
+        "dice": null,
+        "recall": null,
+        "precision": null
+      },
+      "crosswalk": {
+        "iou": 0.7878580565278243,
+        "dice": 0.881342960814141,
+        "recall": 0.8445698880304094,
+        "precision": 0.9214640509617308
+      },
+      "curb": {
+        "iou": 0,
+        "dice": 0,
+        "recall": null,
+        "precision": 0
+      },
+      "bicycle": {
+        "iou": null,
+        "dice": null,
+        "recall": null,
+        "precision": null
+      },
+      "obstacle": {
+        "iou": 0.733628933149399,
+        "dice": 0.8463505876273663,
+        "recall": 0.8450955524481588,
+        "precision": 0.8476093560079757
+      },
+      "vegetation": {
+        "iou": 0.826242807063191,
+        "dice": 0.904855371769414,
+        "recall": 0.9219845654129413,
+        "precision": 0.8883510423067125
+      },
+      "building": {
+        "iou": null,
+        "dice": null,
+        "recall": null,
+        "precision": null
+      },
+      "sky": {
+        "iou": 0.9274794180181962,
+        "dice": 0.9623754311958524,
+        "recall": 0.9537864799672026,
+        "precision": 0.9711204769570528
+      },
+      "other": {
+        "iou": 0.41920516641828115,
+        "dice": 0.5907604852880435,
+        "recall": 0.4526854494345858,
+        "precision": 0.8500312267058847
+      }
+    },
+    "confusion": [
+      [
+        88584,
+        113976,
+        158,
+        1472,
+        0,
+        17125,
+        0,
+        0,
+        2426,
+        164,
+        0,
+        0,
+        959
+      ],
+      [
+        25842,
+        945630,
+        272,
+        1093,
+        0,
+        21549,
+        0,
+        0,
+        3557,
+        335,
+        0,
+        0,
+        2059
+      ],
+      [
+        62,
+        898,
+        22845,
+        1319,
+        0,
+        444,
+        0,
+        0,
+        4478,
+        609,
+        0,
+        0,
+        475
+      ],
+      [
+        309,
+        346,
+        896,
+        83251,
+        0,
+        3258,
+        228,
+        0,
+        8580,
+        2030,
+        0,
+        0,
+        738
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        78553,
+        38634,
+        209,
+        1396,
+        0,
+        654116,
+        0,
+        0,
+        1410,
+        0,
+        0,
+        0,
+        178
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        806,
+        9889,
+        920,
+        9556,
+        0,
+        4965,
+        0,
+        0,
+        389813,
+        26469,
+        0,
+        12684,
+        6163
+      ],
+      [
+        85,
+        1044,
+        243,
+        1278,
+        0,
+        106,
+        38,
+        0,
+        17819,
+        355662,
+        0,
+        5166,
+        4316
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        2,
+        1,
+        0,
+        22455,
+        6624,
+        0,
+        600235,
+        0
+      ],
+      [
+        49688,
+        25399,
+        182,
+        628,
+        0,
+        8301,
+        0,
+        0,
+        9359,
+        8469,
+        0,
+        0,
+        84386
+      ]
+    ],
+    "inference_ms_p50": 70.22668100000828,
+    "inference_ms_p95": 71.47569354995653,
+    "inference_fps": 14.216128617690876
+  },
+  "focused": {
+    "evaluation_split": "val",
+    "evaluation_content_sha256": "a617970bfee906b99a382525715e4ea02c2100ae69ec9aa89266340061a0bac7",
+    "checkpoint_sha256": "cda9fa530f6e931e40ddfe41c86d92f98fe2a3ec3b33bb942695dd2d03114121",
+    "seed": 42,
+    "best_epoch": 11,
+    "validation_score": 0.678248611165694,
+    "runtime": {
+      "python": "3.12.16",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "torch": "2.15.0+cpu",
+      "cuda": null,
+      "device_name": "x86_64",
+      "torch_threads": 2
+    },
+    "training_provenance": {
+      "train": {
+        "images": 256,
+        "sha256": "bb6c0db7e513f8e6e03abad8253beff7b4c9140db86658e22894950e0e87cf36"
+      },
+      "val": {
+        "images": 64,
+        "sha256": "a617970bfee906b99a382525715e4ea02c2100ae69ec9aa89266340061a0bac7"
+      },
+      "runtime": {
+        "python": "3.12.16",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "torch": "2.15.0+cpu",
+        "cuda": null,
+        "device_name": "x86_64",
+        "torch_threads": 2
+      },
+      "config": {
+        "model": "segformer",
+        "epochs": 12,
+        "batch": 4,
+        "height": 192,
+        "width": 320,
+        "dice_weight": 0.3,
+        "lr": 0.00006,
+        "scratch": false,
+        "selection": "gt-present",
+        "deterministic": false,
+        "balanced_ce": true,
+        "person_boost": 2,
+        "cosine_lr": true,
+        "patience": 10,
+        "person_selection_weight": 0.2,
+        "seed": 42
+      },
+      "training_pixels": {
+        "road": 996374,
+        "sidewalk": 4783123,
+        "person": 109065,
+        "car": 360461,
+        "traffic_light": 0,
+        "crosswalk": 1992150,
+        "curb": 0,
+        "bicycle": 0,
+        "obstacle": 2483228,
+        "vegetation": 2247844,
+        "building": 0,
+        "sky": 1441369,
+        "other": 789970
+      },
+      "class_weights": {
+        "road": 1.2027528285980225,
+        "sidewalk": 0.5489487648010254,
+        "person": 3.63533878326416,
+        "car": 1.9996705055236816,
+        "traffic_light": 1,
+        "crosswalk": 0.8506023287773132,
+        "curb": 1,
+        "bicycle": 1,
+        "obstacle": 0.7618672251701355,
+        "vegetation": 0.8007639050483704,
+        "building": 1,
+        "sky": 1,
+        "other": 1.350772738456726
+      }
+    },
+    "model": "segformer",
+    "input_size": [
+      192,
+      320
+    ],
+    "images": 64,
+    "device": "cpu",
+    "miou": 0.621858183474479,
+    "miou_gt_present": 0.6909535371938655,
+    "gt_support_pixels": {
+      "road": 224864,
+      "sidewalk": 1000337,
+      "person": 31130,
+      "car": 99636,
+      "traffic_light": 0,
+      "crosswalk": 774496,
+      "curb": 0,
+      "bicycle": 0,
+      "obstacle": 461265,
+      "vegetation": 385757,
+      "building": 0,
+      "sky": 629318,
+      "other": 186412
+    },
+    "per_class": {
+      "road": {
+        "iou": 0.2774803599996425,
+        "dice": 0.4344182011529636,
+        "recall": 0.4142103671552583,
+        "precision": 0.4566988977366336
+      },
+      "sidewalk": {
+        "iou": 0.804917121312159,
+        "dice": 0.8919158800233346,
+        "recall": 0.9262118666009554,
+        "precision": 0.8600690450928136
+      },
+      "person": {
+        "iou": 0.6274289070530077,
+        "dice": 0.7710676691729323,
+        "recall": 0.823578541599743,
+        "precision": 0.7248515691263783
+      },
+      "car": {
+        "iou": 0.7143095647528257,
+        "dice": 0.8333495646754057,
+        "recall": 0.8588261271026537,
+        "precision": 0.8093409503631961
+      },
+      "traffic_light": {
+        "iou": null,
+        "dice": null,
+        "recall": null,
+        "precision": null
+      },
+      "crosswalk": {
+        "iou": 0.8223749292140825,
+        "dice": 0.9025309951654569,
+        "recall": 0.9037761331239929,
+        "precision": 0.9012892833552012
+      },
+      "curb": {
+        "iou": 0,
+        "dice": 0,
+        "recall": null,
+        "precision": 0
+      },
+      "bicycle": {
+        "iou": null,
+        "dice": null,
+        "recall": null,
+        "precision": null
+      },
+      "obstacle": {
+        "iou": 0.745039095325057,
+        "dice": 0.8538938724307203,
+        "recall": 0.8322829609877186,
+        "precision": 0.8766569920784075
+      },
+      "vegetation": {
+        "iou": 0.8330022223321998,
+        "dice": 0.9088938487726859,
+        "recall": 0.9162944547992649,
+        "precision": 0.9016118294353368
+      },
+      "building": {
+        "iou": null,
+        "dice": null,
+        "recall": null,
+        "precision": null
+      },
+      "sky": {
+        "iou": 0.9348603677396388,
+        "dice": 0.9663336779509007,
+        "recall": 0.9639244388369632,
+        "precision": 0.9687549905777891
+      },
+      "other": {
+        "iou": 0.4591692670161776,
+        "dice": 0.6293570970763693,
+        "recall": 0.5478295388708881,
+        "precision": 0.7393929740218367
+      }
+    },
+    "confusion": [
+      [
+        93141,
+        96550,
+        564,
+        1135,
+        0,
+        28294,
+        0,
+        0,
+        2468,
+        61,
+        0,
+        0,
+        2651
+      ],
+      [
+        22369,
+        926524,
+        721,
+        1023,
+        0,
+        33405,
+        0,
+        0,
+        4086,
+        216,
+        0,
+        0,
+        11993
+      ],
+      [
+        70,
+        405,
+        25638,
+        1130,
+        0,
+        318,
+        0,
+        0,
+        2938,
+        395,
+        0,
+        0,
+        236
+      ],
+      [
+        438,
+        109,
+        1846,
+        85570,
+        0,
+        1410,
+        0,
+        0,
+        6493,
+        1363,
+        0,
+        0,
+        2407
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        39655,
+        30779,
+        479,
+        2294,
+        0,
+        699971,
+        0,
+        0,
+        648,
+        0,
+        0,
+        0,
+        670
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1852,
+        4886,
+        4588,
+        12065,
+        0,
+        3684,
+        19,
+        0,
+        383903,
+        26202,
+        0,
+        14508,
+        9558
+      ],
+      [
+        177,
+        1017,
+        948,
+        2275,
+        0,
+        0,
+        0,
+        0,
+        14337,
+        353467,
+        0,
+        5057,
+        8479
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        7,
+        0,
+        2,
+        0,
+        0,
+        16650,
+        6044,
+        0,
+        606615,
+        0
+      ],
+      [
+        46242,
+        16997,
+        586,
+        229,
+        0,
+        9549,
+        2,
+        0,
+        6394,
+        4291,
+        0,
+        0,
+        102122
+      ]
+    ],
+    "inference_ms_p50": 69.59933799998907,
+    "inference_ms_p95": 71.40246150000849,
+    "inference_fps": 14.288464352642515
+  },
+  "delta": {
+    "supported_miou": 0.012202644875656476,
+    "person_iou": -0.044285294652373075,
+    "person_recall": 0.08972052682300025,
+    "person_precision": -0.1631950781039424,
+    "sidewalk_iou": 0.010619153108268775
+  }
+}
