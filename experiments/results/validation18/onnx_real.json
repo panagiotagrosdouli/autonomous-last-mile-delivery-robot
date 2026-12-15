@@ -1,0 +1,25 @@
+{
+  "max_abs_error": 3.4332275390625e-05,
+  "pixel_argmax_agreement": 1.0,
+  "min_image_argmax_agreement": 1.0,
+  "synthetic_input": false,
+  "images": 8,
+  "selected_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "checkpoint_sha256": "0d54d7ef327313f051855e4741f750e7de0395acbd251f48ed4f7fd2edd8af7b",
+  "onnx_sha256": "98e2ddf50c27a6069c7bef8c99f50f9370f1ab8a0ebadae5321229478d00a0c2",
+  "allclose": true,
+  "split": "val",
+  "split_identity": {
+    "images": 8,
+    "sha256": "98b1a7543b29376c883120fdb118c38fa9aa54629edeb1122ce82d3161e56269"
+  }
+}

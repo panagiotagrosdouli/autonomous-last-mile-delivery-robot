@@ -12,3 +12,8 @@ ros2_ws/*
 datasets/*
 !datasets/*.json
 **/__pycache__/
+!experiments/
+experiments/*
+!experiments/results/
+experiments/results/*
+!experiments/results/validation18/

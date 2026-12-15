@@ -40,6 +40,7 @@ if [ "$MODE" != geometry ]; then
   ros2 launch hermes_robot mission_demo.launch.py >"$OUT"/mission.log 2>&1 &
   MISSION=$!
   extra=()
+  if [[ "${HERMES_OPERATOR:-0}" == 1 ]]; then extra+=(--operator); fi
   if [ "$MODE" = cancel ]; then extra+=(--cancel-active); fi
   python3 -m scripts.delivery_mission_trial --simulation-only "${extra[@]}" --out "$OUT/delivery_$MODE.json"
 else

@@ -49,7 +49,7 @@ class MissionTrial(Node):
         if self.state!=state:raise RuntimeError('Mission stopped before '+state)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--simulation-only',action='store_true',required=True);p.add_argument('--cancel-active',action='store_true');p.add_argument('--out',required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--simulation-only',action='store_true',required=True);p.add_argument('--operator',action='store_true');p.add_argument('--cancel-active',action='store_true');p.add_argument('--out',required=True);a=p.parse_args()
     rclpy.init();n=MissionTrial();report={'success':False};start=time.monotonic()
     try:
         n.wait(lambda:n.state=='idle' and n.pose is not None and n.get_clock().now().nanoseconds>0,30,'simulation readiness')
@@ -68,11 +68,20 @@ def main():
         report['handoff_stationary']=True
         handoff=n.pose;before_return=n.travel
         report['arrival_error_m']=arrival(initial,handoff,report['outbound_distance_m'],True)
+        if a.operator:
+            import select, sys
+            print('Stationary at destination. Enter HANDOFF after simulated transfer.',flush=True)
+            n.wait(lambda:bool(select.select([sys.stdin],[],[],0)[0]) or n.state!='wait_handoff',90,'operator confirmation')
+            if n.state!='wait_handoff' or sys.stdin.readline().strip()!='HANDOFF':
+                raise RuntimeError('No valid operator confirmation')
+            n.settled()
+            arrival(initial,n.pose,n.travel-initial_travel,True)
+            before_return=n.travel
         n.request('handoff_complete');n.wait_state('returning');n.wait_state('complete')
         n.settled()
         report['return_distance_m']=n.travel-before_return
         report['return_error_from_start_m']=arrival(initial,n.pose,report['return_distance_m'],False)
-        report['handoff']='scripted simulation service, no human confirmation'
+        report['handoff']='operator confirmed' if a.operator else 'scripted simulation service, no human confirmation'
         report['success']=True
     except Exception as exc:report['error']=str(exc)
     finally:

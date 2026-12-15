@@ -1,0 +1,13 @@
+{
+  "max_abs_error": 1.0151416063308716e-07,
+  "pixel_argmax_agreement": 1.0,
+  "min_image_argmax_agreement": 1.0,
+  "synthetic_input": true,
+  "images": 1,
+  "selected_indices": [
+    0
+  ],
+  "checkpoint_sha256": "e33693c7771b54ee8bfb7cfc1d9047f85c4e24ee67347dea73a8f575992d59ae",
+  "onnx_sha256": "efd0a888192e4634b9a6c4a397fe68ef5170d5c5e17240fd87c1b006d80f03cb",
+  "allclose": true
+}

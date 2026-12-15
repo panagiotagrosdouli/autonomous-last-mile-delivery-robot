@@ -1,0 +1,59 @@
+{
+  "train": {
+    "images": 24,
+    "ignored_pixels": 227101,
+    "class_pixels": {
+      "road": 602078,
+      "sidewalk": 2247884,
+      "person": 32986,
+      "car": 171102,
+      "traffic_light": 0,
+      "crosswalk": 304100,
+      "curb": 0,
+      "bicycle": 0,
+      "obstacle": 903238,
+      "vegetation": 720081,
+      "building": 0,
+      "sky": 660953,
+      "other": 289837
+    }
+  },
+  "val": {
+    "images": 8,
+    "ignored_pixels": 57464,
+    "class_pixels": {
+      "road": 105705,
+      "sidewalk": 861499,
+      "person": 3108,
+      "car": 25439,
+      "traffic_light": 0,
+      "crosswalk": 238878,
+      "curb": 0,
+      "bicycle": 0,
+      "obstacle": 365303,
+      "vegetation": 117528,
+      "building": 0,
+      "sky": 256544,
+      "other": 72852
+    }
+  },
+  "test": {
+    "images": 8,
+    "ignored_pixels": 67487,
+    "class_pixels": {
+      "road": 89404,
+      "sidewalk": 766856,
+      "person": 41913,
+      "car": 105397,
+      "traffic_light": 0,
+      "crosswalk": 17509,
+      "curb": 0,
+      "bicycle": 0,
+      "obstacle": 240424,
+      "vegetation": 274765,
+      "building": 0,
+      "sky": 218951,
+      "other": 112654
+    }
+  }
+}

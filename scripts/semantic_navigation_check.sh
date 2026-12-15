@@ -68,7 +68,9 @@ python3 -m scripts.trial_checks | tee "$OUT"/command_graph.json
 if [ "$MODE" = mission ]; then
   ros2 launch hermes_robot mission_demo.launch.py >"$OUT"/mission.log 2>&1 &
   MISSION=$!
-  python3 -m scripts.delivery_mission_trial --simulation-only --out "$OUT"/semantic_mission.json
+  extra=()
+  if [[ "${HERMES_OPERATOR:-0}" == 1 ]]; then extra+=(--operator); fi
+  python3 -m scripts.delivery_mission_trial --simulation-only "${extra[@]}" --out "$OUT"/semantic_mission.json
 else
   python3 -m scripts.navigation_trial --simulation-only --mode semantic --goal-x "${HERMES_GOAL_X:-2}" --goal-y "${HERMES_GOAL_Y:-2}" --out "$OUT"/navigation_trial.json
 fi

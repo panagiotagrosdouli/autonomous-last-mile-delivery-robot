@@ -10,6 +10,7 @@ COPY training training
 COPY evaluation evaluation
 COPY scripts scripts
 COPY tests tests
+COPY experiments/results/validation18 experiments/results/validation18
 COPY hardware hardware
 COPY datasets/*.json datasets/
 ENV ROS_LOCALHOST_ONLY=1

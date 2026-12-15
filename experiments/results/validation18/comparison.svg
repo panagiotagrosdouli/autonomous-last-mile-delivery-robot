@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="435" viewBox="0 0 1000 435">
+<title>HERMES • WalkScapes validation, 24 train / 8 validation</title>
+<rect width="1000" height="435" rx="14" fill="#f3f7fa"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#112d49" font-size="16">
+<text x="26" y="35" font-weight="700">HERMES    /    WalkScapes     •     24 train, 8 validation     •     128 × 256</text>
+<text x="220" y="78" font-weight="700">mIoU • 9 κλάσεις</text>
+<path d="M 220 95 v263" stroke="#c1d0dd"/>
+<text x="212" y="380" font-weight="400">0%</text>
+<path d="M 275 95 v263" stroke="#c1d0dd"/>
+<text x="267" y="380" font-weight="400">5%</text>
+<path d="M 330 95 v263" stroke="#c1d0dd"/>
+<text x="322" y="380" font-weight="400">10%</text>
+<path d="M 385 95 v263" stroke="#c1d0dd"/>
+<text x="377" y="380" font-weight="400">15%</text>
+<path d="M 440 95 v263" stroke="#c1d0dd"/>
+<text x="432" y="380" font-weight="400">20%</text>
+<path d="M 495 95 v263" stroke="#c1d0dd"/>
+<text x="487" y="380" font-weight="400">25%</text>
+<text x="26" y="121" font-weight="400">SegFormer-B0</text>
+<circle cx="407.62" cy="109" r="4" fill="#087e82"/>
+<circle cx="410.06" cy="116" r="4" fill="#087e82"/>
+<circle cx="395.36" cy="123" r="4" fill="#087e82"/>
+<path d="M 404.35 103 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="520" y="121" font-weight="700">16.76%</text>
+<text x="26" y="165" font-weight="400">DeepLabV3+</text>
+<circle cx="428.86" cy="153" r="4" fill="#087e82"/>
+<circle cx="365.26" cy="160" r="4" fill="#087e82"/>
+<circle cx="342.82" cy="167" r="4" fill="#087e82"/>
+<path d="M 378.98 147 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="520" y="165" font-weight="700">14.45%</text>
+<text x="26" y="209" font-weight="400">SegFormer-B2</text>
+<circle cx="360.21" cy="197" r="4" fill="#087e82"/>
+<circle cx="381.88" cy="204" r="4" fill="#087e82"/>
+<circle cx="365.90" cy="211" r="4" fill="#087e82"/>
+<path d="M 369.33 191 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="520" y="209" font-weight="700">13.58%</text>
+<text x="26" y="253" font-weight="400">SegFormer-B3</text>
+<circle cx="364.26" cy="241" r="4" fill="#087e82"/>
+<circle cx="375.73" cy="248" r="4" fill="#087e82"/>
+<circle cx="364.19" cy="255" r="4" fill="#087e82"/>
+<path d="M 368.06 235 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="520" y="253" font-weight="700">13.46%</text>
+<text x="26" y="297" font-weight="400">PIDNet-S</text>
+<circle cx="266.01" cy="285" r="4" fill="#087e82"/>
+<circle cx="297.93" cy="292" r="4" fill="#087e82"/>
+<circle cx="242.72" cy="299" r="4" fill="#087e82"/>
+<path d="M 268.88 279 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="520" y="297" font-weight="700">4.44%</text>
+<text x="26" y="341" font-weight="400">LR-ASPP</text>
+<circle cx="268.58" cy="329" r="4" fill="#087e82"/>
+<circle cx="263.99" cy="336" r="4" fill="#087e82"/>
+<circle cx="272.44" cy="343" r="4" fill="#087e82"/>
+<path d="M 268.34 323 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="520" y="341" font-weight="700">4.39%</text>
+<text x="620" y="78" font-weight="700">IoU πεζών</text>
+<path d="M 620 95 v263" stroke="#c1d0dd"/>
+<text x="612" y="380" font-weight="400">0%</text>
+<path d="M 675 95 v263" stroke="#c1d0dd"/>
+<text x="667" y="380" font-weight="400">5%</text>
+<path d="M 730 95 v263" stroke="#c1d0dd"/>
+<text x="722" y="380" font-weight="400">10%</text>
+<path d="M 785 95 v263" stroke="#c1d0dd"/>
+<text x="777" y="380" font-weight="400">15%</text>
+<path d="M 840 95 v263" stroke="#c1d0dd"/>
+<text x="832" y="380" font-weight="400">20%</text>
+<path d="M 895 95 v263" stroke="#c1d0dd"/>
+<text x="887" y="380" font-weight="400">25%</text>
+<circle cx="680.04" cy="109" r="4" fill="#087e82"/>
+<circle cx="671.45" cy="116" r="4" fill="#087e82"/>
+<circle cx="681.90" cy="123" r="4" fill="#087e82"/>
+<path d="M 677.80 103 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="920" y="121" font-weight="700">5.25%</text>
+<circle cx="620.00" cy="153" r="4" fill="#087e82"/>
+<circle cx="620.00" cy="160" r="4" fill="#087e82"/>
+<circle cx="641.28" cy="167" r="4" fill="#087e82"/>
+<path d="M 627.09 147 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="920" y="165" font-weight="700">0.64%</text>
+<circle cx="869.33" cy="197" r="4" fill="#087e82"/>
+<circle cx="823.34" cy="204" r="4" fill="#087e82"/>
+<circle cx="756.35" cy="211" r="4" fill="#087e82"/>
+<path d="M 816.34 191 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="920" y="209" font-weight="700">17.85%</text>
+<circle cx="622.44" cy="241" r="4" fill="#087e82"/>
+<circle cx="724.19" cy="248" r="4" fill="#087e82"/>
+<circle cx="638.57" cy="255" r="4" fill="#087e82"/>
+<path d="M 661.73 235 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="920" y="253" font-weight="700">3.79%</text>
+<circle cx="620.00" cy="285" r="4" fill="#087e82"/>
+<circle cx="620.00" cy="292" r="4" fill="#087e82"/>
+<circle cx="623.41" cy="299" r="4" fill="#087e82"/>
+<path d="M 621.14 279 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="920" y="297" font-weight="700">0.10%</text>
+<circle cx="626.24" cy="329" r="4" fill="#087e82"/>
+<circle cx="620.00" cy="336" r="4" fill="#087e82"/>
+<circle cx="620.00" cy="343" r="4" fill="#087e82"/>
+<path d="M 622.08 323 v26" stroke="#c44d24" stroke-width="3"/>
+<text x="920" y="341" font-weight="700">0.19%</text>
+<text x="26" y="417" font-weight="400">Κουκκίδες ανά αρχικοποίηση (42, 43, 44 από πάνω προς τα κάτω)   •   Πορτοκαλί γραμμή και τιμή = μέσος όρος</text>
+</g></svg>

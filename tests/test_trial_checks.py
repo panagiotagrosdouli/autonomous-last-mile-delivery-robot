@@ -5,6 +5,7 @@ from scripts.trial_checks import arrival, validate_graph, OWNERS
 def test_chain():
     graph = {key: sorted(value) for key, value in OWNERS.items()}
     validate_graph(graph)
+    validate_graph({**graph, '/cmd_vel_nav': ['controller_server','behavior_server','behavior_server']})
     for topic in OWNERS:
         for nodes in ([], graph[topic]*2, graph[topic]+['rogue']):
             with pytest.raises(ValueError):

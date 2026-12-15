@@ -1,0 +1,417 @@
+{
+  "evaluation_split": "val",
+  "evaluation_content_sha256": "98b1a7543b29376c883120fdb118c38fa9aa54629edeb1122ce82d3161e56269",
+  "checkpoint_sha256": "aa8170e4108d06a3e9bc5dc556edbe6882d569bc2dac4bb860e440f2e43fe22c",
+  "seed": 44,
+  "best_epoch": 2,
+  "validation_score": 0.04766951750897886,
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "torch": "2.6.0+cpu",
+    "cuda": null,
+    "device_name": "x86_64",
+    "torch_threads": 2
+  },
+  "training_provenance": {
+    "train": {
+      "images": 24,
+      "sha256": "02e5c36223040ac5e729344e7fec4fdf421a039971af07bfd27eb3af54ac3062"
+    },
+    "val": {
+      "images": 8,
+      "sha256": "98b1a7543b29376c883120fdb118c38fa9aa54629edeb1122ce82d3161e56269"
+    },
+    "runtime": {
+      "python": "3.12.16",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "torch": "2.6.0+cpu",
+      "cuda": null,
+      "device_name": "x86_64",
+      "torch_threads": 2
+    },
+    "config": {
+      "model": "lraspp",
+      "epochs": 2,
+      "batch": 2,
+      "height": 128,
+      "width": 256,
+      "dice_weight": 0.3,
+      "lr": 6e-05,
+      "scratch": false,
+      "selection": "gt-present",
+      "deterministic": false,
+      "require_cuda": false,
+      "amp": false,
+      "balanced_ce": true,
+      "person_boost": 1.0,
+      "cosine_lr": true,
+      "patience": 10,
+      "person_selection_weight": 0.0,
+      "seed": 44
+    },
+    "training_pixels": {
+      "road": 81255,
+      "sidewalk": 280214,
+      "person": 4441,
+      "car": 22704,
+      "traffic_light": 0,
+      "crosswalk": 40753,
+      "curb": 0,
+      "bicycle": 0,
+      "obstacle": 113417,
+      "vegetation": 94084,
+      "building": 0,
+      "sky": 82736,
+      "other": 37500
+    },
+    "class_weights": {
+      "road": 1.0,
+      "sidewalk": 0.5384930968284607,
+      "person": 4.0,
+      "car": 1.8917940855026245,
+      "traffic_light": 1.0,
+      "crosswalk": 1.412034273147583,
+      "curb": 1.0,
+      "bicycle": 1.0,
+      "obstacle": 0.8464201092720032,
+      "vegetation": 0.9293240308761597,
+      "building": 1.0,
+      "sky": 0.9910094141960144,
+      "other": 1.4720054864883423
+    }
+  },
+  "model": "lraspp",
+  "input_size": [
+    128,
+    256
+  ],
+  "images": 8,
+  "device": "cpu",
+  "miou": 0.033001973660062286,
+  "miou_gt_present": 0.04766951750897886,
+  "gt_support_pixels": {
+    "road": 11716,
+    "sidewalk": 106342,
+    "person": 449,
+    "car": 3449,
+    "traffic_light": 0,
+    "crosswalk": 33943,
+    "curb": 0,
+    "bicycle": 0,
+    "obstacle": 41770,
+    "vegetation": 16649,
+    "building": 0,
+    "sky": 32720,
+    "other": 7950
+  },
+  "per_class": {
+    "road": {
+      "iou": 0.05550398201983681,
+      "dice": 0.10517057816044068,
+      "recall": 0.09696142027995903,
+      "precision": 0.1148983513704865
+    },
+    "sidewalk": {
+      "iou": 0.13349256272613333,
+      "dice": 0.23554201785863307,
+      "recall": 0.15925034323221304,
+      "precision": 0.452154643028782
+    },
+    "person": {
+      "iou": 0.0,
+      "dice": 0.0,
+      "recall": 0.0,
+      "precision": 0.0
+    },
+    "car": {
+      "iou": 0.0,
+      "dice": 0.0,
+      "recall": 0.0,
+      "precision": 0.0
+    },
+    "traffic_light": {
+      "iou": 0.0,
+      "dice": 0.0,
+      "recall": null,
+      "precision": 0.0
+    },
+    "crosswalk": {
+      "iou": 0.00016935757028339166,
+      "dice": 0.00033865778630693685,
+      "recall": 0.0001767669327991044,
+      "precision": 0.004024144869215292
+    },
+    "curb": {
+      "iou": 0.0,
+      "dice": 0.0,
+      "recall": null,
+      "precision": 0.0
+    },
+    "bicycle": {
+      "iou": 0.0,
+      "dice": 0.0,
+      "recall": null,
+      "precision": 0.0
+    },
+    "obstacle": {
+      "iou": 0.039275035989812114,
+      "dice": 0.07558160184691884,
+      "recall": 0.05094565477615513,
+      "precision": 0.14635488308115543
+    },
+    "vegetation": {
+      "iou": 0.06739593955687402,
+      "dice": 0.12628104915754734,
+      "recall": 0.13099885879031772,
+      "precision": 0.12189124238529034
+    },
+    "building": {
+      "iou": 0.0,
+      "dice": 0.0,
+      "recall": null,
+      "precision": 0.0
+    },
+    "sky": {
+      "iou": 0.013402777777777777,
+      "dice": 0.02645103816898513,
+      "recall": 0.01769559902200489,
+      "precision": 0.05235554751785876
+    },
+    "other": {
+      "iou": 0.1197860019400923,
+      "dice": 0.21394445319472882,
+      "recall": 0.5125786163522013,
+      "precision": 0.13518444798301485
+    }
+  },
+  "confusion": [
+    [
+      1136,
+      2346,
+      60,
+      643,
+      901,
+      0,
+      381,
+      2787,
+      927,
+      139,
+      96,
+      205,
+      2095
+    ],
+    [
+      1140,
+      16935,
+      6310,
+      10090,
+      7271,
+      844,
+      2083,
+      26009,
+      1089,
+      3210,
+      7470,
+      4303,
+      19588
+    ],
+    [
+      13,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      30,
+      58,
+      1,
+      165,
+      124,
+      58
+    ],
+    [
+      25,
+      505,
+      112,
+      0,
+      152,
+      0,
+      667,
+      192,
+      446,
+      419,
+      456,
+      248,
+      227
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1629,
+      11727,
+      0,
+      212,
+      2175,
+      6,
+      11821,
+      1763,
+      3241,
+      359,
+      866,
+      20,
+      124
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      953,
+      3121,
+      2375,
+      2453,
+      1240,
+      277,
+      2206,
+      4665,
+      2128,
+      10051,
+      6444,
+      3466,
+      2391
+    ],
+    [
+      419,
+      1881,
+      159,
+      1136,
+      34,
+      18,
+      1585,
+      1772,
+      1427,
+      2181,
+      3241,
+      1694,
+      1102
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      4203,
+      382,
+      66,
+      674,
+      4556,
+      292,
+      9016,
+      5615,
+      5033,
+      1481,
+      339,
+      579,
+      484
+    ],
+    [
+      369,
+      557,
+      205,
+      67,
+      75,
+      54,
+      553,
+      249,
+      191,
+      52,
+      1083,
+      420,
+      4075
+    ]
+  ],
+  "inference_ms_p50": 21.586798499981796,
+  "inference_ms_p95": 24.326946499974156,
+  "inference_ms_p99": 24.774350099961566,
+  "pixel_accuracy": 0.10604420600185106,
+  "mean_pixel_accuracy_gt_present": 0.1076230288206278,
+  "parameters": 3220178,
+  "image_bootstrap": {
+    "estimate": 0.04766951750897886,
+    "percentile_95_interval": [
+      0.028468088474513376,
+      0.06670819316696383
+    ],
+    "accepted_draws": 914,
+    "rejected_draws": 86,
+    "repetitions": 1000,
+    "seed": 42,
+    "unit": "image",
+    "paired_difference": false,
+    "supported_class_indices": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      8,
+      9,
+      11,
+      12
+    ],
+    "note": "Conditional image-level interval; correlated images/routes and rare-class exclusions limit interpretation."
+  },
+  "inference_fps": 46.41651937936905
+}

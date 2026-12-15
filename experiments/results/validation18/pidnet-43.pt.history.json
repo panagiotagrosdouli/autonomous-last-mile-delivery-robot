@@ -1,0 +1,52 @@
+[
+  {
+    "epoch": 1,
+    "lr": 6e-05,
+    "train_batch_loss": 4.766058444976807,
+    "val_image_loss": 3.3920812606811523,
+    "val_miou": 0.05083397467388272,
+    "score": 0.05083397467388272,
+    "seconds": 3.887965538000003,
+    "peak_cuda_bytes": null,
+    "val_iou": {
+      "road": 0.002219140083217753,
+      "sidewalk": 0.2820623542620261,
+      "person": 0.0,
+      "car": 0.0,
+      "traffic_light": 0.0,
+      "crosswalk": 0.0,
+      "curb": 0.0,
+      "bicycle": 0.0,
+      "obstacle": 0.10793344041762876,
+      "vegetation": 0.06529083730207189,
+      "building": 0.0,
+      "sky": 0.0,
+      "other": 0.0
+    }
+  },
+  {
+    "epoch": 2,
+    "lr": 3.3e-05,
+    "train_batch_loss": 4.234485626220703,
+    "val_image_loss": 3.393406629562378,
+    "val_miou": 0.07084357160189289,
+    "score": 0.07084357160189289,
+    "seconds": 3.211195815999986,
+    "peak_cuda_bytes": null,
+    "val_iou": {
+      "road": 0.002559445178335535,
+      "sidewalk": 0.35548111702349827,
+      "person": 0.0,
+      "car": 0.0,
+      "traffic_light": 0.0,
+      "crosswalk": 0.0,
+      "curb": 0.0,
+      "bicycle": 0.0,
+      "obstacle": 0.1600881797186647,
+      "vegetation": 0.10664157453148279,
+      "building": 0.0,
+      "sky": 0.0020247197123084825,
+      "other": 0.010797108252746221
+    }
+  }
+]
