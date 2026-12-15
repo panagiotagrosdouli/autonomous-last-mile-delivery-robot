@@ -28,7 +28,7 @@ def main():
         dest = args.out / f'{seed}-{mode}'
         dest.mkdir()
         script = 'navigation_check' if mode=='geometry' else 'semantic_navigation_check'
-        env = dict(os.environ, HERMES_SEED=str(seed), HERMES_RESULTS=str(dest.resolve()))
+        env = dict(os.environ, HERMES_RGBD_PROFILE='standard', HERMES_SEED=str(seed), HERMES_RESULTS=str(dest.resolve()))
         with (dest/'process.log').open('w') as stream:
             child = subprocess.Popen(['bash', f'scripts/{script}.sh'],env=env,
                 stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)

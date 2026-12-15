@@ -54,6 +54,7 @@ jobs:
           printf 'mode=%s goal_x=%s goal_y=%s\n' '${{ matrix.mode }}' "$HERMES_GOAL_X" "$HERMES_GOAL_Y" > results/trial_config.txt
           if [[ '${{ matrix.mode }}' == semantic ]]; then
             export HERMES_CHECKPOINT=/tmp/hermes.pt
+            export HERMES_RGBD_PROFILE=standard
             bash scripts/semantic_navigation_check.sh
           else
             bash scripts/navigation_check.sh

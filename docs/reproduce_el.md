@@ -78,7 +78,7 @@ CK="$PWD/results/b0-42.pt"
 .trainenv/bin/python -m evaluation.export_onnx --checkpoint "$CK" --out results/b0.onnx
 .trainenv/bin/python -m evaluation.verify_onnx --checkpoint "$CK" --onnx results/b0.onnx --data "$D" --split val --count 8
 bash scripts/perception_ros_check.sh "$CK"
-HERMES_OPERATOR=1 HERMES_RESULTS=results/combined bash scripts/semantic_navigation_check.sh mission "$CK" "$CK.json"
+HERMES_RGBD_PROFILE=standard HERMES_OPERATOR=1 HERMES_RESULTS=results/combined bash scripts/semantic_navigation_check.sh mission "$CK" "$CK.json"
 ```
 
 Τοποθετήστε την επιβεβαίωση `HANDOFF` στο τερματικό μόνον όταν ζητηθεί μετά την άφιξη και την ακινητοποίηση. Διατίθενται 90 s. Χωρίς τη μεταβλητή χειριστή το σενάριο εκτελεί προγραμματισμένη κλήση υπηρεσίας. Σε χωριστό τερματικό με τα ίδια setup, εγκατεστημένα python3-tk και python3-pil.imagetk, εκτελέστε `ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=74 python3 -m scripts.operator_panel`. Το πεδίο επικάλυψης χρειάζεται `ros2 run hermes_robot overlay` στο ίδιο domain. Το πλήκτρο διακοπής υποβάλλει αίτημα. Επιβεβαιώστε την ακινησία στην οδομετρία. Μετά από σφάλμα τερματίστε τη δοκιμή και ελέγξτε πρώτα τα logs. Μην παρακάμπτετε το όριο των 0,5 s.
@@ -116,3 +116,5 @@ python -m evaluation.full_figure
 ```
 
 Για επανυπολογισμό στα ήδη αρχειοθετημένα αποτελέσματα χρησιμοποιήστε `python -m pytest -q tests/test_pilot_summary.py`. Η εντολή full_figure διαβάζει τα αρχειοθετημένα JSON. Για νέα εκτέλεση καλέστε τη συνάρτηση figure με τον φάκελο των νέων αποτελεσμάτων. Η τοπική λήψη συνεχίστηκε μετά από διακοπή με παράλληλες αιτήσεις στα ίδια πρωτότυπα και έλεγχο των blob SHA. Οι εντολές του αποθετηρίου αναπαράγουν το ίδιο πρωτόκολλο από κενό φάκελο.
+
+Η ενσωμάτωση του main 34c4c83 διατηρεί τα προφίλ standard (640 × 480) και ci_lowres (320 × 240). Το απευθείας διαγνωστικό scripts/semantic_navigation_check.sh επιλέγει ci_lowres εκτός αν δοθεί HERMES_RGBD_PROFILE. Ο δρομέας ζευγαρωμένων συγκρίσεων επιβάλλει standard και στις δύο συνθήκες. Η αποθηκευμένη ανάλυση εισόδου του εκπαιδευμένου μοντέλου είναι ανεξάρτητη από την ανάλυση αισθητήρα.

@@ -28,7 +28,14 @@ python3 -m scripts.world_map --out /tmp/urban
 python3 -m scripts.nav2_config --simulation-initial-pose --semantic-plugin --out /tmp/semantic_nav2.yaml
 # Record the exact plugin configuration, including its unchanged freshness gate.
 cp /tmp/semantic_nav2.yaml "$OUT"/semantic_nav2.yaml
-ros2 launch hermes_robot simulation.launch.py headless:=true "seed:=${HERMES_SEED:-42}" >"$OUT"/gazebo.log 2>&1 &
+RGBD_PROFILE=${HERMES_RGBD_PROFILE:-ci_lowres}
+case "$RGBD_PROFILE" in
+  standard) BASE_H=192; BASE_W=320 ;;
+  ci_lowres) BASE_H=128; BASE_W=192 ;;
+  *) echo 'Invalid RGB-D profile'; exit 2 ;;
+esac
+printf 'rgbd_profile=%s baseline_height=%s baseline_width=%s\n' "$RGBD_PROFILE" "$BASE_H" "$BASE_W" > "$OUT/rgbd_profile.txt"
+ros2 launch hermes_robot simulation.launch.py headless:=true rgbd_profile:="$RGBD_PROFILE" "seed:=${HERMES_SEED:-42}" >"$OUT"/gazebo.log 2>&1 &
 SIM=$!
 MISSION=""; SEG=""; PROJECT=""; GRID=""; NAV=""
 cleanup(){ rc=$?; for pid in "$MISSION" "$NAV" "$GRID" "$PROJECT" "$SEG" "$SIM"; do if [ -n "$pid" ]; then kill -INT "$pid" 2>/dev/null || true; fi; done; if [ "$rc" -ne 0 ]; then for name in nav2 grid projection segmentation gazebo; do echo "=== $name ==="; tail -n 40 "$OUT/$name.log" 2>/dev/null || true; done; fi; }
@@ -37,7 +44,7 @@ check(){ timeout 180 ros2 topic echo "$1" "$2" --once --qos-reliability best_eff
 check /clock rosgraph_msgs/msg/Clock
 check /scan sensor_msgs/msg/LaserScan
 check /camera/image sensor_msgs/msg/Image
-.venv/bin/python -u -c 'from hermes_robot.segmentation import main;main()' --ros-args -p use_sim_time:=true -p max_image_age_s:=2.0 -p baseline_height:=192 -p baseline_width:=320 "${model_args[@]}" >"$OUT"/segmentation.log 2>&1 &
+.venv/bin/python -u -c 'from hermes_robot.segmentation import main;main()' --ros-args -p use_sim_time:=true -p max_image_age_s:=2.0 -p baseline_height:="$BASE_H" -p baseline_width:="$BASE_W" "${model_args[@]}" >"$OUT"/segmentation.log 2>&1 &
 SEG=$!
 ros2 run hermes_robot semantic_points --ros-args -p use_sim_time:=true >"$OUT"/projection.log 2>&1 &
 PROJECT=$!

@@ -14,7 +14,7 @@ python3 -m scripts.nav2_config --simulation-initial-pose --out /tmp/hermes_nav2.
 ros2 launch hermes_robot simulation.launch.py headless:=true "seed:=${HERMES_SEED:-42}" >"$OUT"/gazebo.log 2>&1 &
 SIM=$!
 NAV=""; MISSION=""
-cleanup(){ rc=$?; if [ -n "$MISSION" ]; then kill -INT "$MISSION" 2>/dev/null || true; fi; if [ "$rc" -ne 0 ]; then tail -n 80 "$OUT"/nav2.log 2>/dev/null || true; tail -n 30 "$OUT"/gazebo.log 2>/dev/null || true; fi; if [ -n "$NAV" ]; then kill -INT "$NAV" 2>/dev/null || true; fi; kill -INT "$SIM" 2>/dev/null || true; }
+cleanup(){ rc=$?; if [ -n "$MISSION" ]; then kill -INT "$MISSION" 2>/dev/null || true; fi; if [ "$rc" -ne 0 ]; then tail -n 100 "$OUT/mission.log" 2>/dev/null || true; tail -n 80 "$OUT"/nav2.log 2>/dev/null || true; tail -n 30 "$OUT"/gazebo.log 2>/dev/null || true; fi; if [ -n "$NAV" ]; then kill -INT "$NAV" 2>/dev/null || true; fi; kill -INT "$SIM" 2>/dev/null || true; }
 trap cleanup EXIT
 for topic in /clock /scan /odom; do timeout 90 ros2 topic echo --once --qos-reliability best_effort "$topic" >/dev/null; done
 ros2 launch hermes_robot navigation.launch.py map:=/tmp/urban.yaml params_file:=/tmp/hermes_nav2.yaml >"$OUT"/nav2.log 2>&1 &

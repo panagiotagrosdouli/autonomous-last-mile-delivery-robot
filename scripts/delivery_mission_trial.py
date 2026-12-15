@@ -13,15 +13,21 @@ from std_srvs.srv import Trigger
 class MissionTrial(Node):
     def __init__(self):
         super().__init__('delivery_mission_trial',parameter_overrides=[Parameter('use_sim_time',value=True)])
-        self.battery_at=-math.inf
-        self.create_subscription(BatteryState,'/battery_state',self.battery,10)
-        self.stationary=0;self.stamp=0;self.state=None;self.states=[];self.pose=None;self.speed=None;self.travel=0.
+        self.state=None;self.states=[];self.pose=None;self.speed=None;self.travel=0.
+        self.stationary=0;self.stamp=0
+        self.battery=None;self.battery_received=None
+        self.create_subscription(BatteryState,'/battery_state',self.on_battery,10)
         self.create_subscription(String,'/delivery/state',self.on_state,10)
         self.create_subscription(Odometry,'/odom',self.odom,10)
         self.stop=self.create_publisher(Bool,'/estop',10)
         self.mission_clients={name:self.create_client(Trigger,'/delivery/'+name) for name in ('start','handoff_complete','cancel')}
-    def battery(self,msg):
-        self.battery_at=time.monotonic() if .25<msg.percentage<=1 else -math.inf
+    def on_battery(self,msg):
+        self.battery=float(msg.percentage);self.battery_received=time.monotonic()
+    def ready(self):
+        return (self.state=='idle' and self.pose is not None and self.get_clock().now().nanoseconds>0
+                and self.battery is not None and math.isfinite(self.battery) and .25<self.battery<=1
+                and self.battery_received is not None and time.monotonic()-self.battery_received<2
+                and all(c.service_is_ready() for c in self.mission_clients.values()))
     def on_state(self,msg):
         if msg.data!=self.state:self.states.append(msg.data)
         self.state=msg.data
@@ -57,8 +63,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--simulation-only',action='store_true',required=True);p.add_argument('--operator',action='store_true');p.add_argument('--cancel-active',action='store_true');p.add_argument('--out',required=True);a=p.parse_args()
     rclpy.init();n=MissionTrial();report={'success':False};start=time.monotonic()
     try:
-        n.wait(lambda:n.state=='idle' and time.monotonic()-n.battery_at<2 and n.pose is not None and n.get_clock().now().nanoseconds>0,30,'simulation readiness')
-        # Confirm actual fresh odometry before the explicit start.
+        n.wait(n.ready,45,'simulation readiness (state, odometry, clock, fresh battery, services)')
         n.settled()
         initial=n.pose;initial_travel=n.travel
         n.request('start');n.wait_state('delivering')
@@ -92,6 +97,7 @@ def main():
     finally:
         n.stop.publish(Bool(data=True))
         report['states']=n.states;report['wall_duration_s']=time.monotonic()-start
+        report['readiness_diagnostics']={'state':n.state,'odometry_received':n.pose is not None,'clock_ns':n.get_clock().now().nanoseconds,'battery_received':n.battery_received is not None,'services':{k:v.service_is_ready() for k,v in n.mission_clients.items()}}
         report['note']='Simulation odometry and action states; no physical operation or collision count.'
         out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
         n.destroy_node();rclpy.shutdown()

@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/two-real-domains.yml'
+      - 'scripts/download_bdd100k_pilot.py'
 permissions:
   contents: read
 jobs:
@@ -23,7 +24,9 @@ jobs:
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install 'numpy>=2,<3' pillow 'huggingface-hub>=0.26,<2' 'transformers>=4.46,<5'
       - name: Check comparison metric
-        run: python -m unittest discover -s tests -p test_six_domains.py
+        run: |
+          python -m unittest discover -s tests -p test_six_domains.py
+          python -m unittest discover -s tests -p test_bdd_pair_inventory.py
       - name: Acquire actual paired RGB and labels
         run: |
           mkdir -p results
