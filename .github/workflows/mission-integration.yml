@@ -27,6 +27,10 @@ jobs:
           cd ros2_ws
           colcon build --symlink-install
       - run: bash scripts/navigation_check.sh mission
+      - name: Cancel during measured outbound motion in a fresh simulation
+        env:
+          HERMES_RESULTS: results/cancellation
+        run: bash scripts/navigation_check.sh cancel
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 830">
+<title>HERMES • Concept layout in millimetres</title>
+<rect width="1600" height="830" fill="#f3f6f9"/>
+<g font-family="sans-serif" fill="#15334d" font-size="24">
+<text x="60" y="58" font-weight="bold">HERMES    /    Κάτοψη</text>
+<text x="850" y="58" font-weight="bold">Πλάγια όψη    /    mm</text>
+<g stroke="#225676" fill="#cfe2ec" stroke-width="3">
+<rect x="70" y="205" width="650" height="420"/>
+<rect x="145" y="225" width="500" height="380" fill="#fff"/>
+<rect x="275" y="135" width="240" height="60"/>
+<rect x="275" y="635" width="240" height="60"/>
+<path d="M155 415L395 165 635 415 395 665Z" fill="none" stroke="#009585" stroke-dasharray="10 6"/>
+<rect x="850" y="400" width="650" height="220"/>
+<rect x="925" y="180" width="500" height="220" fill="#fff"/>
+<rect x="1355" y="125" width="80" height="50" fill="#15334d"/>
+<rect x="1470" y="200" width="50" height="40" fill="#15334d"/>
+<circle cx="1175" cy="630" r="120" fill="#88a8bb"/>
+<circle cx="935" cy="710" r="40"/><circle cx="1415" cy="710" r="40"/>
+<path d="M830 750H1540M70 725V755M720 725V755M70 740H720M740 165H770M740 665H770M755 165V665" fill="none"/>
+</g>
+<text x="320" y="428">500 × 380</text><text x="372" y="782">650</text>
+<text transform="translate(788 460) rotate(-90)">500</text>
+<text x="1100" y="295">500 × 220</text><text x="1100" y="465">650 × 220</text>
+<text x="1135" y="640">Ø240</text><text x="850" y="798">Εννοιολογικό σχέδιο • χωρίς ανοχές κατασκευής</text>
+</g></svg>

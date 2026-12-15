@@ -14,3 +14,10 @@ def test_grid_time():
     assert advancing([1, 2, 3])
     for seq in ([], [0, 1], [1, 1], [2, 1]):
         assert not advancing(seq)
+
+
+def test_signed_ros_grid_representation():
+    import numpy as np
+    from array import array
+    data = np.array([[-1,0],[1,100]],dtype=np.int8)
+    assert list(array('b',data.tobytes()))==data.ravel().tolist()

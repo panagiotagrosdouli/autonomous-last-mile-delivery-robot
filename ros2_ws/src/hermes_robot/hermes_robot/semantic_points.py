@@ -25,6 +25,10 @@ class SemanticPoints(Node):
         if info is None: self.reject('No camera calibration'); return
         if mask.header.frame_id!=depth.header.frame_id or info.header.frame_id!=depth.header.frame_id:
             self.reject(f'Unaligned frames: {mask.header.frame_id!r}, {depth.header.frame_id!r}, {info.header.frame_id!r}'); return
+        times=[m.header.stamp.sec*10**9+m.header.stamp.nanosec for m in (mask,depth)]
+        if (min(times)<=0 or abs(times[0]-times[1])>35000000 or
+                depth.header.frame_id!='camera_optical_frame'):
+            self.reject('Invalid optical frame or acquisition time'); return
         labels=self.bridge.imgmsg_to_cv2(mask,desired_encoding='mono8')
         z=self.bridge.imgmsg_to_cv2(depth,desired_encoding='passthrough').astype(np.float32)
         if depth.encoding=='16UC1': z*=.001

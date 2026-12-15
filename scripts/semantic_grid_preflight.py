@@ -21,6 +21,16 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--seconds',type=float,default=12);p.add_argument('--out',required=True);a=p.parse_args()
     if not math.isfinite(a.seconds) or a.seconds<=0:raise ValueError('Invalid duration')
     rclpy.init();n=Node('semantic_grid_preflight',parameter_overrides=[Parameter('use_sim_time',value=True)])
+    sampled=[]; latencies=[]; next_sample=0
+    from std_msgs.msg import String
+    def latency(msg):
+        try:
+            v=json.loads(msg.data)
+            pair=[float(v['processing_ms']),float(v['image_age_sim_or_ros_ms'])]
+            if all(math.isfinite(x) for x in pair):latencies.append(pair)
+        except (KeyError,ValueError,TypeError):
+            return
+    n.create_subscription(String,'/perception/latency',latency,10)
     stamps=[];ages=[];gaps=[];last=None;frames={};cells=[]
     def cb(msg):
         nonlocal last
@@ -34,10 +44,18 @@ def main():
     sub=n.create_subscription(OccupancyGrid,'/perception/semantic_grid',cb,qos_profile_sensor_data)
     start=time.monotonic()
     try:
-        while rclpy.ok() and time.monotonic()-start<a.seconds:rclpy.spin_once(n,timeout_sec=.1)
+        while rclpy.ok() and time.monotonic()-start<a.seconds:
+            rclpy.spin_once(n,timeout_sec=.04)
+            if stamps and time.monotonic()>=next_sample:
+                sampled.append((n.get_clock().now().nanoseconds-stamps[-1])/1e9)
+                next_sample=time.monotonic()+.05
         report={'advancing':advancing(stamps),**statistics(ages,gaps),'frames':frames,'mean_marked_cells':float(np.mean(cells)) if cells else None,'freshness_limit_sim_s':.5,'note':'Subscriber-observed ages and wall intervals, not a proof of continuous costmap freshness.'}
+        report['latest_grid_polled_wall_time']=statistics(sampled,[])
+        report['inference_samples']=len(latencies)
+        if latencies:
+            report['processing_p95_wall_ms'],report['mask_age_p95_sim_ms']=np.percentile(latencies,95,axis=0).tolist()
         out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,indent=2,allow_nan=False));print(json.dumps(report,indent=2,allow_nan=False))
     finally:n.destroy_node();rclpy.shutdown()
     # Do not attempt motion unless the stream is actually delivering mostly fresh odom grids.
-    if not advancing(stamps) or len(ages)<5 or frames.keys()!={'odom'} or report['fresh_fraction']<.9:raise SystemExit('Semantic grid freshness preflight failed')
+    if not advancing(stamps) or len(ages)<5 or frames.keys()!={'odom'} or report['fresh_fraction']<.9 or report['latest_grid_polled_wall_time']['fresh_fraction']<.9:raise SystemExit('Semantic grid freshness preflight failed')
 if __name__=='__main__':main()

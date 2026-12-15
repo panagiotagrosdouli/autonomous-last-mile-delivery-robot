@@ -1,4 +1,5 @@
 """Rolling semantic occupancy grid for research visualization, not a safety map."""
+from array import array
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -39,7 +40,8 @@ class SemanticGrid(Node):
         out=OccupancyGrid(); out.header=msg.header; out.header.frame_id=self.frame
         out.info.resolution=self.res; out.info.width=self.width; out.info.height=self.width
         out.info.origin.position.x=float(origin[0]); out.info.origin.position.y=float(origin[1]); out.info.origin.orientation.w=1.
-        out.data=grid.ravel().tolist(); self.pub.publish(out)
+        # Signed bytes match nav_msgs/OccupancyGrid; avoid per-cell Python conversion.
+        out.data=array('b',grid.tobytes()); self.pub.publish(out)
 def main():
     rclpy.init(); node=SemanticGrid()
     try: rclpy.spin(node)

@@ -1,0 +1,17 @@
+{
+  "run": 49526180220,
+  "job": 152478200621,
+  "commit": "553740bc6bd830fb9703908ad768ca8d1217bb63",
+  "model": "Cityscapes baseline CPU 192x320",
+  "samples": 14,
+  "age_p95_s": 0.5587,
+  "fresh_fraction": 0.8571428571428571,
+  "max_receive_gap_wall_s": 1.2001696780000657,
+  "frames": {"odom": 14},
+  "mean_marked_cells": 60.0,
+  "freshness_limit_sim_s": 0.5,
+  "result": "FAILED",
+  "goal_sent": false,
+  "source": "https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49526180220/job/152478200621",
+  "scope": "Observed subscriber preflight and alternating plugin current states. No attribution to a single stage and no navigation score."
+}

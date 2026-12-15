@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           apt-get update
-          apt-get install -y python3-colcon-common-extensions python3-rosdep libgl1-mesa-dri libegl1 python3-venv python3-opencv python3-pil
+          apt-get install -y python3-colcon-common-extensions python3-rosdep libgl1-mesa-dri libegl1 python3-venv python3-opencv python3-pil python3-numpy python3-yaml
           if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then rosdep init; fi
           rosdep update
           source /opt/ros/jazzy/setup.bash
@@ -45,6 +45,7 @@ jobs:
           .trainenv/bin/python -m scripts.audit_dataset --data /tmp/walkscapes | tee results/class_coverage.json
           .trainenv/bin/python -m training.train --data /tmp/walkscapes --model segformer --height 192 --width 320 --epochs 8 --batch 4 --dice-weight .3 --selection union --seed 42 --out /tmp/hermes-trained.pt | tee results/training.txt
           .trainenv/bin/python -m evaluation.evaluate --data /tmp/walkscapes --checkpoint /tmp/hermes-trained.pt | tee results/evaluation.json
+          .trainenv/bin/python -m evaluation.evaluate --data /tmp/walkscapes --checkpoint /tmp/hermes-trained.pt --split val > results/validation.json
           .trainenv/bin/python -m evaluation.export_onnx --checkpoint /tmp/hermes-trained.pt --out /tmp/hermes-trained.onnx
           .trainenv/bin/python -m evaluation.verify_onnx --checkpoint /tmp/hermes-trained.pt --onnx /tmp/hermes-trained.onnx | tee results/onnx_agreement.json
           .trainenv/bin/python -m evaluation.verify_onnx --checkpoint /tmp/hermes-trained.pt --onnx /tmp/hermes-trained.onnx --data /tmp/walkscapes --split test --count 8 | tee results/onnx_real_agreement.json
@@ -52,6 +53,10 @@ jobs:
         run: bash scripts/replay_real_images_ros.sh /tmp/walkscapes /tmp/hermes-trained.pt
       - name: Launch trained model in live Gazebo ROS graph
         run: bash scripts/perception_ros_check.sh /tmp/hermes-trained.pt
+      - name: Simulated delivery with the evaluated checkpoint and scripted handoff
+        env:
+          HERMES_RESULTS: results/semantic-mission
+        run: bash scripts/semantic_navigation_check.sh mission /tmp/hermes-trained.pt results/validation.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

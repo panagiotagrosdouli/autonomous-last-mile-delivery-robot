@@ -63,8 +63,8 @@ grep -q 'Publisher count: 1' "$OUT"/requested_publishers.txt
 grep -q 'Node name: collision_monitor' "$OUT"/requested_publishers.txt
 ros2 topic info /perception/semantic_grid --verbose >"$OUT"/semantic_grid_connected.txt
 # Measure the stream after Nav2 starts; do not extend the existing freshness gate.
-python3 -m scripts.semantic_grid_preflight --seconds 12 --out "$OUT"/grid_preflight.json
 python3 -m scripts.trial_checks | tee "$OUT"/command_graph.json
+python3 -m scripts.semantic_grid_preflight --seconds 12 --out "$OUT"/grid_preflight.json
 if [ "$MODE" = mission ]; then
   ros2 launch hermes_robot mission_demo.launch.py >"$OUT"/mission.log 2>&1 &
   MISSION=$!
