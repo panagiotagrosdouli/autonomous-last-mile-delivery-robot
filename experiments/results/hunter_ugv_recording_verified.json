@@ -1,0 +1,93 @@
+{
+  "scope": "Actual external physical Hunter UGV sensor bag, not Hermes hardware",
+  "source_run": {
+    "id": 49521799720,
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "432c997d5c364e16272be1328fc23a375efd46fe"
+  },
+  "source_job": 152462970357,
+  "artifact": 16868904954,
+  "source": {
+    "source": "https://doi.org/10.5281/zenodo.15301791",
+    "authors": "Francisco Anaya Palacios, Cipriano Galindo, Javier González-Jiménez",
+    "license": "CC BY 4.0",
+    "archive_md5": "1146236382cc736cfc8f66ef8bec3c91",
+    "archive_sha256": "5bc05ce9bbc940d20be974962372dde272c988fd3b54b734aac186abc2c78de2",
+    "download_bytes": 1423264230,
+    "bag": "/tmp/real-ugv/extracted/etsii_rosbag",
+    "storage": "sqlite3",
+    "note": "Real recorded robot; not Hermes. Raw decoded 3D clouds not supplied in original main bag."
+  },
+  "audit": {
+    "source": "recorded bag; provenance must be verified by operator",
+    "storage": "sqlite3",
+    "all_topics": {
+      "/tf_static": "tf2_msgs/msg/TFMessage",
+      "/ouster/nearir_image": "sensor_msgs/msg/Image",
+      "/ouster/reflec_image": "sensor_msgs/msg/Image",
+      "/tf": "tf2_msgs/msg/TFMessage",
+      "/ouster/imu": "sensor_msgs/msg/Imu",
+      "/hunter/heading": "geometry_msgs/msg/QuaternionStamped",
+      "/hunter/fix": "sensor_msgs/msg/NavSatFix",
+      "/imu/rpy": "geometry_msgs/msg/Point",
+      "/mti/imu": "sensor_msgs/msg/Imu",
+      "/ouster/range_image": "sensor_msgs/msg/Image",
+      "/ouster/signal_image": "sensor_msgs/msg/Image"
+    },
+    "sensors": {
+      "/mti/imu": {
+        "type": "sensor_msgs/msg/Imu",
+        "messages": 86380,
+        "duration_s": 863.824617285,
+        "mean_recorded_hz": 99.99599255632366,
+        "timestamp_regressions": 0
+      },
+      "/ouster/imu": {
+        "type": "sensor_msgs/msg/Imu",
+        "messages": 86374,
+        "duration_s": 863.8162886,
+        "mean_recorded_hz": 99.99001076951907,
+        "timestamp_regressions": 0
+      },
+      "/ouster/range_image": {
+        "type": "sensor_msgs/msg/Image",
+        "messages": 8638,
+        "duration_s": 863.695594733,
+        "mean_recorded_hz": 10.000051004856651,
+        "timestamp_regressions": 0
+      },
+      "/ouster/signal_image": {
+        "type": "sensor_msgs/msg/Image",
+        "messages": 8638,
+        "duration_s": 863.695482079,
+        "mean_recorded_hz": 10.000052309188757,
+        "timestamp_regressions": 0
+      },
+      "/ouster/reflec_image": {
+        "type": "sensor_msgs/msg/Image",
+        "messages": 8638,
+        "duration_s": 863.695442478,
+        "mean_recorded_hz": 10.000052767697683,
+        "timestamp_regressions": 0
+      },
+      "/ouster/nearir_image": {
+        "type": "sensor_msgs/msg/Image",
+        "messages": 8638,
+        "duration_s": 863.69540183,
+        "mean_recorded_hz": 10.000053238329048,
+        "timestamp_regressions": 0
+      },
+      "/hunter/fix": {
+        "type": "sensor_msgs/msg/NavSatFix",
+        "messages": 39,
+        "duration_s": 19.002093145,
+        "mean_recorded_hz": 1.999779693217581,
+        "timestamp_regressions": 0
+      }
+    },
+    "note": "Record timestamps and average rates only; not clock synchronization accuracy, sensor calibration or localization accuracy."
+  },
+  "total_messages_in_seven_selected_sensor_topics": 207345,
+  "extraction": "JSON blocks transcribed programmatically from successful job logs; artifact not independently downloaded in this audit"
+}
