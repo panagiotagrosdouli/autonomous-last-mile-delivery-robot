@@ -5,11 +5,14 @@ source /opt/ros/jazzy/setup.bash
 source ros2_ws/install/setup.bash
 export LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen OMP_NUM_THREADS=2 ROS_DOMAIN_ID=74 PYTHONUNBUFFERED=1
 export PYTHONPATH="$PWD:$PYTHONPATH"
+export ROS_LOCALHOST_ONLY=1
 mkdir -p results
 .venv/bin/python -u -c 'from transformers import SegformerForSemanticSegmentation; SegformerForSemanticSegmentation.from_pretrained("nvidia/segformer-b0-finetuned-cityscapes-512-1024")'
 export HF_HUB_OFFLINE=1
 python3 -m scripts.world_map --out /tmp/urban
 python3 -m scripts.nav2_config --simulation-initial-pose --semantic-plugin --out /tmp/semantic_nav2.yaml
+# Record the exact plugin configuration, including its unchanged freshness gate.
+cp /tmp/semantic_nav2.yaml results/semantic_nav2.yaml
 ros2 launch hermes_robot simulation.launch.py headless:=true >results/gazebo.log 2>&1 &
 SIM=$!
 SEG=""; PROJECT=""; GRID=""; NAV=""
@@ -28,6 +31,7 @@ GRID=$!
 check /perception/mask sensor_msgs/msg/Image
 check /perception/obstacles sensor_msgs/msg/PointCloud2
 check /perception/semantic_grid nav_msgs/msg/OccupancyGrid
+ros2 topic info /perception/semantic_grid --verbose >results/semantic_grid_publishers.txt
 ros2 launch hermes_robot navigation.launch.py map:=/tmp/urban.yaml params_file:=/tmp/semantic_nav2.yaml >results/nav2.log 2>&1 &
 NAV=$!
 active=false

@@ -14,6 +14,9 @@ on:
       epochs:
         description: Maximum epochs per seed
         default: '12'
+  push:
+    paths:
+      - '.github/workflows/walkscapes-multiseed.yml'
 permissions:
   contents: read
 jobs:
@@ -23,10 +26,10 @@ jobs:
     env:
       OMP_NUM_THREADS: '2'
       GITHUB_TOKEN: ${{ github.token }}
-      TRAIN_IMAGES: ${{ inputs.train_images }}
-      VAL_IMAGES: ${{ inputs.val_images }}
-      TEST_IMAGES: ${{ inputs.test_images }}
-      EPOCHS: ${{ inputs.epochs }}
+      TRAIN_IMAGES: ${{ inputs.train_images || '1057' }}
+      VAL_IMAGES: ${{ inputs.val_images || '224' }}
+      TEST_IMAGES: ${{ inputs.test_images || '222' }}
+      EPOCHS: ${{ inputs.epochs || '12' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

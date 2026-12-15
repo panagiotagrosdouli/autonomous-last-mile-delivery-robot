@@ -7,8 +7,8 @@
 | Training pipeline | implemented | synthetic end-to-end smoke passed |
 | Gazebo sensors, headless integration | implemented | stationary headless workflow passed (9 topics) |
 | LiDAR, IMU, RGB-D, simulated GNSS, TF | configuration | stationary topic smoke and 0.36255 m controlled motion observed |
-| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM/EKF runtime and observed map export passed (run 49517875684); one geometry-only Nav2 goal succeeded (run 49516063072); strict command-chain geometry goal passed (run 49516606367); semantic integration configured; delivery/return mission workflow configured; runtime results pending |
-| SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny three-model training and PIDNet synthetic execution passed; larger 128/32/32 three-model experiment passed; PIDNet real-image acquisition failed with HTTP 403; authorized retry queued |
+| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM/EKF runtime and observed map export passed (run 49517875684); one geometry-only Nav2 goal succeeded (run 49516063072); strict command-chain geometry goal passed (run 49516606367); semantic integration configured with explicit plugin config artifact; delivery/return mission workflow configured; runtime results pending |
+| SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny three-model training and PIDNet synthetic execution passed; larger 128/32/32 three-model experiment passed; PIDNet real-image retry passed dataset acquisition and reached training; final metrics pending |
 | Dataset acquisition/conversion/audit/capture | implemented | pilot dataset download passed; robot annotations absent |
 | Detection, tracking, overlay, traversability | implemented | pretrained RGB-D overlay runtime passed; real-image replay and trained-checkpoint ROS integration pending |
 | Rolling/persistent semantic obstacle map and C++ layer | implemented | initial plugin build and rolling semantic grid topic passed; persistent/semantic navigation validation pending |
@@ -17,7 +17,7 @@
 | Software gate, battery gate, kinematics | implemented | controlled simulation motion and seven safety checks passed |
 | ONNX/TensorRT benchmarks | scripts | PIDNet ONNX numerical verification passed on CPU; target edge hardware pending |
 | Hardware sizing, motor firmware, serial telemetry | provisional bench reference | not physically tested |
-| Real model fine-tuning and independent evaluation | WalkScapes 128/32/32 training and matched baseline completed; full-data repeated-seed workflow ready for manual dispatch; final independent robot-domain data pending; gated full sidewalk dataset needs authorization |
+| Real model fine-tuning and independent evaluation | WalkScapes 128/32/32 training and matched baseline completed; full-data repeated-seed workflow configured for automatic run; results pending; final independent robot-domain data pending; gated full sidewalk dataset needs authorization |
 | Physical construction, board-specific actuator interface, actual calibration, safety certification | not completed | hardware unavailable |
  
 No public-road or unsupervised operation. A green build does not prove robot performance. Review Actions and experiments/results before citing any result.
