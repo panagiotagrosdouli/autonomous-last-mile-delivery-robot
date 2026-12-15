@@ -1,0 +1,2 @@
+# Hermes conceptual CAD
+Open hermes.scad with OpenSCAD to inspect the nominal 650 x 420 mm chassis, 240 mm wheel diameter, 500 mm drive track, cargo volume and sensor positions. The geometry is a visualization/prototyping model aligned to the approximate URDF, not a production CAD assembly. It lacks detailed brackets, suspension, steering/caster load analysis, tolerances, material and FEA. Do not fabricate or select electrical components solely from this model. BOM entries are component categories and verification gates, not purchased or validated parts.

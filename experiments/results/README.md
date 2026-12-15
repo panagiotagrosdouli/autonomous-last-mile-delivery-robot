@@ -14,3 +14,7 @@ Not a representative accuracy or embedded-performance benchmark; only two evalua
 
 ## Gazebo stationary sensor integration — verified
 [Run 49513593219](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49513593219) completed on 2026-12-15. Both ROS packages compiled and messages received on /clock, /scan, /odom, /camera/image, /camera/depth_image, /camera/camera_info, /imu/data, /gps/fix, /cmd_vel. No movement or GUI test in this run. Separate Nav2 and ROS perception workflows are pending verification.
+
+
+## PIDNet and ONNX execution
+[Run 49516256986](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516256986) passed synthetic PIDNet training, evaluation, ONNX export and ONNX Runtime numerical agreement. Maximum logit absolute error 0.00046849, pixel argmax agreement 100% on one synthetic input. CPU latency at 64x128 is not target hardware FPS. See pidnet_onnx_smoke.json. No real-image PIDNet accuracy established.

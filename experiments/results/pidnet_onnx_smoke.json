@@ -1,0 +1,10 @@
+{
+  "run": 49516256986,
+  "commit": "29afddc1e0d053962485fc2aad6696022615eeca",
+  "dataset": "synthetic pipeline smoke",
+  "max_abs_error": 0.0004684925079345703,
+  "pixel_argmax_agreement": 1,
+  "onnx_p95_ms": 3.286478950002447,
+  "onnx_fps": 401.73458817907124,
+  "warning": "64x128 synthetic fixed input, CPU runner, no real-world accuracy or embedded FPS claim"
+}

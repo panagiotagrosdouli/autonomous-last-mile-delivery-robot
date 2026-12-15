@@ -1,0 +1,15 @@
+subsystem,component,quantity,selection_status,verification_required
+Mechanical,Chassis and cargo enclosure,1,concept only,mass payload CG corrosion structural loads
+Drive,Geared encoder motor,2,not selected,torque speed thermal stall current
+Drive,Wheel diameter nominal 240 mm,2,reference,traction load bearing
+Drive,Caster,2,reference,load surface performance
+Compute,Edge AI computer,1,not selected,ROS version GPU memory thermal power
+Perception,RGB-D camera,1,not selected,outdoor depth accuracy range lighting
+Perception,2D LiDAR,1,not selected,outdoor range scan plane eye safety
+Localization,IMU,1,not selected,noise covariance calibration
+Localization,GNSS receiver,1,optional,fix quality heading antenna
+Electrical,Motor driver,2 channels,not selected,voltage current brake enable
+Electrical,Battery pack with BMS,1,not selected,energy peak current charger certification
+Electrical,DC-DC converter and fuse,as required,not selected,rail loads conductor ratings
+Safety,Independent normally closed E-stop chain,1,not selected,fail-safe motor power removal
+Control,Microcontroller encoder controller,1,not selected,board pinout and timing
