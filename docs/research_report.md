@@ -31,6 +31,8 @@ A subsequent controlled motion experiment (run 49516458355) recorded 0.36255 m o
 
 A first corrected geometry-only Nav2 experiment (run 49516063072, commit 60e3820) reached the requested pose, with action status SUCCEEDED, 1.86743 m odometry distance and 26.713 s wall duration. The minimum recorded LiDAR range was 1.90012 m; no collision count was measured. The run precedes the final stricter command-publisher validation and does not establish semantic navigation superiority.
 
+The stricter geometry-only navigation workflow (49516606367) also passed the final command-publisher checks and achieved a goal with 1.72810 m travel and 9.55562 s wall duration. The matched WalkScapes pretrained baseline (49517031846) yielded 21.86% union mIoU and 29.14% ground-truth-supported mIoU on 32 images at 192x320. It is not the final robot-domain test. The complete confusion matrix is preserved with the results. 
+
 ## 7. Limitations and future acceptance
 The robot is not physically built. Hardware dimensions, motor sizing, CAD, electrical architecture and firmware are provisional. No public-space autonomy, crosswalk authorization, physical calibration, embedded TensorRT timing or safety certification is established. The final thesis must report actual full-data and robot-domain results, including unsuccessful trials. A complete deployment requires selected hardware, independent emergency stop, measured braking and calibrated sensor transforms.
 

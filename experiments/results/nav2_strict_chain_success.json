@@ -1,0 +1,14 @@
+{
+  "run": 49516606367,
+  "commit": "ee91710823e94873e347c059328070a13478afa6",
+  "mode": "geometry",
+  "success": true,
+  "action_status": 4,
+  "distance_m": 1.7281014519331617,
+  "duration_wall_s": 9.555619303000014,
+  "min_lidar_range_m": 1.9000710248947144,
+  "collision_count": null,
+  "cmd_vel_sole_publisher": "safety",
+  "cmd_vel_requested_sole_publisher": "collision_monitor",
+  "warning": "Single simulated goal; publisher checks passed, no collision count observed; raw LiDAR range is not footprint clearance."
+}

@@ -24,3 +24,9 @@ Not a representative accuracy or embedded-performance benchmark; only two evalua
 
 ## First successful controlled Nav2 goal
 [Run 49516063072](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516063072) passed on commit 60e3820. The NavigateToPose action returned status 4 (SUCCEEDED), traveled distance 1.867433 m, duration 26.713145 wall seconds, minimum recorded raw LiDAR range 1.900116 m. Collision count was not measured. This is a geometry-only single simulation mission; the newer strict command-chain configuration must independently pass before being considered validated. Not a semantic ablation or proof of general navigation reliability.
+
+## Strict command-chain geometry Nav2 trial
+[Run 49516606367](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516606367) passed on ee917108 including the checks for safety as sole /cmd_vel publisher and Collision Monitor as sole /cmd_vel_requested publisher, followed by goal status SUCCEEDED. Odometry distance 1.72810 m, wall duration 9.55562 s. No measured collision count. This is the more recent validated geometry-only configuration; no semantic comparison or physical safety certification yet.
+
+## Matched WalkScapes baseline
+[Run 49517031846](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49517031846) passed on 32 author test images at 192x320, CPU. mIoU 21.86% over classes with nonzero union; 29.14% on ground-truth-supported classes. Sidewalk IoU 19.72%, person 14.15%, crosswalk 0% (not represented as a separate Cityscapes class). The full observed confusion matrix, support and precision/recall are stored in walkscapes_matched_baseline.json. Traffic lights, curbs, bicycles and buildings lack separate ground-truth support in this mapped dataset. Verify exact test manifests before comparing fine-tuned results.

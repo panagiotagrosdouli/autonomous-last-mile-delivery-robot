@@ -3,11 +3,11 @@
 |---|---|---|
 | ROS Python package and C++ costmap | implemented | build passed at commit 715d523 |
 | Python tests / XML / URDF / YAML | implemented | 14 tests passed at first CI run; rerun latest |
-| Pretrained segmentation baseline | implemented | 10 real labeled images, mIoU 37.24%, exploratory only |
+| Pretrained segmentation baseline | implemented | 10-image pilot and matched WalkScapes 32-image baseline (21.86% union mIoU, 29.14% supported-class mIoU) |
 | Training pipeline | implemented | synthetic end-to-end smoke passed |
 | Gazebo sensors, headless integration | implemented | stationary headless workflow passed (9 topics) |
 | LiDAR, IMU, RGB-D, simulated GNSS, TF | configuration | stationary topic smoke and 0.36255 m controlled motion observed |
-| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM map and EKF messages received; map export failed; one geometry-only Nav2 goal succeeded (run 49516063072); stricter chain retry pending |
+| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM map and EKF messages received; map export failed; one geometry-only Nav2 goal succeeded (run 49516063072); strict command-chain geometry goal passed (run 49516606367); semantic trial pending |
 | SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny three-model training and PIDNet synthetic execution passed; larger real-data comparison running |
 | Dataset acquisition/conversion/audit/capture | implemented | pilot dataset download passed; robot annotations absent |
 | Detection, tracking, overlay, traversability | implemented | runtime pending |
