@@ -15,7 +15,7 @@ class MissionTrial(Node):
         self.create_subscription(String,'/delivery/state',self.on_state,10)
         self.create_subscription(Odometry,'/odom',self.odom,10)
         self.stop=self.create_publisher(Bool,'/estop',10)
-        self.clients={name:self.create_client(Trigger,'/delivery/'+name) for name in ('start','handoff_complete','cancel')}
+        self.mission_clients={name:self.create_client(Trigger,'/delivery/'+name) for name in ('start','handoff_complete','cancel')}
     def on_state(self,msg):
         if msg.data!=self.state:self.states.append(msg.data)
         self.state=msg.data
@@ -30,7 +30,7 @@ class MissionTrial(Node):
             rclpy.spin_once(self,timeout_sec=.15)
         raise RuntimeError(f'Timeout: {description}, state={self.state}')
     def request(self,name):
-        client=self.clients[name]
+        client=self.mission_clients[name]
         if not client.wait_for_service(timeout_sec=15):raise RuntimeError('Unavailable '+name)
         future=client.call_async(Trigger.Request())
         self.wait(future.done,10,name)

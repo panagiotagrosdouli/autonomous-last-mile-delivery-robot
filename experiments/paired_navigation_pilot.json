@@ -1,0 +1,23 @@
+[
+  {
+    "case": "short",
+    "goal_xy": [
+      1.5,
+      2
+    ]
+  },
+  {
+    "case": "straight",
+    "goal_xy": [
+      2,
+      2
+    ]
+  },
+  {
+    "case": "offset",
+    "goal_xy": [
+      2.5,
+      2.4
+    ]
+  }
+]

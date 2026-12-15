@@ -7,6 +7,8 @@ export LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen OMP_NUM_THREADS=2 ROS_D
 export PYTHONPATH="$PWD:$PYTHONPATH"
 export ROS_LOCALHOST_ONLY=1
 mkdir -p results
+GOAL_X="${HERMES_GOAL_X:-2.0}"
+GOAL_Y="${HERMES_GOAL_Y:-2.0}"
 .venv/bin/python -u -c 'from transformers import SegformerForSemanticSegmentation; SegformerForSemanticSegmentation.from_pretrained("nvidia/segformer-b0-finetuned-cityscapes-512-1024")'
 export HF_HUB_OFFLINE=1
 python3 -m scripts.world_map --out /tmp/urban
@@ -48,4 +50,4 @@ grep -q 'Publisher count: 1' results/requested_publishers.txt
 grep -q 'Node name: collision_monitor' results/requested_publishers.txt
 ros2 topic echo /perception/latency std_msgs/msg/String >results/perception_latency.yaml 2>&1 &
 LAT=$!
-python3 -m scripts.navigation_trial --simulation-only --mode semantic --out results/navigation_trial.json
+python3 -m scripts.navigation_trial --simulation-only --mode semantic --goal-x "$GOAL_X" --goal-y "$GOAL_Y" --out results/navigation_trial.json

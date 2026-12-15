@@ -12,6 +12,12 @@ from training.provenance import split_identity
 for split,n in [('train',1057),('val',224),('test',222)]:
     if split_identity(sys.argv[1],split)['images']!=n: raise ValueError(f'Expected full {split} split ({n})')
 PY
+python - "$data" <<'PY'
+import json,sys
+from pathlib import Path
+m=json.loads((Path(sys.argv[1])/'source.json').read_text())
+if m.get('formats')!='all' or m.get('max_side',0)<640: raise ValueError('Acquire all image formats at >=640 max side')
+PY
 python -m scripts.audit_dataset --data "$data" >"$out/class_coverage.json"
 common=(--data "$data" --model segformer --height 384 --width 640 --epochs 50 --batch 4 --dice-weight .3 --selection gt-present --patience 12)
 balanced=(--balanced-ce --person-boost 2 --cosine-lr --person-selection-weight .3)

@@ -24,7 +24,7 @@ jobs:
       - name: Acquire pinned real data and audit
         run: |
           mkdir -p results
-          python -m scripts.download_walkscapes --out /tmp/walkscapes --train 256 --val 64 --test 222 --accept-research-terms
+          python -m scripts.download_walkscapes --out /tmp/walkscapes --formats all --train 256 --val 64 --test 222 --accept-research-terms
           cp /tmp/walkscapes/source.json results/data_manifest.json
           python -m scripts.audit_dataset --data /tmp/walkscapes >results/class_coverage.json
       - name: Train controlled alternatives and select on validation only

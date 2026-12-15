@@ -8,6 +8,8 @@ export ROS_DOMAIN_ID=71
 MODE="${1:-geometry}"
 if [[ "$MODE" != geometry && "$MODE" != mission ]]; then echo 'Expected geometry or mission'; exit 2; fi
 mkdir -p results
+GOAL_X="${HERMES_GOAL_X:-2.0}"
+GOAL_Y="${HERMES_GOAL_Y:-2.0}"
 python3 -m scripts.world_map --out /tmp/urban
 python3 -m scripts.nav2_config --simulation-initial-pose --out /tmp/hermes_nav2.yaml
 ros2 launch hermes_robot simulation.launch.py headless:=true >results/gazebo.log 2>&1 &
@@ -39,5 +41,5 @@ if [ "$MODE" = mission ]; then
   MISSION=$!
   python3 -m scripts.delivery_mission_trial --simulation-only --out results/delivery_mission.json
 else
-  python3 -m scripts.navigation_trial --simulation-only --out results/navigation_trial.json
+  python3 -m scripts.navigation_trial --simulation-only --goal-x "$GOAL_X" --goal-y "$GOAL_Y" --out results/navigation_trial.json
 fi

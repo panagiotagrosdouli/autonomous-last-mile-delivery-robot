@@ -40,7 +40,7 @@ jobs:
       - name: Fetch and audit data once
         run: |
           mkdir -p results
-          python -m scripts.download_walkscapes --out /tmp/walkscapes --train "$TRAIN_IMAGES" --val "$VAL_IMAGES" --test "$TEST_IMAGES" --accept-research-terms
+          python -m scripts.download_walkscapes --out /tmp/walkscapes --formats all --train "$TRAIN_IMAGES" --val "$VAL_IMAGES" --test "$TEST_IMAGES" --accept-research-terms
           cp /tmp/walkscapes/source.json results/data_manifest.json
           python -m scripts.audit_dataset --data /tmp/walkscapes | tee results/class_coverage.json
           python -m evaluation.matched_baseline --data /tmp/walkscapes --height 192 --width 320 --out results/baseline.json
