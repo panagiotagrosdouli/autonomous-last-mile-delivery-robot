@@ -29,6 +29,8 @@ The initial Nav2 trial failed (goal rejected, no motion) because AMCL expected a
 
 A subsequent controlled motion experiment (run 49516458355) recorded 0.36255 m odometry movement and passed all seven Boolean checks for command forwarding, watchdog, E-stop, reset and stationary stopping. SLAM and EKF messages were observed, but map_saver_cli failed to acquire the map within its timeout. The overall workflow failed; a bounded transient-local OccupancyGrid export is under test. These are simulated results, not physical braking measurements.
 
+A first corrected geometry-only Nav2 experiment (run 49516063072, commit 60e3820) reached the requested pose, with action status SUCCEEDED, 1.86743 m odometry distance and 26.713 s wall duration. The minimum recorded LiDAR range was 1.90012 m; no collision count was measured. The run precedes the final stricter command-publisher validation and does not establish semantic navigation superiority.
+
 ## 7. Limitations and future acceptance
 The robot is not physically built. Hardware dimensions, motor sizing, CAD, electrical architecture and firmware are provisional. No public-space autonomy, crosswalk authorization, physical calibration, embedded TensorRT timing or safety certification is established. The final thesis must report actual full-data and robot-domain results, including unsuccessful trials. A complete deployment requires selected hardware, independent emergency stop, measured braking and calibrated sensor transforms.
 

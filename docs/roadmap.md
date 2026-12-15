@@ -7,7 +7,7 @@
 | Training pipeline | implemented | synthetic end-to-end smoke passed |
 | Gazebo sensors, headless integration | implemented | stationary headless workflow passed (9 topics) |
 | LiDAR, IMU, RGB-D, simulated GNSS, TF | configuration | stationary topic smoke and 0.36255 m controlled motion observed |
-| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM map and EKF messages received; map export failed; Nav2 retries pending |
+| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM map and EKF messages received; map export failed; one geometry-only Nav2 goal succeeded (run 49516063072); stricter chain retry pending |
 | SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny three-model training and PIDNet synthetic execution passed; larger real-data comparison running |
 | Dataset acquisition/conversion/audit/capture | implemented | pilot dataset download passed; robot annotations absent |
 | Detection, tracking, overlay, traversability | implemented | runtime pending |

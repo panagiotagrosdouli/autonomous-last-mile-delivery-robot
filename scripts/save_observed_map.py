@@ -8,10 +8,10 @@ def occupancy_to_pgm(data,width,height):
     if width<=0 or height<=0 or len(data)!=width*height:raise ValueError('Invalid map dimensions')
     grid=np.asarray(data).reshape(height,width)
     if np.any((grid<-1)|(grid>100)):raise ValueError('Invalid occupancy values')
-    pgm=np.full(grid.shape,205,np.uint8)
+    pgm=np.full(grid.shape,128,np.uint8)  # occupancy ~0.498, strictly between free and occupied thresholds
     pgm[(grid>=0)&(grid<=25)]=254
     pgm[grid>=65]=0
-    return pgm[::-1],{'free_cells':int((pgm==254).sum()),'occupied_cells':int((pgm==0).sum()),'unknown_cells':int((pgm==205).sum())}
+    return pgm[::-1],{'free_cells':int((pgm==254).sum()),'occupied_cells':int((pgm==0).sum()),'unknown_cells':int((pgm==128).sum())}
 
 def main():
     import rclpy

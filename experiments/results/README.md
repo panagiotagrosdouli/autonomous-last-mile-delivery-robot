@@ -21,3 +21,6 @@ Not a representative accuracy or embedded-performance benchmark; only two evalua
 
 ## Motion, software safety, SLAM and EKF — partial pass
 [Run 49516458355](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516458355) received a SLAM map and filtered odometry, measured 0.36255 m of movement, and passed all seven Boolean motion/watchdog/E-stop checks. The overall workflow failed at the final map_saver_cli subscription timeout. See motion_safety.json. The replacement exporter reads actual SLAM OccupancyGrid messages with transient-local QoS and writes PGM/YAML plus cell statistics. Retry required; no physical safety claim or claim of map accuracy.
+
+## First successful controlled Nav2 goal
+[Run 49516063072](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516063072) passed on commit 60e3820. The NavigateToPose action returned status 4 (SUCCEEDED), traveled distance 1.867433 m, duration 26.713145 wall seconds, minimum recorded raw LiDAR range 1.900116 m. Collision count was not measured. This is a geometry-only single simulation mission; the newer strict command-chain configuration must independently pass before being considered validated. Not a semantic ablation or proof of general navigation reliability.

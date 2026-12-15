@@ -80,7 +80,8 @@ Review the dataset license before using the flag. WalkScapes is CC BY-NC 4.0; it
 | Tiny real-image model training | [Three models completed 6/2/2 image pilot](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49514275872) |
 | PIDNet / ONNX numerical equivalence | [Synthetic test passed](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516256986) |
 | Larger WalkScapes experiment | [Run status](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49515491727) |
-| Navigation and perception | Inspect current [Actions](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions); initial failures are documented. Do not claim a successful mission until verified. |
+| Geometry-only Nav2 | [One goal succeeded: 1.867 m](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516063072); stricter command-chain verification pending |
+| Navigation and perception | Inspect current [Actions](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions); initial failures are documented. Do not generalize a single successful mission to semantic or physical navigation. |
 
 See [results](experiments/results/README.md) for limitations, exact sources and recorded failures.
 
