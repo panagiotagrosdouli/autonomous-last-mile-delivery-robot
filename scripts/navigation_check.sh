@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Runs only on a fresh isolated Gazebo simulation. Never source physical robot drivers.
+set -eo pipefail
+source /opt/ros/jazzy/setup.bash
+source ros2_ws/install/setup.bash
+export LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen
+export ROS_DOMAIN_ID=71
+mkdir -p results
+python3 -m scripts.world_map --out /tmp/urban
+python3 -m scripts.nav2_config --out /tmp/hermes_nav2.yaml
+ros2 launch hermes_robot simulation.launch.py headless:=true >results/gazebo.log 2>&1 &
+SIM=$!
+NAV=""
+cleanup(){ if [ -n "$NAV" ]; then kill -INT "$NAV" 2>/dev/null || true; fi; kill -INT "$SIM" 2>/dev/null || true; }
+trap cleanup EXIT
+for topic in /clock /scan /odom; do timeout 90 ros2 topic echo --once --qos-reliability best_effort "$topic" >/dev/null; done
+ros2 launch hermes_robot navigation.launch.py map:=/tmp/urban.yaml params_file:=/tmp/hermes_nav2.yaml >results/nav2.log 2>&1 &
+NAV=$!
+for i in $(seq 1 60); do
+  if timeout 4 ros2 lifecycle get /bt_navigator 2>/dev/null | grep -q '^active'; then break; fi
+  sleep 2
+done
+ros2 topic info /cmd_vel --verbose >results/cmd_vel_publishers.txt
+ros2 topic info /cmd_vel_requested --verbose >results/requested_publishers.txt
+python3 -m scripts.navigation_trial --simulation-only --out results/navigation_trial.json
