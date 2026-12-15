@@ -69,3 +69,10 @@ Unit tests: `python -m pytest tests`. No runtime-validation results are claimed 
 - Full Sidewalk Semantic Dataset needs authorized access and HF_TOKEN secret; see [pilot training](docs/pilot_training.md).
 
 For a real-data pedestrian-view research dataset and reproducible comparison, see [WalkScapes](docs/walkscapes.md) and [full research protocol](docs/reproducibility.md). 
+
+### Additional integration and physical design
+- [Parametric conceptual CAD and hardware BOM](hardware/cad/README.md)
+- [Simulation delivery/return supervisor](docs/mission.md)
+- [Reproducible full model benchmark](docs/reproducibility.md)
+- [Verified PIDNet / ONNX smoke results](experiments/results/README.md)
+- [Current validation matrix](docs/roadmap.md)

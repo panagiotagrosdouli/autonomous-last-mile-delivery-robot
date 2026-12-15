@@ -7,17 +7,17 @@
 | Training pipeline | implemented | synthetic end-to-end smoke passed |
 | Gazebo sensors, headless integration | implemented | stationary headless workflow passed (9 topics) |
 | LiDAR, IMU, RGB-D, simulated GNSS, TF | configuration | stationary topic smoke passed; motion pending |
-| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action | runtime pending |
-| SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny 3-model real-image training passed; full comparison pending |
+| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | first Nav2 trial failed; corrective runs pending |
+| SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny three-model training and PIDNet synthetic execution passed; larger real-data comparison running |
 | Dataset acquisition/conversion/audit/capture | implemented | pilot dataset download passed; robot annotations absent |
 | Detection, tracking, overlay, traversability | implemented | runtime pending |
 | Rolling/persistent semantic obstacle map and C++ layer | implemented | initial plugin build passed; latest runtime pending |
 | Traffic signal RGB heuristic | advisory only | no real accuracy validation |
 | Outdoor dual EKF + GNSS | opt-in template | unvalidated heading and hardware |
 | Software gate, battery gate, kinematics | implemented | pure tests passed previously |
-| ONNX/TensorRT benchmarks | scripts | actual edge device test pending |
+| ONNX/TensorRT benchmarks | scripts | PIDNet ONNX numerical verification passed on CPU; target edge hardware pending |
 | Hardware sizing, motor firmware, serial telemetry | provisional bench reference | not physically tested |
-| Real model fine-tuning and independent evaluation | tiny public pilot passed; gated full dataset requires approved HF_TOKEN; thesis experiment pending |
+| Real model fine-tuning and independent evaluation | WalkScapes public 128/32/32 acquisition passed; training running; gated full sidewalk data still needs approved access |
 | Physical construction, board-specific actuator interface, actual calibration, safety certification | not completed | hardware unavailable |
  
 No public-road or unsupervised operation. A green build does not prove robot performance. Review Actions and experiments/results before citing any result.

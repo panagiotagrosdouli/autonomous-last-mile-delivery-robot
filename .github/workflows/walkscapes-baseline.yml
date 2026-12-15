@@ -1,0 +1,31 @@
+name: Matched WalkScapes pretrained baseline
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/walkscapes-baseline.yml'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5'
+      - run: |
+          python -m scripts.download_walkscapes --out /tmp/walkscapes --train 1 --val 1 --test 32 --accept-research-terms
+          mkdir -p results
+          cp /tmp/walkscapes/source.json results/data_manifest.json
+          python -m evaluation.matched_baseline --data /tmp/walkscapes --height 192 --width 320 --out results/baseline.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-walkscapes-baseline
+          path: results/

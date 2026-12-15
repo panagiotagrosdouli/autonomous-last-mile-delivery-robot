@@ -44,6 +44,7 @@ class Trial(Node):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--simulation-only',action='store_true',required=True)
+    parser.add_argument('--mode',choices=['geometry','semantic'],default='geometry')
     parser.add_argument('--goal-x',type=float,default=2.);parser.add_argument('--goal-y',type=float,default=2.)
     parser.add_argument('--initial-x',type=float,default=0.);parser.add_argument('--initial-y',type=float,default=2.)
     parser.add_argument('--timeout',type=float,default=120.);parser.add_argument('--out',required=True);a=parser.parse_args()
@@ -70,7 +71,7 @@ def main():
             future=handle.cancel_goal_async();node.wait(future.done,3)
         msg=Bool();msg.data=True;node.estop.publish(msg)
         rclpy.spin_once(node,timeout_sec=.2)
-        report={'success':success,'action_status':status,'distance_m':node.distance,'duration_wall_s':time.monotonic()-start,
+        report={'mode':a.mode,'success':success,'action_status':status,'distance_m':node.distance,'duration_wall_s':time.monotonic()-start,
             'min_lidar_range_m':node.clearance if math.isfinite(node.clearance) else None,'collision_count':None,
             'note':'Controlled simulation trial; clearance is minimum raw LiDAR range, not footprint clearance.'}
         path=Path(a.out);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
