@@ -41,3 +41,6 @@ PIDNet real-image run 49518604166 failed at dataset tree acquisition (HTTP 403 r
 
 ## Acquisition regression tests
 Six new acquisition regression cases passed locally, plus the previous seven map and provenance cases (13/13 in one run). HTTP calls were mocked, so this validates error handling, token routing, retry behavior and blob-integrity checking, not live API access. See [local_acquisition_tests.json](local_acquisition_tests.json).
+
+## Verified ROS 2 RGB-D perception integration
+[Run 49516458128](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516458128) passed: two ROS packages built, pretrained model loaded and ten clock, camera and perception topics received messages. See [ros_rgbd_integration.json](ros_rgbd_integration.json). Sensor images are from Gazebo, not a physical robot. Fine-tuned checkpoint integration and real-image ROS replay remain separate tests.

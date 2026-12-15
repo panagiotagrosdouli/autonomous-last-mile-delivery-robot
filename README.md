@@ -112,3 +112,6 @@ No autonomous operation in public spaces, no real motor activation, no pedestria
 - [Trained-checkpoint ROS integration](.github/workflows/trained-model-ros.yml) — local weights retained only in runner; no redistribution.
 - [Delivery/return mission integration](docs/mission.md) — full simulation mission workflow.
 - [Local provenance and map tests](experiments/results/local_provenance_map_tests.json) — seven pure Python tests verified. These do not replace runtime integration.
+
+### Real data through ROS 2
+[Verified pretrained RGB-D integration](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516458128) passed. [Real-data ROS replay and complementary dataset acquisition](docs/real_data_ros.md) explains the new timestamp-matched scoring workflow using actual labeled photographs. The fine-tuned replay is not yet a verified result. Physical sensor streams are not fabricated.

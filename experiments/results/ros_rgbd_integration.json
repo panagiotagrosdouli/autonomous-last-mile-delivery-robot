@@ -1,0 +1,21 @@
+{
+  "run": 49516458128,
+  "job": 152444280651,
+  "conclusion": "success",
+  "ros_packages_built": 2,
+  "model": "pretrained Cityscapes SegFormer",
+  "image_source": "Gazebo simulated RGB-D",
+  "topics": [
+    "/clock",
+    "/camera/image",
+    "/camera/depth_image",
+    "/camera/camera_info",
+    "/perception/mask",
+    "/perception/confidence",
+    "/perception/latency",
+    "/perception/overlay",
+    "/perception/obstacles",
+    "/perception/semantic_grid"
+  ],
+  "note": "Actual ROS messages observed. No trained-checkpoint, real RGB-D sensor, accuracy or navigation claim."
+}
