@@ -1,0 +1,9 @@
+import pytest
+from scripts.semantic_grid_preflight import statistics
+def test_freshness():
+    s=statistics([-.1,0.,.2,.5,.6],[.1,.4])
+    assert s['fresh_fraction']==pytest.approx(.6)
+    assert s['max_receive_gap_wall_s']==.4
+def test_empty_stream():
+    assert statistics([],[])['fresh_fraction']==0
+    assert statistics([],[])['age_p95_s'] is None
