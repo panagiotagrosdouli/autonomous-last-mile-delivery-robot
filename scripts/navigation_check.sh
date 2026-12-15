@@ -4,12 +4,18 @@ set -eo pipefail
 source /opt/ros/jazzy/setup.bash
 source ros2_ws/install/setup.bash
 export LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen
-export ROS_DOMAIN_ID=71
+export ROS_DOMAIN_ID=71 ROS_LOCALHOST_ONLY=1
 MODE="${1:-geometry}"
 if [[ "$MODE" != geometry && "$MODE" != mission ]]; then echo 'Expected geometry or mission'; exit 2; fi
 mkdir -p results
 python3 -m scripts.world_map --out /tmp/urban
-python3 -m scripts.nav2_config --simulation-initial-pose --out /tmp/hermes_nav2.yaml
+ACK_ARGS=()
+if [[ -n "${HERMES_BT_ACK_TIMEOUT_MS:-}" ]]; then
+  ACK_ARGS=(--bt-ack-timeout-ms "$HERMES_BT_ACK_TIMEOUT_MS")
+fi
+python3 -m scripts.nav2_config --simulation-initial-pose "${ACK_ARGS[@]}" --out /tmp/hermes_nav2.yaml
+cp /tmp/hermes_nav2.yaml results/nav2_params.yaml
+printf 'bt_ack_timeout_ms=%s\ncommit=%s\n' "${HERMES_BT_ACK_TIMEOUT_MS:-installed-default}" "$(git rev-parse HEAD)" > results/mission_config.txt
 ros2 launch hermes_robot simulation.launch.py headless:=true >results/gazebo.log 2>&1 &
 SIM=$!
 NAV=""; MISSION=""

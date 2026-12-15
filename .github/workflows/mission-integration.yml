@@ -7,6 +7,8 @@ on:
       - 'scripts/delivery_mission_trial.py'
       - 'ros2_ws/src/hermes_robot/hermes_robot/mission_supervisor.py'
       - 'scripts/navigation_check.sh'
+      - 'scripts/nav2_config.py'
+      - 'scripts/nav2_ack.py'
 permissions:
   contents: read
 jobs:
@@ -28,7 +30,10 @@ jobs:
           rosdep install --from-paths ros2_ws/src --ignore-src -r -y
           cd ros2_ws
           colcon build --symlink-install
-      - run: bash scripts/navigation_check.sh mission
+      - name: Experimental bounded action acknowledgement trial
+        env:
+          HERMES_BT_ACK_TIMEOUT_MS: '2000'
+        run: bash scripts/navigation_check.sh mission
       - uses: actions/upload-artifact@v4
         if: always()
         with:
