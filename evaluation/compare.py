@@ -13,8 +13,9 @@ def main():
     for r in reports:
         for field in ('input_size','images','device','gt_support_pixels'):
             if r.get(field)!=first.get(field) or field not in r:raise ValueError(f'Incompatible reports: {field}')
-    hashes=[r.get('test_manifest_canonical_sha256') for r in reports]
-    if any(hashes) and (not all(hashes) or len(set(hashes))!=1):raise ValueError('Different or missing pinned test manifest hashes')
+    for key in ('test_content_sha256','test_manifest_canonical_sha256'):
+        hashes=[r.get(key) for r in reports]
+        if any(hashes) and (not all(hashes) or len(set(hashes))!=1):raise ValueError(f'Different or missing {key}')
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     models=[r['model'] for r in reports]
     keys=['model','miou','miou_gt_present','inference_ms_p95','inference_fps']

@@ -5,6 +5,7 @@ from torch.utils.data import DataLoader
 from training.data import SegDataset
 from training.labels import CLASSES
 from training.model import build
+from training.provenance import split_identity,sha256_file,runtime
 from evaluation.metrics import confusion,scores
 
 def main():
@@ -12,6 +13,9 @@ def main():
     dev='cuda' if torch.cuda.is_available() else 'cpu'
     ck=torch.load(a.checkpoint,map_location='cpu',weights_only=True)
     if tuple(ck['classes'])!=CLASSES: raise ValueError('Taxonomy mismatch')
+    test_identity=split_identity(a.data,'test')
+    training=ck.get('provenance',{})
+    if any(test_identity['sha256']==training.get(s,{}).get('sha256') for s in ('train','val')):raise ValueError('Identical train/validation and test split')
     net=build(ck['model']).to(dev); net.load_state_dict(ck['state_dict']); net.eval()
     cm=np.zeros((len(CLASSES),len(CLASSES)),dtype=np.int64); times=[]
     with torch.inference_mode():
@@ -25,5 +29,5 @@ def main():
             times.append(time.perf_counter()-t); cm+=confusion(y.numpy(),pred.cpu().numpy(),len(CLASSES))
     s=scores(cm)
     def clean(x): return None if not np.isfinite(x) else float(x)
-    print(json.dumps({'model':ck['model'],'input_size':ck.get('input_size',[512,1024]),'images':len(times),'device':dev,'miou':clean(s['miou']),'miou_gt_present':clean(np.nanmean(s['iou'][cm.sum(1)>0])),'gt_support_pixels':dict(zip(CLASSES,cm.sum(1).tolist())),'per_class':{c:{k:clean(s[k][i]) for k in ('iou','dice','recall','precision')} for i,c in enumerate(CLASSES)},'confusion':cm.tolist(),'inference_ms_p50':1000*np.percentile(times,50),'inference_ms_p95':1000*np.percentile(times,95),'inference_fps':1/np.mean(times)},indent=2,allow_nan=False))
+    print(json.dumps({'test_content_sha256':test_identity['sha256'],'checkpoint_sha256':sha256_file(a.checkpoint),'seed':ck.get('seed'),'best_epoch':ck.get('best_epoch'),'validation_score':ck.get('validation_score'),'runtime':runtime(),'training_provenance':training,'model':ck['model'],'input_size':ck.get('input_size',[512,1024]),'images':len(times),'device':dev,'miou':clean(s['miou']),'miou_gt_present':clean(np.nanmean(s['iou'][cm.sum(1)>0])),'gt_support_pixels':dict(zip(CLASSES,cm.sum(1).tolist())),'per_class':{c:{k:clean(s[k][i]) for k in ('iou','dice','recall','precision')} for i,c in enumerate(CLASSES)},'confusion':cm.tolist(),'inference_ms_p50':1000*np.percentile(times,50),'inference_ms_p95':1000*np.percentile(times,95),'inference_fps':1/np.mean(times)},indent=2,allow_nan=False))
 if __name__=='__main__': main()

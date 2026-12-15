@@ -1,0 +1,54 @@
+name: WalkScapes repeated-seed research
+on:
+  workflow_dispatch:
+    inputs:
+      train_images:
+        description: Training images (up to 1057)
+        default: '1057'
+      val_images:
+        description: Validation images (up to 224)
+        default: '224'
+      test_images:
+        description: Test images (up to 222)
+        default: '222'
+      epochs:
+        description: Maximum epochs per seed
+        default: '12'
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      OMP_NUM_THREADS: '2'
+      TRAIN_IMAGES: ${{ inputs.train_images }}
+      VAL_IMAGES: ${{ inputs.val_images }}
+      TEST_IMAGES: ${{ inputs.test_images }}
+      EPOCHS: ${{ inputs.epochs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5' matplotlib
+      - name: Fetch and audit data once
+        run: |
+          mkdir -p results
+          python -m scripts.download_walkscapes --out /tmp/walkscapes --train "$TRAIN_IMAGES" --val "$VAL_IMAGES" --test "$TEST_IMAGES" --accept-research-terms
+          cp /tmp/walkscapes/source.json results/data_manifest.json
+          python -m scripts.audit_dataset --data /tmp/walkscapes | tee results/class_coverage.json
+          python -m evaluation.matched_baseline --data /tmp/walkscapes --height 192 --width 320 --out results/baseline.json
+      - name: Train three independent seeds
+        run: |
+          for seed in 42 43 44; do
+            python -m training.train --data /tmp/walkscapes --model segformer --height 192 --width 320 --epochs "$EPOCHS" --batch 4 --dice-weight .3 --selection gt-present --seed "$seed" --out "/tmp/segformer-$seed.pt" | tee "results/train-$seed.txt"
+            python -m evaluation.evaluate --data /tmp/walkscapes --checkpoint "/tmp/segformer-$seed.pt" | tee "results/segformer-$seed.json"
+          done
+          python -m evaluation.aggregate_seeds results/segformer-{42,43,44}.json --out results/seed_summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeated-seed-metrics-only
+          path: results/
