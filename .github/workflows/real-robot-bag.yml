@@ -1,0 +1,38 @@
+name: Real Hunter UGV ROS 2 sensor recording
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/real-robot-bag.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y ros-jazzy-rosbag2-storage-mcap
+      - name: Acquire the official real-robot archive
+        run: |
+          mkdir -p results
+          python3 -m scripts.download_malaga_bag --out /tmp/real-ugv --accept-license
+          cp /tmp/real-ugv/source.json results/source.json
+      - name: Read recorded ROS 2 messages and timestamps
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          bag=$(python3 -c 'import json;print(json.load(open("results/source.json"))["bag"])')
+          storage=$(python3 -c 'import json;print(json.load(open("results/source.json"))["storage"])')
+          ros2 bag info "$bag" >results/bag_info.txt
+          python3 -m scripts.audit_rosbag --bag "$bag" --storage "$storage" --out results/recorded_sensor_audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-ugv-sensor-metadata-only
+          path: results/
