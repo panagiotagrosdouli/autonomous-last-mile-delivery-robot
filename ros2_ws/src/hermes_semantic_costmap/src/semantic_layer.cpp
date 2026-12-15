@@ -17,6 +17,7 @@ class SemanticLayer : public nav2_costmap_2d::Layer {
   Grid::ConstSharedPtr latest_, snapshot_;
   rclcpp::Subscription<Grid>::SharedPtr sub_;
   double timeout_{0.5};
+  bool logged_state_{false}, previous_current_{false};
 public:
   void onInitialize() override {
     auto node = node_.lock();
@@ -48,9 +49,15 @@ public:
     if (!enabled_) return;
     { std::lock_guard<std::mutex> lock(mutex_); snapshot_=latest_; }
     current_=false;
+    double age=-1.0;
     if(snapshot_){
-      const double age=(clock_->now()-rclcpp::Time(snapshot_->header.stamp,clock_->get_clock_type())).seconds();
+      age=(clock_->now()-rclcpp::Time(snapshot_->header.stamp,clock_->get_clock_type())).seconds();
       current_=age>=0 && age<=timeout_;
+    }
+    if(!logged_state_ || current_!=previous_current_){
+      auto node=node_.lock();
+      if(node) RCLCPP_INFO(node->get_logger(), "Semantic grid current=%s received=%s age_s=%.3f limit_s=%.3f", current_?"true":"false", snapshot_?"true":"false", age, timeout_);
+      logged_state_=true; previous_current_=current_;
     }
     // Full local window recomputation removes this layer's previous marks without
     // clearing obstacles from geometry/static layers. Use only a small local costmap.

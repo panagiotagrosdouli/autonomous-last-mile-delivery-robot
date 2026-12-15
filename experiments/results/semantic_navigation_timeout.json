@@ -1,0 +1,14 @@
+{
+  "run": 49521900082,
+  "job": 152463319487,
+  "artifact": 16869844970,
+  "mode": "semantic",
+  "success": false,
+  "action_status": "Navigation timed out",
+  "distance_m": 2.7542590954310258e-17,
+  "duration_wall_s": 120.00501767100002,
+  "min_lidar_range_m": 1.9001163244247437,
+  "collision_count": null,
+  "observed_failure": "Controller repeatedly reported Costmap timed out waiting for update; semantic plugin initialized.",
+  "diagnostic_limit": "Exact cause of non-current costmap not established. Existing 0.5 simulated-second grid freshness gate retained. Lower-resolution baseline and grid age measurements planned in retry."
+}
