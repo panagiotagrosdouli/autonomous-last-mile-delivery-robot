@@ -11,7 +11,7 @@ from evaluation.metrics import confusion,scores
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('--data',required=True); p.add_argument('--model',choices=['segformer','deeplabv3','lraspp','pidnet'],default='segformer')
+    p.add_argument('--data',required=True); p.add_argument('--model',choices=['segformer','deeplabv3','deeplabv3plus','lraspp','pidnet'],default='segformer')
     p.add_argument('--epochs',type=int,default=50); p.add_argument('--batch',type=int,default=4)
     p.add_argument('--height',type=int,default=512); p.add_argument('--width',type=int,default=1024)
     p.add_argument('--dice-weight',type=float,default=0.); p.add_argument('--lr',type=float,default=6e-5)
@@ -19,8 +19,8 @@ def main():
     p.add_argument('--seed',type=int,default=42); p.add_argument('--out',default='models/checkpoint.pt')
     a=p.parse_args(); random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
     dev='cuda' if torch.cuda.is_available() else 'cpu'
-    train=DataLoader(SegDataset(a.data,'train',(a.height,a.width)),batch_size=a.batch,shuffle=True,drop_last=(a.model in ('deeplabv3','pidnet')))
-    if len(train)==0 or (a.model in ('deeplabv3','pidnet') and a.batch<2): raise ValueError('CNN training requires at least one full batch of two or more images')
+    train=DataLoader(SegDataset(a.data,'train',(a.height,a.width)),batch_size=a.batch,shuffle=True,drop_last=(a.model in ('deeplabv3','deeplabv3plus','pidnet')))
+    if len(train)==0 or (a.model in ('deeplabv3','deeplabv3plus','pidnet') and a.batch<2): raise ValueError('CNN training requires at least one full batch of two or more images')
     val=DataLoader(SegDataset(a.data,'val',(a.height,a.width)),batch_size=1)
     model=build(a.model,pretrained=not a.scratch).to(dev)
     opt=torch.optim.AdamW(model.parameters(),lr=a.lr)

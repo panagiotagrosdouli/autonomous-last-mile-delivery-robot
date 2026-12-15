@@ -1,0 +1,36 @@
+name: Tiny public model comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/public-model-comparison.yml'
+permissions:
+  contents: read
+jobs:
+  public-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5' 'datasets>=3,<6'
+      - run: python -m scripts.download_sidewalk --dataset huggingface/semantic-segmentation-test-sample --revision 820e1da2eaf57add263d470621bc2a3f43a021e7 --out /tmp/public --limit 10 --accept-noncommercial-license
+      - run: python -m scripts.public_pilot_split --source /tmp/public --out /tmp/pilot
+      - run: python -m scripts.audit_dataset --data /tmp/pilot
+      - name: Train real-image mini models and evaluate
+        run: |
+          mkdir -p results
+          for model in segformer lraspp deeplabv3plus; do
+            python -m training.train --data /tmp/pilot --model "$model" --height 128 --width 256 --epochs 2 --batch 2 --dice-weight .3 --out "/tmp/$model.pt"
+            python -m evaluation.evaluate --data /tmp/pilot --checkpoint "/tmp/$model.pt" | tee "results/$model.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tiny-public-model-metrics
+          path: results/

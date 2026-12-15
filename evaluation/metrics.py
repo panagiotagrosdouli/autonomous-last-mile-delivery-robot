@@ -12,4 +12,4 @@ def scores(cm):
     cm=np.asarray(cm,dtype=float); tp=cm.diagonal(); actual=cm.sum(1); predicted=cm.sum(0)
     def div(a,b): return np.divide(a,b,out=np.full_like(a,np.nan),where=b>0)
     iou=div(tp,actual+predicted-tp); dice=div(2*tp,actual+predicted); recall=div(tp,actual)
-    return {'iou':iou,'dice':dice,'recall':recall,'miou':float(np.nanmean(iou))}
+    return {'iou':iou,'dice':dice,'recall':recall,'precision':div(tp,predicted),'miou':float(np.nanmean(iou))}

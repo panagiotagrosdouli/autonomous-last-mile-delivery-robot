@@ -21,6 +21,26 @@ class CNN(nn.Module):
         self.net=deeplabv3_resnet50(weights=None,weights_backbone=None,num_classes=len(CLASSES))
     def forward(self,x): return self.net(x)['out']
 
+class DeepLabV3Plus(nn.Module):
+    """ResNet-50 encoder, ASPP, low-level skip and spatial decoder."""
+    def __init__(self,pretrained=False):
+        super().__init__()
+        from torchvision.models import resnet50,ResNet50_Weights
+        from torchvision.models.segmentation.deeplabv3 import ASPP
+        self.backbone=resnet50(weights=ResNet50_Weights.DEFAULT if pretrained else None,replace_stride_with_dilation=[False,False,True])
+        self.backbone.fc=nn.Identity()
+        self.aspp=ASPP(2048,[6,12,18])
+        self.low=nn.Sequential(nn.Conv2d(256,48,1,bias=False),nn.BatchNorm2d(48),nn.ReLU())
+        self.decoder=nn.Sequential(nn.Conv2d(304,256,3,padding=1,bias=False),nn.BatchNorm2d(256),nn.ReLU(),
+            nn.Conv2d(256,256,3,padding=1,bias=False),nn.BatchNorm2d(256),nn.ReLU(),nn.Conv2d(256,len(CLASSES),1))
+    def forward(self,x):
+        b=self.backbone
+        z=b.maxpool(b.relu(b.bn1(b.conv1(x))))
+        low=b.layer1(z); high=b.layer4(b.layer3(b.layer2(low)))
+        high=F.interpolate(self.aspp(high),size=low.shape[-2:],mode='bilinear',align_corners=False)
+        logits=self.decoder(torch.cat([high,self.low(low)],1))
+        return F.interpolate(logits,size=x.shape[-2:],mode='bilinear',align_corners=False)
+
 class LightweightCNN(nn.Module):
     def __init__(self, pretrained=False):
         super().__init__()
@@ -47,6 +67,7 @@ class PIDNet(nn.Module):
 def build(name,pretrained=False):
     if name=='segformer': return SegFormer(pretrained)
     if name=='deeplabv3': return CNN()
+    if name=='deeplabv3plus': return DeepLabV3Plus(pretrained)
     if name=='lraspp': return LightweightCNN(pretrained)
     if name=='pidnet': return PIDNet()
     raise ValueError(name)

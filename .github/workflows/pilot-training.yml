@@ -1,9 +1,6 @@
 name: Exploratory sidewalk fine-tuning
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/pilot-training.yml'
 permissions:
   contents: read
 jobs:
@@ -19,7 +16,12 @@ jobs:
           python-version: '3.12'
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5' 'datasets>=3,<6'
-      - run: python -m scripts.download_sidewalk --out /tmp/sidewalk --limit 64 --accept-noncommercial-license
+      - name: Acquire authorized dataset
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          test -n "$HF_TOKEN" || { echo "Accept dataset terms on Hugging Face and add HF_TOKEN as a repository Actions secret."; exit 1; }
+          python -m scripts.download_sidewalk --out /tmp/sidewalk --limit 64 --accept-noncommercial-license
       - run: python -m scripts.download_sidewalk --dataset huggingface/semantic-segmentation-test-sample --revision 820e1da2eaf57add263d470621bc2a3f43a021e7 --out /tmp/holdout --limit 10 --accept-noncommercial-license
       - run: python -m scripts.pilot_split --source /tmp/sidewalk --holdout /tmp/holdout --out /tmp/pilot
       - run: python -m scripts.audit_dataset --data /tmp/pilot
