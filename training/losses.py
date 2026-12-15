@@ -1,8 +1,8 @@
 import torch
 from torch.nn import functional as F
-def segmentation_loss(logits,target,ignore=255,dice_weight=0.):
+def segmentation_loss(logits,target,ignore=255,dice_weight=0.,class_weight=None):
     if not (target!=ignore).any(): return logits.sum()*0
-    ce=F.cross_entropy(logits,target,ignore_index=ignore)
+    ce=F.cross_entropy(logits,target,ignore_index=ignore,weight=class_weight)
     if dice_weight==0: return ce
     valid=target!=ignore
     safe=target.masked_fill(~valid,0)

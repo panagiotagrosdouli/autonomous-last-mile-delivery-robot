@@ -1,0 +1,46 @@
+name: WalkScapes pedestrian-focused training ablation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/walkscapes-balance-validation.yml'
+permissions:
+  contents: read
+jobs:
+  ablation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: '2'
+      GITHUB_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5' pytest
+      - run: python -m pytest -q tests/test_class_balance.py
+      - name: Prepare real training and validation images
+        run: |
+          mkdir -p results
+          python -m scripts.download_walkscapes --out /tmp/walkscapes --train 256 --val 64 --test 1 --accept-research-terms
+          cp /tmp/walkscapes/source.json results/data_manifest.json
+          python -m scripts.audit_dataset --data /tmp/walkscapes >results/class_coverage.json
+      - name: Matched control and pedestrian-focused recipe
+        run: |
+          set -o pipefail
+          for variant in control balanced; do
+            extra=()
+            if [ "$variant" = balanced ]; then extra=(--balanced-ce --person-boost 2 --cosine-lr --person-selection-weight .2); fi
+            python -m training.train --data /tmp/walkscapes --model segformer --height 192 --width 320 --epochs 12 --batch 4 --dice-weight .3 --selection gt-present --seed 42 --out "/tmp/$variant.pt" "${extra[@]}" | tee "results/$variant-train.txt"
+            python -m evaluation.evaluate --data /tmp/walkscapes --checkpoint "/tmp/$variant.pt" --split val | tee "results/$variant-validation.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pedestrian-ablation-validation-only
+          path: results/

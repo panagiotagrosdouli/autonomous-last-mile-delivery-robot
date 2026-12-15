@@ -121,3 +121,5 @@ No autonomous operation in public spaces, no real motor activation, no pedestria
 [Official Málaga Hunter UGV recording](https://doi.org/10.5281/zenodo.15301791) is now supported by a checksum-verified acquisition and actual ROS 2 bag audit workflow. See [recorded robot datasets](docs/recorded_robot_datasets.md). Await successful execution before citing measured sensor counts.
 
 [Gazebo multimodal rosbag dataset capture](docs/simulation_dataset.md): isolated simulator-generated RGB-D, LiDAR, IMU, GNSS and odometry recording, distinct from physical data and labeled WalkScapes photographs.
+
+[Pedestrian-focused model improvement](docs/pedestrian_improvement.md): validation-only controlled recipe comparison with training-only class balance and rare-image sampling. New accuracy claims require completed runs.
