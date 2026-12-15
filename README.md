@@ -128,3 +128,6 @@ No autonomous operation in public spaces, no real motor activation, no pedestria
 [Ερευνητικό πρωτόκολλο και βιβλιογραφία](docs/research_protocol_el.md) follows the requested thesis sections; includes observed results, explicit gaps, GPU validation and real-image visual evaluation. SegFormer-B2 support is experimental until verified.
 
 [Acceptance matrix](docs/acceptance_matrix.md): observed evidence and remaining gates mapped to the extended thesis scope. No completed physical robot or final model accuracy claim.
+
+## Six-domain thesis extension
+[Six real datasets, cross-domain protocol and repeated Gazebo trials (Greek)](docs/six_dataset_thesis_el.md). The full comparison requires all six licensed datasets; the automatic real-image run is a WalkScapes pilot only. New simulator results must be verified from Actions artifacts before citing.

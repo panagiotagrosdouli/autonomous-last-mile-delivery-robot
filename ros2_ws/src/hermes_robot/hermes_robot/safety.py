@@ -3,6 +3,7 @@ import math
 import time
 import rclpy
 from rclpy.node import Node
+from rclpy.clock import Clock, ClockType
 from rclpy.qos import qos_profile_sensor_data
 from geometry_msgs.msg import Twist
 from sensor_msgs.msg import LaserScan, BatteryState
@@ -21,7 +22,9 @@ class Safety(Node):
         self.create_subscription(Bool,'/estop',self.stop,10)
         self.create_subscription(BatteryState,'/battery_state',self.battery,10)
         self.declare_parameter('require_battery',False); self.battery_time=-math.inf
-        self.create_timer(.05,self.tick)
+        # Arrival freshness uses monotonic wall time; do not pause this watchdog with /clock.
+        self.watchdog_clock=Clock(clock_type=ClockType.STEADY_TIME)
+        self.create_timer(.05,self.tick,clock=self.watchdog_clock)
     def cmd(self,msg):
         self.command=(msg.linear.x,msg.angular.z); self.cmd_time=time.monotonic()
     def scan(self,msg):
@@ -33,6 +36,7 @@ class Safety(Node):
     def stop(self,msg):
         self.stopped=msg.data
         self.cmd_time=-math.inf
+        if self.stopped:self.pub.publish(Twist())
     def battery(self,msg):
         self.battery_ok=math.isfinite(msg.percentage) and .15<msg.percentage<=1.
         self.battery_time=time.monotonic()

@@ -1,0 +1,167 @@
+{
+  "source": "https://github.com/AutoNUE/public-code/blob/master/helpers/anue_labels.py",
+  "source_git_blob_sha": "184c913603a3958f9040d233f9e20efe81a19640",
+  "id_type": "id",
+  "labels": [
+    {
+      "name": "road",
+      "id": 0
+    },
+    {
+      "name": "parking",
+      "id": 1
+    },
+    {
+      "name": "drivable fallback",
+      "id": 2
+    },
+    {
+      "name": "sidewalk",
+      "id": 3
+    },
+    {
+      "name": "rail track",
+      "id": 4
+    },
+    {
+      "name": "non-drivable fallback",
+      "id": 5
+    },
+    {
+      "name": "person",
+      "id": 6
+    },
+    {
+      "name": "animal",
+      "id": 7
+    },
+    {
+      "name": "rider",
+      "id": 8
+    },
+    {
+      "name": "motorcycle",
+      "id": 9
+    },
+    {
+      "name": "bicycle",
+      "id": 10
+    },
+    {
+      "name": "autorickshaw",
+      "id": 11
+    },
+    {
+      "name": "car",
+      "id": 12
+    },
+    {
+      "name": "truck",
+      "id": 13
+    },
+    {
+      "name": "bus",
+      "id": 14
+    },
+    {
+      "name": "caravan",
+      "id": 15
+    },
+    {
+      "name": "trailer",
+      "id": 16
+    },
+    {
+      "name": "train",
+      "id": 17
+    },
+    {
+      "name": "vehicle fallback",
+      "id": 18
+    },
+    {
+      "name": "curb",
+      "id": 19
+    },
+    {
+      "name": "wall",
+      "id": 20
+    },
+    {
+      "name": "fence",
+      "id": 21
+    },
+    {
+      "name": "guard rail",
+      "id": 22
+    },
+    {
+      "name": "billboard",
+      "id": 23
+    },
+    {
+      "name": "traffic sign",
+      "id": 24
+    },
+    {
+      "name": "traffic light",
+      "id": 25
+    },
+    {
+      "name": "pole",
+      "id": 26
+    },
+    {
+      "name": "polegroup",
+      "id": 27
+    },
+    {
+      "name": "obs-str-bar-fallback",
+      "id": 28
+    },
+    {
+      "name": "building",
+      "id": 29
+    },
+    {
+      "name": "bridge",
+      "id": 30
+    },
+    {
+      "name": "tunnel",
+      "id": 31
+    },
+    {
+      "name": "vegetation",
+      "id": 32
+    },
+    {
+      "name": "sky",
+      "id": 33
+    },
+    {
+      "name": "fallback background",
+      "id": 34
+    },
+    {
+      "name": "unlabeled",
+      "id": 35
+    },
+    {
+      "name": "ego vehicle",
+      "id": 36
+    },
+    {
+      "name": "rectification border",
+      "id": 37
+    },
+    {
+      "name": "out of roi",
+      "id": 38
+    },
+    {
+      "name": "license plate",
+      "id": 39
+    }
+  ]
+}

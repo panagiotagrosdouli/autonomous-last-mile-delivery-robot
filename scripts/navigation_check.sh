@@ -43,5 +43,5 @@ if [ "$MODE" != geometry ]; then
   if [ "$MODE" = cancel ]; then extra+=(--cancel-active); fi
   python3 -m scripts.delivery_mission_trial --simulation-only "${extra[@]}" --out "$OUT/delivery_$MODE.json"
 else
-  python3 -m scripts.navigation_trial --simulation-only --out "$OUT"/navigation_trial.json
+  python3 -m scripts.navigation_trial --simulation-only --goal-x "${HERMES_GOAL_X:-2}" --goal-y "${HERMES_GOAL_Y:-2}" --out "$OUT"/navigation_trial.json
 fi

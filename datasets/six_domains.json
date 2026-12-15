@@ -1,0 +1,32 @@
+{
+  "walkscapes": {
+    "source": "https://github.com/KNSyNAPS-org/walkscapes-dataset",
+    "split": "test",
+    "version": "author split, pinned downloader"
+  },
+  "cityscapes": {
+    "source": "https://www.cityscapes-dataset.com/",
+    "split": "val",
+    "version": "fine semantic labels"
+  },
+  "mapillary": {
+    "source": "https://www.mapillary.com/dataset/vistas",
+    "split": "val",
+    "version": "Vistas v1.2 research edition"
+  },
+  "bdd100k": {
+    "source": "https://bdd-data.berkeley.edu/",
+    "split": "val",
+    "version": "semantic segmentation train IDs"
+  },
+  "acdc": {
+    "source": "https://acdc.vision.ee.ethz.ch/",
+    "split": "val",
+    "version": "adverse condition semantic labels"
+  },
+  "idd": {
+    "source": "https://idd.insaan.iiit.ac.in/",
+    "split": "val",
+    "version": "2018 semantic segmentation original label IDs"
+  }
+}

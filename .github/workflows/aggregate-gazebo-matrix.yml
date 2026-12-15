@@ -1,0 +1,39 @@
+name: Aggregate observed Gazebo matrix
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Completed thesis-validation workflow run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_gazebo_matrix_aggregate.py
+      - name: Download existing trial artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          pattern: thesis-*-goal-*
+          path: trial-artifacts
+      - name: Aggregate observed evidence
+        env:
+          SOURCE_RUN_ID: ${{ inputs.run_id }}
+        run: python -m evaluation.aggregate_gazebo_matrix --artifacts trial-artifacts --run-id "$SOURCE_RUN_ID" --out matrix-summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: observed-gazebo-matrix-summary
+          path: matrix-summary/
+          if-no-files-found: warn

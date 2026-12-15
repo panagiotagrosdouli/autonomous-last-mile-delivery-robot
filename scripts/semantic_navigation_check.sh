@@ -16,8 +16,12 @@ if [ "$MODE" = mission ]; then
   REPORT="${3:?validation JSON required}"
   python3 -m scripts.check_model_report "$CK" "$REPORT" | tee "$OUT"/model_identity.json
   model_args+=(-p "checkpoint:=$CK")
+elif [[ -n "${HERMES_CHECKPOINT:-}" ]]; then
+  test -s "$HERMES_CHECKPOINT"
+  sha256sum "$HERMES_CHECKPOINT" > "$OUT/checkpoint_sha256.txt"
+  model_args+=(-p "checkpoint:=$HERMES_CHECKPOINT")
 else
-.venv/bin/python -u -c 'from transformers import SegformerForSemanticSegmentation; SegformerForSemanticSegmentation.from_pretrained("nvidia/segformer-b0-finetuned-cityscapes-512-1024")'
+  .venv/bin/python -u -c 'from transformers import SegformerForSemanticSegmentation; SegformerForSemanticSegmentation.from_pretrained("nvidia/segformer-b0-finetuned-cityscapes-512-1024")'
 fi
 export HF_HUB_OFFLINE=1
 python3 -m scripts.world_map --out /tmp/urban
@@ -66,5 +70,5 @@ if [ "$MODE" = mission ]; then
   MISSION=$!
   python3 -m scripts.delivery_mission_trial --simulation-only --out "$OUT"/semantic_mission.json
 else
-  python3 -m scripts.navigation_trial --simulation-only --mode semantic --out "$OUT"/navigation_trial.json
+  python3 -m scripts.navigation_trial --simulation-only --mode semantic --goal-x "${HERMES_GOAL_X:-2}" --goal-y "${HERMES_GOAL_Y:-2}" --out "$OUT"/navigation_trial.json
 fi
