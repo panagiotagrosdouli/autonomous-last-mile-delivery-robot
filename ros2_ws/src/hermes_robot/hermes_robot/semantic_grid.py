@@ -17,13 +17,16 @@ class SemanticGrid(Node):
         self.declare_parameter('input_topic','/perception/obstacles');self.declare_parameter('output_topic','/perception/semantic_grid')
         self.frame=self.get_parameter('frame').value; self.res=self.get_parameter('resolution').value; self.width=self.get_parameter('width').value
         if self.res<=0 or self.width<1: raise ValueError('Invalid grid')
-        self.tf=Buffer(); self.listener=TransformListener(self.tf,self)
+        self.tf_errors=0; self.tf=Buffer(); self.listener=TransformListener(self.tf,self)
         self.pub=self.create_publisher(OccupancyGrid,self.get_parameter('output_topic').value,10)
         self.create_subscription(PointCloud2,self.get_parameter('input_topic').value,self.cloud,qos_profile_sensor_data)
     def cloud(self,msg):
         if msg.point_step!=12 or msg.is_bigendian or msg.height!=1: return
         try: trans=self.tf.lookup_transform(self.frame,msg.header.frame_id,Time.from_msg(msg.header.stamp)).transform
-        except TransformException: return
+        except TransformException as exc:
+            self.tf_errors+=1
+            if self.tf_errors in (1,10,100):self.get_logger().warn(f'Grid transform unavailable: {exc}')
+            return
         q=trans.rotation; v=np.array([q.x,q.y,q.z]); t=np.array([trans.translation.x,trans.translation.y,trans.translation.z])
         xyz=np.frombuffer(bytes(msg.data),dtype='<f4').reshape(-1,3)
         xyz=xyz[np.isfinite(xyz).all(axis=1)]

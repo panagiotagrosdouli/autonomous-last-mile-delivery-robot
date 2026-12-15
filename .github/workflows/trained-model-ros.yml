@@ -1,0 +1,55 @@
+name: Real-data trained model ROS integration
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/trained-model-ros.yml'
+permissions:
+  contents: read
+jobs:
+  train-and-integrate:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '2'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y python3-colcon-common-extensions python3-rosdep libgl1-mesa-dri libegl1 python3-venv python3-opencv python3-pil
+          if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then rosdep init; fi
+          rosdep update
+          source /opt/ros/jazzy/setup.bash
+          rosdep install --from-paths ros2_ws/src --ignore-src -r -y
+          cd ros2_ws
+          colcon build --symlink-install
+      - name: Separate training and ROS-compatible environments
+        run: |
+          python3 -m venv .trainenv
+          python3 -m venv --system-site-packages .venv
+          for env in .trainenv .venv; do
+            "$env/bin/pip" install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          done
+          .trainenv/bin/pip install 'numpy>=2,<3' pillow 'transformers>=4.46,<5' onnx onnxscript onnxruntime
+          .venv/bin/pip install 'numpy<2' pillow 'transformers>=4.46,<5'
+      - name: Train local research checkpoint; no redistribution
+        run: |
+          mkdir -p results
+          .trainenv/bin/python -m scripts.download_walkscapes --out /tmp/walkscapes --train 128 --val 32 --test 32 --accept-research-terms
+          cp /tmp/walkscapes/source.json results/data_manifest.json
+          .trainenv/bin/python -m scripts.audit_dataset --data /tmp/walkscapes | tee results/class_coverage.json
+          .trainenv/bin/python -m training.train --data /tmp/walkscapes --model segformer --height 192 --width 320 --epochs 8 --batch 4 --dice-weight .3 --selection union --seed 42 --out /tmp/hermes-trained.pt | tee results/training.txt
+          .trainenv/bin/python -m evaluation.evaluate --data /tmp/walkscapes --checkpoint /tmp/hermes-trained.pt | tee results/evaluation.json
+          .trainenv/bin/python -m evaluation.export_onnx --checkpoint /tmp/hermes-trained.pt --out /tmp/hermes-trained.onnx
+          .trainenv/bin/python -m evaluation.verify_onnx --checkpoint /tmp/hermes-trained.pt --onnx /tmp/hermes-trained.onnx | tee results/onnx_agreement.json
+      - name: Launch trained model in live Gazebo ROS graph
+        run: bash scripts/perception_ros_check.sh /tmp/hermes-trained.pt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trained-model-runtime-metrics-only
+          path: results/

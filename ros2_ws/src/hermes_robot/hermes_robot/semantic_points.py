@@ -9,24 +9,29 @@ from message_filters import Subscriber,ApproximateTimeSynchronizer
 
 class SemanticPoints(Node):
     def __init__(self):
-        super().__init__('semantic_points'); self.bridge=CvBridge(); self.info=None
+        super().__init__('semantic_points'); self.bridge=CvBridge(); self.info=None; self.rejected={}
         self.create_subscription(CameraInfo,'/camera/camera_info',self.calib,qos_profile_sensor_data)
         self.mask=Subscriber(self,Image,'/perception/mask',qos_profile=qos_profile_sensor_data)
         self.depth=Subscriber(self,Image,'/camera/depth_image',qos_profile=qos_profile_sensor_data)
         self.sync=ApproximateTimeSynchronizer([self.mask,self.depth],60,.035); self.sync.registerCallback(self.project)
         self.pub=self.create_publisher(PointCloud2,'/perception/obstacles',qos_profile_sensor_data)
         self.static_pub=self.create_publisher(PointCloud2,'/perception/static_points',qos_profile_sensor_data)
+    def reject(self,reason):
+        self.rejected[reason]=self.rejected.get(reason,0)+1
+        if self.rejected[reason] in (1,10,100): self.get_logger().warn(reason)
     def calib(self,msg): self.info=msg
     def project(self,mask,depth):
         info=self.info
-        if info is None or mask.header.frame_id!=depth.header.frame_id or info.header.frame_id!=depth.header.frame_id: return
+        if info is None: self.reject('No camera calibration'); return
+        if mask.header.frame_id!=depth.header.frame_id or info.header.frame_id!=depth.header.frame_id:
+            self.reject(f'Unaligned frames: {mask.header.frame_id!r}, {depth.header.frame_id!r}, {info.header.frame_id!r}'); return
         labels=self.bridge.imgmsg_to_cv2(mask,desired_encoding='mono8')
         z=self.bridge.imgmsg_to_cv2(depth,desired_encoding='passthrough').astype(np.float32)
         if depth.encoding=='16UC1': z*=.001
-        elif depth.encoding!='32FC1': return
-        if z.shape!=labels.shape or z.shape!=(info.height,info.width): return
+        elif depth.encoding!='32FC1': self.reject(f'Unsupported depth encoding: {depth.encoding}'); return
+        if z.shape!=labels.shape or z.shape!=(info.height,info.width): self.reject('RGB-D or calibration dimensions differ'); return
         fx,fy,cx,cy=info.k[0],info.k[4],info.k[2],info.k[5]
-        if fx<=0 or fy<=0: return
+        if not np.isfinite([fx,fy,cx,cy]).all() or fx<=0 or fy<=0: self.reject('Invalid camera intrinsics'); return
         valid=np.isin(labels,[0,2,3,4,5,6,7,8,9,10,255]) & np.isfinite(z) & (z>.15) & (z<8)
         self.emit(valid,z,fx,fy,cx,cy,depth,self.pub)
         static=np.isin(labels,[0,5,6,9,10]) & np.isfinite(z) & (z>.15) & (z<8)

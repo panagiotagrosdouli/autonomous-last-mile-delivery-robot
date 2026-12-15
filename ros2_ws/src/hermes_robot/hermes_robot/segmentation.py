@@ -30,6 +30,8 @@ class Segmentation(Node):
             self.net=SegformerForSemanticSegmentation.from_pretrained('nvidia/segformer-b0-finetuned-cityscapes-512-1024')
             self.baseline=True; self.size=(512,1024)
         self.net.to(self.dev).eval()
+        self.get_logger().info(f'Inference ready: {self.dev}, input={self.size}, source={"Cityscapes" if self.baseline else "local checkpoint"}')
+        self.rejected=0
         self.bridge=CvBridge(); self.pub=self.create_publisher(Image,'/perception/mask',qos_profile_sensor_data)
         self.conf_pub=self.create_publisher(Image,'/perception/confidence',qos_profile_sensor_data)
         self.stats=self.create_publisher(String,'/perception/latency',10)
@@ -40,7 +42,10 @@ class Segmentation(Node):
         start=time.perf_counter()
         stamp=msg.header.stamp.sec*10**9+msg.header.stamp.nanosec
         age_s=(self.get_clock().now().nanoseconds-stamp)/1e9
-        if age_s<0 or age_s>self.get_parameter('max_image_age_s').value: return
+        if age_s<0 or age_s>self.get_parameter('max_image_age_s').value:
+            self.rejected+=1
+            if self.rejected in (1,10,100):self.get_logger().warn(f'Rejected image age={age_s:.3f}s; check ROS clock and sensor timestamps')
+            return
         im=self.bridge.imgmsg_to_cv2(msg,desired_encoding='rgb8'); h,w=im.shape[:2]
         x=cv2.resize(im,tuple(reversed(self.size))).astype(np.float32)/255.
         x=(x-np.array([.485,.456,.406],np.float32))/np.array([.229,.224,.225],np.float32)

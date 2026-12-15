@@ -15,3 +15,5 @@ results/
 
 third_party/
 models/full/
+
+.trainenv/
