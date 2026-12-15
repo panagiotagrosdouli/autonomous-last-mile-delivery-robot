@@ -126,3 +126,5 @@ No autonomous operation in public spaces, no real motor activation, no pedestria
 
 ## Thesis research protocol (Greek)
 [Ερευνητικό πρωτόκολλο και βιβλιογραφία](docs/research_protocol_el.md) follows the requested thesis sections; includes observed results, explicit gaps, GPU validation and real-image visual evaluation. SegFormer-B2 support is experimental until verified.
+
+[Acceptance matrix](docs/acceptance_matrix.md): observed evidence and remaining gates mapped to the extended thesis scope. No completed physical robot or final model accuracy claim.

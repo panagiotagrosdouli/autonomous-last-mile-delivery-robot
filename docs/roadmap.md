@@ -10,7 +10,7 @@
 | SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM/EKF runtime and observed map export passed (run 49517875684); one geometry-only Nav2 goal succeeded (run 49516063072); strict command-chain geometry goal passed (run 49516606367); semantic integration failed with costmap update timeouts (run 49521900082); diagnostic retry configured; delivery/return mission workflow configured; runtime results pending |
 | SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny three-model training and PIDNet synthetic execution passed; larger 128/32/32 three-model experiment passed; PIDNet real-image training passed; 24.15% supported-class mIoU, 0% person IoU |
 | Dataset acquisition/conversion/audit/capture | implemented | pilot dataset download passed; robot annotations absent |
-| Detection, tracking, overlay, traversability | implemented | pretrained RGB-D overlay runtime passed; real-image replay and trained-checkpoint ROS integration pending |
+| Detection, tracking, overlay, traversability | implemented | pretrained RGB-D overlay runtime passed; real-image replay and trained checkpoint loaded but first matched RGB replay mask missing; retry configured |
 | Rolling/persistent semantic obstacle map and C++ layer | implemented | initial plugin build and rolling semantic grid topic passed; persistent/semantic navigation validation pending |
 | Traffic signal RGB heuristic | advisory only | no real accuracy validation |
 | Outdoor dual EKF + GNSS | opt-in template | unvalidated heading and hardware |
