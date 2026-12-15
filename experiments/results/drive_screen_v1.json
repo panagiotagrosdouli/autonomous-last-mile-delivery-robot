@@ -1,0 +1,19 @@
+{
+  "source_git_blob_sha1": "97836fa05b080c10684323be12fd3f74c6cc9cb2",
+  "source_sha256": "403c4feb35dba2fa69a5e36911dc7f7765c815b399670afa3393a571855ca70c",
+  "local_assertions_passed": 10,
+  "initial_attempt": "failed due to incorrect expected torque bound; corrected expectation, no change to formula",
+  "nominal": {
+    "wheel_speed_rpm": 39.78873577297384,
+    "steady_force_N": 41.418100326222145,
+    "acceleration_force_N": 48.918100326222145,
+    "steady_design_torque_Nm_per_wheel": 3.727629029359993,
+    "acceleration_design_torque_Nm_per_wheel": 4.402629029359993,
+    "steady_estimated_electrical_W": 64.58435737587297,
+    "estimated_average_pack_A": 2.6910148906613736,
+    "nominal_pack_Wh": 242.19134015952363,
+    "nominal_pack_Ah": 10.091305839980151,
+    "minimum_mu_if_all_weight_driven": 0.20142241184363355
+  },
+  "scope": "analytical estimates, no physical measurement"
+}
