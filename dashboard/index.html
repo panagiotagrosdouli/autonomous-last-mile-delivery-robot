@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HERMES | Simulation monitor</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#101820;color:#e5edf2}body{max-width:1200px;margin:auto;padding:24px}h1{font-size:30px;margin:0}p{color:#aabcc9}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:20px 0}article{background:#1b2835;padding:16px;border:1px solid #35495a;border-radius:12px}h2{font-size:16px;margin:0 0 12px}.status{font-size:13px;color:#aabcc9}img{width:100%;height:230px;object-fit:contain;background:#111922;border-radius:6px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}.live{color:#7ed7b4}.stale{color:#ffd08c}footer{font-size:13px;color:#aabcc9}
+</style>
+<header><h1>HERMES / Simulation monitor</h1><p>Read-only telemetry · isolated research simulation · no motion commands</p><p id="connection" role="status">Connecting…</p></header>
+<section id="images"></section><section id="metrics"></section>
+<footer>Stream status reflects local message arrival, not sensor calibration or system safety. Battery may be a synthetic signal. The semantic map is not a clearance map.</footer>
+<script>
+const labels={rgb:'RGB camera',overlay:'Semantic overlay',map:'Semantic grid',odom:'Odometry',battery:'Battery',mission:'Delivery mission',scan:'LiDAR summary',latency:'AI inference'};
+const images=new Set(['rgb','overlay','map']);
+const cards={};
+for(const [key,label] of Object.entries(labels)){
+ const card=document.createElement('article');const title=document.createElement('h2');title.textContent=label;
+ const status=document.createElement('div');status.className='status';const pre=document.createElement('pre');
+ card.append(title,status);let img=null;
+ if(images.has(key)){img=document.createElement('img');img.alt=label;img.hidden=true;card.append(img);}
+ card.append(pre);document.getElementById(images.has(key)?'images':'metrics').append(card);cards[key]={status,pre,img};
+}
+function render(key,data){const {status,pre,img}=cards[key];status.className='status '+data.status;
+ status.textContent=data.status.toUpperCase()+(data.age_s==null?'':' · '+data.age_s.toFixed(2)+' s since receipt')+(data.wall_hz==null?'':' · '+data.wall_hz.toFixed(1)+' Hz observed');
+ pre.textContent=data.value==null?'No fresh data':Object.entries(data.value).map(([k,v])=>k.replaceAll('_',' ')+': '+(typeof v==='number'?v.toFixed(2):v??'unavailable')).join('\n');
+ if(img){if(data.status==='live'){img.hidden=false;img.src='/frame/'+key+'?'+Date.now();}else{img.hidden=true;img.removeAttribute('src');}}
+}
+async function tick(){try{const r=await fetch('/api/telemetry',{cache:'no-store',signal:AbortSignal.timeout(1500)});if(!r.ok)throw Error();const d=await r.json();for(const key of Object.keys(cards))render(key,d.streams[key]);document.getElementById('connection').textContent='Monitor connected · values update from received ROS messages';}catch{document.getElementById('connection').textContent='Monitor disconnected';for(const key of Object.keys(cards))render(key,{status:'unavailable',age_s:null,wall_hz:null,value:null});}finally{setTimeout(tick,1000);}}
+tick();
+</script></html>
