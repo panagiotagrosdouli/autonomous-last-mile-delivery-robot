@@ -18,3 +18,6 @@ Not a representative accuracy or embedded-performance benchmark; only two evalua
 
 ## PIDNet and ONNX execution
 [Run 49516256986](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516256986) passed synthetic PIDNet training, evaluation, ONNX export and ONNX Runtime numerical agreement. Maximum logit absolute error 0.00046849, pixel argmax agreement 100% on one synthetic input. CPU latency at 64x128 is not target hardware FPS. See pidnet_onnx_smoke.json. No real-image PIDNet accuracy established.
+
+## Motion, software safety, SLAM and EKF — partial pass
+[Run 49516458355](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49516458355) received a SLAM map and filtered odometry, measured 0.36255 m of movement, and passed all seven Boolean motion/watchdog/E-stop checks. The overall workflow failed at the final map_saver_cli subscription timeout. See motion_safety.json. The replacement exporter reads actual SLAM OccupancyGrid messages with transient-local QoS and writes PGM/YAML plus cell statistics. Retry required; no physical safety claim or claim of map accuracy.
