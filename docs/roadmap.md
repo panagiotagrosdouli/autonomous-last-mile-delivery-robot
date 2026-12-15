@@ -2,13 +2,13 @@
 | Module | Source status | Verified evidence |
 |---|---|---|
 | ROS Python package and C++ costmap | implemented | build passed at commit 715d523 |
-| Python tests / XML / URDF / YAML | implemented | 17 tests passed on prior CI commit; seven additional exact-source local provenance/map unit tests passed; full latest CI pending |
+| Python tests / XML / URDF / YAML | implemented | 17 tests passed on prior CI commit; 13 exact-source local provenance/map/acquisition tests passed; full latest CI pending |
 | Pretrained segmentation baseline | implemented | 10-image pilot and matched WalkScapes 32-image baseline (21.86% union mIoU, 29.14% supported-class mIoU) |
 | Training pipeline | implemented | synthetic end-to-end smoke passed |
 | Gazebo sensors, headless integration | implemented | stationary headless workflow passed (9 topics) |
 | LiDAR, IMU, RGB-D, simulated GNSS, TF | configuration | stationary topic smoke and 0.36255 m controlled motion observed |
 | SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM map and EKF messages received; map export failed; one geometry-only Nav2 goal succeeded (run 49516063072); strict command-chain geometry goal passed (run 49516606367); semantic integration configured; delivery/return mission workflow configured; runtime results pending |
-| SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny three-model training and PIDNet synthetic execution passed; larger 128/32/32 three-model experiment passed; PIDNet real-image benchmark configured |
+| SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny three-model training and PIDNet synthetic execution passed; larger 128/32/32 three-model experiment passed; PIDNet real-image acquisition failed with HTTP 403; authorized retry queued |
 | Dataset acquisition/conversion/audit/capture | implemented | pilot dataset download passed; robot annotations absent |
 | Detection, tracking, overlay, traversability | implemented | trained-checkpoint ROS integration queued; runtime pending |
 | Rolling/persistent semantic obstacle map and C++ layer | implemented | initial plugin build passed; latest runtime pending |

@@ -1,0 +1,13 @@
+{
+  "scope": "Local pure Python tests, including six mocked acquisition tests and seven previously tested map/provenance cases",
+  "passed": 13,
+  "failed": 0,
+  "observed_output": "13 passed in 0.05s",
+  "source_blobs": {
+    "scripts/download_walkscapes.py": "143c4fcd1355cfa8aaf1fa01a1ed55dc3bb17e5e",
+    "scripts/prepare_labels.py": "9709169b4301affa1b0a3146e7fee36739d869e4",
+    "training/labels.py": "a3e31cfb5d961f85e08c30491197c42269be11e8",
+    "tests/test_walkscapes_acquisition.py": "45638c4016a87ccdffb24fca04b977f08114d4d5"
+  },
+  "limitations": "Mocked HTTP calls, not successful live dataset download; ROS and complete repository test suite not executed locally."
+}
