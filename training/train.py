@@ -6,6 +6,7 @@ from torch.utils.data import DataLoader,WeightedRandomSampler
 from training.class_balance import class_weights,image_weights,training_histograms
 from training.data import SegDataset
 from training.model import build
+from training.backbones import load_backbone
 from training.losses import segmentation_loss
 from training.labels import CLASSES,IGNORE
 from evaluation.metrics import confusion,scores
@@ -18,10 +19,12 @@ def main():
     p.add_argument('--height',type=int,default=512); p.add_argument('--width',type=int,default=1024)
     p.add_argument('--dice-weight',type=float,default=0.); p.add_argument('--lr',type=float,default=6e-5)
     p.add_argument('--scratch',action='store_true')
+    p.add_argument('--backbone-weights',help='Local reviewed timm ImageNet file; see training/backbones.py')
     p.add_argument('--selection',choices=['union','gt-present'],default='gt-present')
     p.add_argument('--deterministic',action='store_true')
     p.add_argument('--require-cuda',action='store_true')
     p.add_argument('--amp',action='store_true')
+    p.add_argument('--cpu-bf16',action='store_true',help='bfloat16 autocast with channels-last on CPU; validation stays FP32')
     p.add_argument('--balanced-ce',action='store_true')
     p.add_argument('--person-boost',type=float,default=1.)
     p.add_argument('--cosine-lr',action='store_true')
@@ -33,11 +36,12 @@ def main():
     if a.deterministic:
         torch.use_deterministic_algorithms(True);torch.backends.cudnn.benchmark=False
     provenance={'train':split_identity(a.data,'train'),'val':split_identity(a.data,'val'),'runtime':runtime(),'config':vars(a).copy()}
-    provenance['config'].pop('data');provenance['config'].pop('out')
+    provenance['config'].pop('data');provenance['config'].pop('out');provenance['config'].pop('backbone_weights')
     dev='cuda' if torch.cuda.is_available() else 'cpu'
     if (a.require_cuda or a.amp) and dev!='cuda':raise RuntimeError('CUDA required; refusing silent CPU fallback')
     scaler=torch.amp.GradScaler('cuda',enabled=a.amp)
     if a.patience<1 or not np.isfinite(a.person_boost) or a.person_boost<1 or not 0<=a.person_selection_weight<=1:raise ValueError('Invalid balance or selection settings')
+    if a.cpu_bf16 and dev!='cpu':raise ValueError('--cpu-bf16 is CPU only')
     ds=SegDataset(a.data,'train',(a.height,a.width));sampler=None;weight=None
     if a.balanced_ce or a.person_boost>1:
         hist=training_histograms(ds,len(CLASSES));counts=hist.sum(0)
@@ -51,7 +55,11 @@ def main():
     train=DataLoader(ds,batch_size=a.batch,shuffle=sampler is None,sampler=sampler,drop_last=(a.model in ('deeplabv3','deeplabv3plus','pidnet')))
     if len(train)==0 or (a.model in ('deeplabv3','deeplabv3plus','pidnet') and a.batch<2): raise ValueError('CNN training requires at least one full batch of two or more images')
     val=DataLoader(SegDataset(a.data,'val',(a.height,a.width)),batch_size=1)
-    model=build(a.model,pretrained=not a.scratch).to(dev)
+    if a.backbone_weights:
+        if a.scratch:raise ValueError('Choose --scratch or --backbone-weights')
+        model=build(a.model,pretrained=False);provenance['backbone']=load_backbone(model,a.model,a.backbone_weights);model=model.to(dev)
+    else:model=build(a.model,pretrained=not a.scratch).to(dev)
+    if a.cpu_bf16:model=model.to(memory_format=torch.channels_last)
     opt=torch.optim.AdamW(model.parameters(),lr=a.lr)
     scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(opt,T_max=a.epochs,eta_min=a.lr*.1) if a.cosine_lr else None
     best=-1.; stale=0
@@ -61,7 +69,7 @@ def main():
             x,y=x.to(dev),y.to(dev)
             if not (y!=IGNORE).any(): continue
             opt.zero_grad(set_to_none=True)
-            with torch.autocast(device_type=dev,enabled=a.amp):
+            with torch.autocast(device_type=dev,dtype=torch.bfloat16 if a.cpu_bf16 else None,enabled=a.amp or a.cpu_bf16):
                 loss=segmentation_loss(model(x),y,IGNORE,a.dice_weight,weight)
             if not torch.isfinite(loss):raise RuntimeError('Nonfinite training loss')
             scaler.scale(loss).backward()

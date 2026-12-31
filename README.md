@@ -132,6 +132,9 @@ No autonomous operation in public spaces, no real motor activation, no pedestria
 ## Six-domain thesis extension
 [Six real datasets, cross-domain protocol and repeated Gazebo trials (Greek)](docs/six_dataset_thesis_el.md). The full comparison requires all six licensed datasets; the automatic real-image run is a WalkScapes pilot only. New simulator results must be verified from Actions artifacts before citing.
 
+## Full-split training and repeated simulation (31 Dec 2026)
+[Results, causes of earlier navigation failures and reproduction (Greek)](docs/full_experiment_2026_12_31_el.md): full WalkScapes splits with repeated seeds, and 59 frozen-code Gazebo trials scored against simulator ground truth. Simulation only; road is still often predicted as sidewalk.
+
 ## Active thesis scope: simulation only
 
 See [simulation-only requirements and acceptance](docs/simulation_only_scope.md). Physical construction and procurement are optional future work, not thesis acceptance criteria.
