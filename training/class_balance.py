@@ -1,6 +1,7 @@
 """Training-only class frequency weighting and rare-image sampling."""
 import numpy as np
 from PIL import Image
+from .pair_validation import read_aligned_pair
 
 def class_weights(counts, cap=4.0):
     counts=np.asarray(counts,dtype=np.float64)
@@ -23,8 +24,9 @@ def training_histograms(dataset,n):
     if dataset.split!='train':raise ValueError('Class balancing must use training data only')
     h,w=dataset.size
     rows=[]
-    for _,mask in dataset.items:
-        y=np.asarray(Image.open(mask).resize((w,h),Image.Resampling.NEAREST),dtype=np.int64)
+    for image,mask in dataset.items:
+        _,indexed=read_aligned_pair(image,mask,n)
+        y=np.asarray(indexed.resize((w,h),Image.Resampling.NEAREST),dtype=np.int64)
         if y.ndim!=2 or not np.isin(y,list(range(n))+[255]).all():raise ValueError('Invalid training mask')
         rows.append(np.bincount(y[y!=255],minlength=n))
     if not rows:raise ValueError('No training masks')
