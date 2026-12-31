@@ -54,15 +54,19 @@ class Segmentation(Node):
         x=(x-np.array([.485,.456,.406],np.float32))/np.array([.229,.224,.225],np.float32)
         x=torch.from_numpy(x.transpose(2,0,1)).unsqueeze(0).to(self.dev)
         logits=self.net(pixel_values=x).logits if self.baseline else self.net(x)
-        prob=F.interpolate(logits,(h,w),mode='bilinear',align_corners=False).softmax(1)
-        conf,pred=prob.max(1); pred=pred[0].cpu().numpy(); conf=conf[0].cpu().numpy()
+        # Decide at network resolution, then nearest-upsample labels to the depth image size.
+        prob=F.interpolate(logits,self.size,mode='bilinear',align_corners=False).softmax(1)
+        conf,pred=prob.max(1); pred=pred[0].cpu().numpy().astype(np.uint8); conf=conf[0].cpu().numpy()
         if self.baseline:
             lut=np.array([0,1,10,8,8,8,4,8,9,9,11,2,2,3,3,3,3,7,7],np.uint8)
             pred=lut[pred]
         pred=pred.astype(np.uint8)
         pred[conf<self.get_parameter('confidence_threshold').value]=255
+        pred=cv2.resize(pred,(w,h),interpolation=cv2.INTER_NEAREST)
         out=self.bridge.cv2_to_imgmsg(pred,encoding='mono8'); out.header=msg.header; self.pub.publish(out)
-        c=self.bridge.cv2_to_imgmsg(conf.astype(np.float32),encoding='32FC1'); c.header=msg.header; self.conf_pub.publish(c)
+        if self.conf_pub.get_subscription_count():
+            conf=cv2.resize(conf.astype(np.float32),(w,h),interpolation=cv2.INTER_NEAREST)
+            c=self.bridge.cv2_to_imgmsg(conf,encoding='32FC1'); c.header=msg.header; self.conf_pub.publish(c)
         age=(self.get_clock().now().nanoseconds-stamp)/1e9
         self.stats.publish(String(data=json.dumps({'stamp_ns':stamp,'processing_ms':1000*(time.perf_counter()-start),'image_age_sim_or_ros_ms':1000*age,'unknown_fraction':float((pred==255).mean())})))
 def main():

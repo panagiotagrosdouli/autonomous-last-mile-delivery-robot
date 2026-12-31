@@ -1,4 +1,5 @@
 """Project classified obstacles using aligned depth; exact geometry and TF must be validated."""
+from array import array
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -41,7 +42,7 @@ class SemanticPoints(Node):
         xyz=np.column_stack(((u-cx)*zz/fx,(v-cy)*zz/fy,zz)).astype('<f4')
         out=PointCloud2(); out.header=depth.header; out.height=1; out.width=len(xyz)
         out.fields=[PointField(name=n,offset=i*4,datatype=PointField.FLOAT32,count=1) for i,n in enumerate('xyz')]
-        out.point_step=12; out.row_step=12*len(xyz); out.is_dense=True; out.data=xyz.tobytes(); pub.publish(out)
+        out.point_step=12; out.row_step=12*len(xyz); out.is_dense=True; out.data=array('B',xyz.tobytes()); pub.publish(out)  # array avoids rclpy per-element checks
 def main():
     rclpy.init(); node=SemanticPoints()
     try: rclpy.spin(node)
