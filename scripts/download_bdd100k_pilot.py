@@ -11,7 +11,6 @@ import random
 import shutil
 import numpy as np
 from PIL import Image
-from huggingface_hub import HfApi, hf_hub_download
 from training.labels import CITYSCAPES, CLASSES, IGNORE
 from training.provenance import sha256_file
 
@@ -55,6 +54,9 @@ def main():
     a = p.parse_args()
     if not 1 <= a.count <= 1000:
         p.error("count must be 1..1000")
+    # Acquisition-only dependency; pair-inventory tests run offline.
+    from huggingface_hub import HfApi, hf_hub_download
+
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=False)
     rev = HfApi().dataset_info(REPO, revision=a.revision).sha
