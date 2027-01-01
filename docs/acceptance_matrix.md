@@ -15,7 +15,7 @@ Scope: research software and controlled simulation, not physical robot certifica
 | ROS packages / sensors | ROS Jazzy build, Gazebo sensor and pretrained RGB-D runtime passed | Full latest source build; fine-tuned replay and live integration |
 | SLAM / EKF | Actual observed grid export and topic integration passed; unknown encoding corrected offline | Reload exact corrected map in runtime; independent ground-truth ATE/RPE |
 | Nav2 geometry | Two successful single-goal simulator trials, strict command publisher chain checked | Matched repeated trials and collision instrumentation |
-| Nav2 semantic | Plugin initialized, 120 s goal timeout with practically zero movement | Diagnose costmap freshness and verify actual benefit, not merely successful launch |
+| Nav2 semantic | Bounded TF synchronization fix passed end-to-end semantic navigation in run 53188401720 | Matched repeated semantic/geometry trials and collision instrumentation |
 | Delivery & return | Mission supervisor implemented; previous test failed due ROS Node.clients conflict | Corrected trial needs successful outbound, handoff, return and cancellation |
 | Safety | Seven software motion/E-stop/watchdog checks passed in simulation | More fault injection; retain fail-closed semantics, no physical safety certification |
 | ONNX | PIDNet synthetic smoke and fine-tuned SegFormer synthetic input equivalence | Real-image equivalence and target TensorRT latency |
@@ -26,6 +26,7 @@ Scope: research software and controlled simulation, not physical robot certifica
 | Research report | Drafts, source links, archived evidence and reproducibility instructions | Final report only after new experiments; clearly separate exploratory and confirmatory results |
 
 ## Current run references
+- [Latest semantic navigation run](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/53188401720)
 - [Full dataset retry](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49524159364)
 - [Pedestrian-focused validation ablation](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49523039450)
 - [Mission retry](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49524159411)
