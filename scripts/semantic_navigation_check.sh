@@ -8,6 +8,7 @@ export PYTHONPATH="$PWD:$PYTHONPATH"
 export ROS_LOCALHOST_ONLY=1
 mkdir -p results
 RGBD_PROFILE=${HERMES_RGBD_PROFILE:-ci_lowres}
+WORLD="${HERMES_WORLD:-urban}"
 case "$RGBD_PROFILE" in
   standard) BASE_H=192; BASE_W=320 ;;
   ci_lowres) BASE_H=128; BASE_W=192 ;;
@@ -27,16 +28,16 @@ python3 -m scripts.world_map --out /tmp/urban
 python3 -m scripts.nav2_config --simulation-initial-pose ${HERMES_NAV_ARGS:-} --semantic-plugin --out /tmp/semantic_nav2.yaml
 # Record the exact plugin configuration, including its unchanged freshness gate.
 cp /tmp/semantic_nav2.yaml results/semantic_nav2.yaml
-ros2 launch hermes_robot simulation.launch.py headless:=true world:="${HERMES_WORLD:-urban}" rgbd_profile:="$RGBD_PROFILE" >results/gazebo.log 2>&1 &
+ros2 launch hermes_robot simulation.launch.py headless:=true world:="$WORLD" rgbd_profile:="$RGBD_PROFILE" >results/gazebo.log 2>&1 &
 SIM=$!
 SEG=""; PROJECT=""; GRID=""; NAV=""
 cleanup(){ rc=$?; if [ -n "${KEEP:-}" ]; then kill -INT "$KEEP" 2>/dev/null || true; fi; if [ -n "${GT:-}" ]; then kill -TERM "$GT" 2>/dev/null || true; wait "$GT" 2>/dev/null || true; kill -INT "$GTB" 2>/dev/null || true; fi; for pid in "$NAV" "$GRID" "$PROJECT" "$SEG" "$SIM"; do if [ -n "$pid" ]; then kill -INT "$pid" 2>/dev/null || true; fi; done; if [ "$rc" -ne 0 ]; then for name in nav2 grid projection segmentation gazebo; do echo "=== $name ==="; tail -n 40 "results/$name.log" 2>/dev/null || true; done; fi; }
 trap cleanup EXIT
 if [ "${HERMES_GROUND_TRUTH:-0}" = 1 ]; then
   # Simulator truth, only for scoring. Never fed to localization or control.
-  ros2 run ros_gz_bridge parameter_bridge '/world/urban/dynamic_pose/info@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' --ros-args -r /world/urban/dynamic_pose/info:=/ground_truth >results/gt_bridge.log 2>&1 &
+  ros2 run ros_gz_bridge parameter_bridge "/world/$WORLD/dynamic_pose/info@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V" --ros-args -r "/world/$WORLD/dynamic_pose/info:=/ground_truth" >results/gt_bridge.log 2>&1 &
   GTB=$!
-  python3 -m scripts.ground_truth_trial --world ros2_ws/src/hermes_robot/worlds/urban.sdf --out results/ground_truth.json >results/gt.log 2>&1 &
+  python3 -m scripts.ground_truth_trial --world "ros2_ws/src/hermes_robot/worlds/$WORLD.sdf" --out results/ground_truth.json >results/gt.log 2>&1 &
   GT=$!
 fi
 check(){ timeout 180 ros2 topic echo "$1" "$2" --once --qos-reliability best_effort >/dev/null; }
@@ -53,6 +54,8 @@ check /perception/mask sensor_msgs/msg/Image
 check /perception/obstacles sensor_msgs/msg/PointCloud2
 check /perception/semantic_grid nav_msgs/msg/OccupancyGrid
 ros2 topic info /perception/semantic_grid --verbose >results/semantic_grid_publishers.txt
+grep -q 'Publisher count: 1' results/semantic_grid_publishers.txt
+grep -q 'Node name: semantic_grid' results/semantic_grid_publishers.txt
 if [[ "${HERMES_NAV_ARGS:-}" == *--sidewalk-keepout* ]]; then
   python3 -m scripts.sidewalk_keepout --simulation-only >results/keepout.log 2>&1 &
   KEEP=$!
