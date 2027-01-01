@@ -28,6 +28,11 @@
   ros_type_name: "sensor_msgs/msg/LaserScan"
   gz_type_name: "gz.msgs.LaserScan"
   direction: GZ_TO_ROS
+- ros_topic_name: "/contacts"
+  gz_topic_name: "/contacts"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
 - ros_topic_name: "/imu/data"
   gz_topic_name: "/imu/data"
   ros_type_name: "sensor_msgs/msg/Imu"
