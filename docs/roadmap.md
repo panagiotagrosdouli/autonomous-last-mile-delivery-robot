@@ -2,12 +2,12 @@
 | Module | Source status | Verified evidence |
 |---|---|---|
 | ROS Python package and C++ costmap | implemented | build passed at commit 715d523 |
-| Python tests / XML / URDF / YAML | implemented | 17 tests passed on prior CI commit; 13 exact-source local provenance/map/acquisition tests passed; full latest CI pending |
+| Python tests / XML / URDF / YAML | implemented | 99 tests passed, 5 skipped for unavailable optional ROS/Torch runtimes; latest branch CI passed (run 53182933872) |
 | Pretrained segmentation baseline | implemented | 10-image pilot and matched WalkScapes 32-image baseline (21.86% union mIoU, 29.14% supported-class mIoU) |
 | Training pipeline | implemented | synthetic end-to-end smoke passed |
 | Gazebo sensors, headless integration | implemented | stationary headless workflow passed (9 topics) |
 | LiDAR, IMU, RGB-D, simulated GNSS, TF | configuration | stationary topic smoke and 0.36255 m controlled motion observed |
-| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM/EKF runtime and observed map export passed (run 49517875684); one geometry-only Nav2 goal succeeded (run 49516063072); strict command-chain geometry goal passed (run 49516606367); semantic integration failed with costmap update timeouts (run 49521900082); diagnostic retry configured; delivery/return mission workflow configured; runtime results pending |
+| SLAM, EKF, Nav2, mission, mock ros2_control | launch/config/action, mission supervisor | SLAM/EKF runtime and observed map export passed (run 49517875684); latest controlled geometry run passed (run 53182922229); latest delivery/return mission passed (run 53182922141); semantic integration remains in progress on the current branch |
 | SegFormer, DeepLabV3/V3+, LR-ASPP, PIDNet-S | adapters, PIDNet external | tiny three-model training and PIDNet synthetic execution passed; larger 128/32/32 three-model experiment passed; PIDNet real-image training passed; 24.15% supported-class mIoU, 0% person IoU |
 | Dataset acquisition/conversion/audit/capture | implemented | pilot dataset download passed; robot annotations absent |
 | Detection, tracking, overlay, traversability | implemented | pretrained RGB-D overlay runtime passed; real-image replay and trained checkpoint loaded but first matched RGB replay mask missing; retry configured |
