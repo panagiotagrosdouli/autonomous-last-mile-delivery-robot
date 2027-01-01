@@ -2,7 +2,7 @@
 | Module | Source status | Verified evidence |
 |---|---|---|
 | ROS Python package and C++ costmap | implemented | build passed at merge commit 7ffbf3c |
-| Python tests / XML / URDF / YAML | implemented | 99 tests passed, 5 skipped for unavailable optional ROS/Torch runtimes; latest branch CI passed (run 53188401659) |
+| Python tests / XML / URDF / YAML | implemented | 99 tests passed, 5 skipped for unavailable optional ROS/Torch runtimes; contact-instrumentation validation passed (run 53192967712) |
 | Pretrained segmentation baseline | implemented | 10-image pilot and matched WalkScapes 32-image baseline (21.86% union mIoU, 29.14% supported-class mIoU) |
 | Training pipeline | implemented | synthetic end-to-end smoke passed |
 | Gazebo sensors, headless integration | implemented | stationary headless workflow passed (9 topics); Gazebo contact sensor and `/contacts` bridge are now implemented, runtime observation pending |
