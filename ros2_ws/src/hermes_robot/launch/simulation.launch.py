@@ -13,9 +13,13 @@ def _launch_nodes(context):
     if profile not in ('standard','ci_lowres'):
         raise ValueError('Unknown RGB-D simulation profile')
     urdf=root/'urdf'/('hermes_ci_rgbd.urdf' if profile=='ci_lowres' else 'hermes.urdf')
+    name=LaunchConfiguration('world').perform(context)
+    if name not in ('urban','urban_textured'):
+        raise ValueError('Unknown simulation world')
+    world=str(root/'worlds'/f'{name}.sdf')
     return [
         IncludeLaunchDescription(PythonLaunchDescriptionSource(str(gz/'launch/gz_sim.launch.py')),
-                                 launch_arguments={'gz_args': PythonExpression(["'-r -s --headless-rendering " + str(root/'worlds/urban.sdf') + "' if '", LaunchConfiguration('headless'), "' == 'true' else '-r " + str(root/'worlds/urban.sdf') + "'"])}.items()),
+                                 launch_arguments={'gz_args': PythonExpression(["'-r -s --headless-rendering " + world + "' if '", LaunchConfiguration('headless'), "' == 'true' else '-r " + world + "'"])}.items()),
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[{'robot_description': urdf.read_text(),'use_sim_time':True}]),
         Node(package='ros_gz_sim', executable='create',arguments=['-world','urban','-name','hermes','-file',str(urdf),'-y','2','-z','.38'],output='screen'),
@@ -27,5 +31,6 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('headless',default_value='false'),
         DeclareLaunchArgument('rgbd_profile',default_value='standard'),
+        DeclareLaunchArgument('world',default_value='urban'),
         OpaqueFunction(function=_launch_nodes),
     ])

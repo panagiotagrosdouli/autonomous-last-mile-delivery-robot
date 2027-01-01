@@ -27,7 +27,7 @@ python3 -m scripts.world_map --out /tmp/urban
 python3 -m scripts.nav2_config --simulation-initial-pose ${HERMES_NAV_ARGS:-} --semantic-plugin --out /tmp/semantic_nav2.yaml
 # Record the exact plugin configuration, including its unchanged freshness gate.
 cp /tmp/semantic_nav2.yaml results/semantic_nav2.yaml
-ros2 launch hermes_robot simulation.launch.py headless:=true rgbd_profile:="$RGBD_PROFILE" >results/gazebo.log 2>&1 &
+ros2 launch hermes_robot simulation.launch.py headless:=true world:="${HERMES_WORLD:-urban}" rgbd_profile:="$RGBD_PROFILE" >results/gazebo.log 2>&1 &
 SIM=$!
 SEG=""; PROJECT=""; GRID=""; NAV=""
 cleanup(){ rc=$?; if [ -n "${KEEP:-}" ]; then kill -INT "$KEEP" 2>/dev/null || true; fi; if [ -n "${GT:-}" ]; then kill -TERM "$GT" 2>/dev/null || true; wait "$GT" 2>/dev/null || true; kill -INT "$GTB" 2>/dev/null || true; fi; for pid in "$NAV" "$GRID" "$PROJECT" "$SEG" "$SIM"; do if [ -n "$pid" ]; then kill -INT "$pid" 2>/dev/null || true; fi; done; if [ "$rc" -ne 0 ]; then for name in nav2 grid projection segmentation gazebo; do echo "=== $name ==="; tail -n 40 "results/$name.log" 2>/dev/null || true; done; fi; }

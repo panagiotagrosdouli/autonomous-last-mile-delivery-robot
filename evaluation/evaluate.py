@@ -21,7 +21,7 @@ def main():
     if any(test_identity['sha256']==training.get(s,{}).get('sha256') for s in (('train','val') if a.split=='test' else ('train',))):raise ValueError('Identical train/validation and test split')
     net=build(ck['model']).to(dev); net.load_state_dict(ck['state_dict']); net.eval()
     cm=np.zeros((len(CLASSES),len(CLASSES)),dtype=np.int64); times=[]; per_image=[]
-    ds=SegDataset(a.data,a.split,tuple(ck.get('input_size',[512,1024])))
+    ds=SegDataset(a.data,a.split,tuple(ck.get('input_size',[512,1024])),ck.get('keep_aspect',False))
     with torch.inference_mode():
         for i,(x,y) in enumerate(DataLoader(ds,batch_size=1)):
             x=x.to(dev)
