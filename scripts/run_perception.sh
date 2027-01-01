@@ -15,6 +15,9 @@ if [ -n "$CHECKPOINT" ]; then args+=(-p "checkpoint:=$CHECKPOINT"); fi
 SEG=$!
 ros2 run hermes_robot semantic_points --ros-args -p use_sim_time:=true &
 PROJECT=$!
+# advanced_perception.launch.py owns the single semantic_grid instance (as well
+# as the optional overlay/traversability nodes).  Do not start another grid here:
+# two publishers make freshness and costmap ownership ambiguous.
 ros2 launch hermes_robot advanced_perception.launch.py &
 ADV=$!
 wait -n "$SEG" "$PROJECT" "$ADV"
