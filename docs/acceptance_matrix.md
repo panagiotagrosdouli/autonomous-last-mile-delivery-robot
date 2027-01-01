@@ -12,11 +12,11 @@ Scope: research software and controlled simulation, not physical robot certifica
 | Model experiments | 4 fine-tuned architectures + pretrained baseline tested on the same 32-image subset | B2/B3 and other requested models, full data, 3 seeds, authorized GPU resources; independent test after recipe freeze |
 | Quantitative results | Archived real-image confusion matrices, metrics and CPU timings; independent arithmetic/manifest audit | Full-data repeated-seed and per-scene uncertainty; target edge hardware profile |
 | Qualitative results | Visualization code exists | Run inference on real test images and produce panels, subject to license/privacy |
-| ROS packages / sensors | ROS Jazzy build, Gazebo sensor and pretrained RGB-D runtime passed | Full latest source build; fine-tuned replay and live integration |
+| ROS packages / sensors | Latest ROS build and unit validation passed in branch run 53188401659; Gazebo sensor and pretrained RGB-D runtime passed | Fine-tuned replay and live integration |
 | SLAM / EKF | Actual observed grid export and topic integration passed; unknown encoding corrected offline | Reload exact corrected map in runtime; independent ground-truth ATE/RPE |
-| Nav2 geometry | Two successful single-goal simulator trials, strict command publisher chain checked | Matched repeated trials and collision instrumentation |
+| Nav2 geometry | Latest controlled simulator run passed in branch run 53182922229 with strict command publisher checks | Matched repeated trials and collision instrumentation |
 | Nav2 semantic | Bounded TF synchronization fix passed end-to-end semantic navigation in run 53188401720 | Matched repeated semantic/geometry trials and collision instrumentation |
-| Delivery & return | Mission supervisor implemented; previous test failed due ROS Node.clients conflict | Corrected trial needs successful outbound, handoff, return and cancellation |
+| Delivery & return | Corrected branch mission run passed in 53182922141, including outbound, handoff, return and cancellation checks | Repeat under final semantic checkpoint and retain measured artifact |
 | Safety | Seven software motion/E-stop/watchdog checks passed in simulation | More fault injection; retain fail-closed semantics, no physical safety certification |
 | ONNX | PIDNet synthetic smoke and fine-tuned SegFormer synthetic input equivalence | Real-image equivalence and target TensorRT latency |
 | Real physical rosbag | Hunter UGV 1.423 GB archive, checksum verified, 207345 serialized sensor records read | Sensor-specific decoding, actual replay and calibrated independent localization benchmark |
@@ -26,6 +26,10 @@ Scope: research software and controlled simulation, not physical robot certifica
 | Research report | Drafts, source links, archived evidence and reproducibility instructions | Final report only after new experiments; clearly separate exploratory and confirmatory results |
 
 ## Current run references
+- [Latest branch CI](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/53188401659)
+- [Latest branch semantic navigation](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/53188401720)
+- [Latest branch geometry navigation](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/53182922229)
+- [Latest branch delivery mission](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/53182922141)
 - [Latest semantic navigation run](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/53188401720)
 - [Full dataset retry](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49524159364)
 - [Pedestrian-focused validation ablation](https://github.com/panagiotagrosdouli/autonomous-last-mile-delivery-robot/actions/runs/49523039450)
