@@ -1,5 +1,6 @@
-"""Controlled simulation-only trial; checks Nav2 goal, odometry and LiDAR clearance.
-No physical hardware use. No collision count inferred from LiDAR."""
+"""Controlled simulation-only trial with Nav2 and Gazebo contact instrumentation.
+No physical hardware use. Collision counts come only from the Gazebo contact sensor.
+"""
 import argparse,json,math,time
 from pathlib import Path
 import rclpy
@@ -11,6 +12,7 @@ from geometry_msgs.msg import PoseWithCovarianceStamped
 from nav_msgs.msg import Odometry
 from nav2_msgs.action import NavigateToPose
 from sensor_msgs.msg import LaserScan
+from ros_gz_interfaces.msg import Contacts
 from std_msgs.msg import Bool
 from action_msgs.msg import GoalStatus
 
@@ -18,8 +20,11 @@ class Trial(Node):
     def __init__(self):
         super().__init__('simulation_trial',parameter_overrides=[Parameter('use_sim_time',value=True)])
         self.last=None;self.distance=0.;self.clearance=math.inf
+        self.collision_sensor_messages=0;self.collision_contact_samples=0
+        self.collision_pairs=set()
         self.create_subscription(Odometry,'/odom',self.odom,10)
         self.create_subscription(LaserScan,'/scan',self.scan,qos_profile_sensor_data)
+        self.create_subscription(Contacts,'/contacts',self.contacts,qos_profile_sensor_data)
         self.initial=self.create_publisher(PoseWithCovarianceStamped,'/initialpose',10)
         self.estop=self.create_publisher(Bool,'/estop',10)
         self.client=ActionClient(self,NavigateToPose,'navigate_to_pose')
@@ -30,6 +35,20 @@ class Trial(Node):
     def scan(self,msg):
         values=[x for x in msg.ranges if math.isfinite(x) and msg.range_min<=x<=msg.range_max]
         if values:self.clearance=min(self.clearance,min(values))
+    @staticmethod
+    def _entity_name(entity):
+        name=getattr(entity,'name',entity)
+        return name if isinstance(name,str) else ''
+    def contacts(self,msg):
+        self.collision_sensor_messages+=1
+        for contact in msg.contacts:
+            first=self._entity_name(getattr(contact,'collision1',None))
+            second=self._entity_name(getattr(contact,'collision2',None))
+            pair=tuple(sorted(name for name in (first,second) if name))
+            if pair:
+                self.collision_pairs.add(pair)
+            else:
+                self.collision_contact_samples+=1
     def wait(self,condition,timeout):
         end=time.monotonic()+timeout
         while rclpy.ok() and not condition() and time.monotonic()<end:rclpy.spin_once(self,timeout_sec=.1)
@@ -50,7 +69,9 @@ def main():
     parser.add_argument('--timeout',type=float,default=120.);parser.add_argument('--out',required=True);a=parser.parse_args()
     rclpy.init();node=Trial();start=time.monotonic();handle=None;success=False;status='not_started'
     try:
-        if not node.wait(lambda:node.last is not None and math.isfinite(node.clearance) and node.get_clock().now().nanoseconds>0,30):raise RuntimeError('No simulation sensors/clock')
+        if not node.wait(lambda:node.last is not None and math.isfinite(node.clearance) and
+                         node.get_clock().now().nanoseconds>0,30):
+            raise RuntimeError('No simulation sensors/clock')
         if not node.client.wait_for_server(timeout_sec=45):raise RuntimeError('Nav2 unavailable')
         node.init_pose(a.initial_x,a.initial_y)
         end=time.monotonic()+3
@@ -71,9 +92,16 @@ def main():
             future=handle.cancel_goal_async();node.wait(future.done,3)
         msg=Bool();msg.data=True;node.estop.publish(msg)
         rclpy.spin_once(node,timeout_sec=.2)
-        report={'mode':a.mode,'success':success,'action_status':status,'distance_m':node.distance,'duration_wall_s':time.monotonic()-start,
-            'min_lidar_range_m':node.clearance if math.isfinite(node.clearance) else None,'collision_count':None,
-            'note':'Controlled simulation trial; clearance is minimum raw LiDAR range, not footprint clearance.'}
+        collision_count=(len(node.collision_pairs)+node.collision_contact_samples
+                         if node.collision_sensor_messages else None)
+        report={'mode':a.mode,'success':success,'action_status':status,'distance_m':node.distance,
+            'duration_wall_s':time.monotonic()-start,
+            'min_lidar_range_m':node.clearance if math.isfinite(node.clearance) else None,
+            'collision_count':collision_count,
+            'collision_sensor_observed':bool(node.collision_sensor_messages),
+            'collision_sensor_messages':node.collision_sensor_messages,
+            'collision_pairs':sorted([' | '.join(pair) for pair in node.collision_pairs]),
+            'note':'Controlled simulation trial; collision_count is the number of unique Gazebo contact pairs observed by the base collision sensor. LiDAR range is reported separately and is not used to infer collisions.'}
         path=Path(a.out);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
         node.destroy_node();rclpy.shutdown()
     if not success:raise SystemExit(1)
