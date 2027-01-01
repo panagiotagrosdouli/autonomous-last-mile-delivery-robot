@@ -1,0 +1,32 @@
+epoch=1 val_mIoU=0.5408 selection=gt-present
+val_person_iou=0.2633 selection_score=0.5408
+epoch=2 val_mIoU=0.6573 selection=gt-present
+val_person_iou=0.4244 selection_score=0.6573
+epoch=3 val_mIoU=0.6707 selection=gt-present
+val_person_iou=0.5421 selection_score=0.6707
+epoch=4 val_mIoU=0.6960 selection=gt-present
+val_person_iou=0.5102 selection_score=0.6960
+epoch=5 val_mIoU=0.6870 selection=gt-present
+val_person_iou=0.4784 selection_score=0.6870
+epoch=6 val_mIoU=0.7021 selection=gt-present
+val_person_iou=0.5670 selection_score=0.7021
+epoch=7 val_mIoU=0.7017 selection=gt-present
+val_person_iou=0.5789 selection_score=0.7017
+epoch=8 val_mIoU=0.6952 selection=gt-present
+val_person_iou=0.5895 selection_score=0.6952
+epoch=9 val_mIoU=0.7063 selection=gt-present
+val_person_iou=0.5847 selection_score=0.7063
+epoch=10 val_mIoU=0.7132 selection=gt-present
+val_person_iou=0.5679 selection_score=0.7132
+epoch=11 val_mIoU=0.7060 selection=gt-present
+val_person_iou=0.5909 selection_score=0.7060
+epoch=12 val_mIoU=0.7102 selection=gt-present
+val_person_iou=0.6340 selection_score=0.7102
+epoch=13 val_mIoU=0.7085 selection=gt-present
+val_person_iou=0.6036 selection_score=0.7085
+epoch=14 val_mIoU=0.7111 selection=gt-present
+val_person_iou=0.6037 selection_score=0.7111
+epoch=15 val_mIoU=0.7079 selection=gt-present
+val_person_iou=0.5600 selection_score=0.7079
+epoch=16 val_mIoU=0.7072 selection=gt-present
+val_person_iou=0.5770 selection_score=0.7072

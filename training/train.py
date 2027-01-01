@@ -25,6 +25,8 @@ def main():
     p.add_argument('--require-cuda',action='store_true')
     p.add_argument('--amp',action='store_true')
     p.add_argument('--cpu-bf16',action='store_true',help='bfloat16 autocast with channels-last on CPU; validation stays FP32')
+    p.add_argument('--keep-aspect',action='store_true',help='No distortion: resize, then crop or pad')
+    p.add_argument('--scale',type=float,nargs=2,default=(1.,1.),help='Random training scale range with --keep-aspect')
     p.add_argument('--balanced-ce',action='store_true')
     p.add_argument('--person-boost',type=float,default=1.)
     p.add_argument('--cosine-lr',action='store_true')
@@ -32,7 +34,7 @@ def main():
     p.add_argument('--person-selection-weight',type=float,default=0.)
     p.add_argument('--seed',type=int,default=42); p.add_argument('--out',default='models/checkpoint.pt')
     a=p.parse_args(); random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
-    if min(a.epochs,a.batch,a.height,a.width)<1 or a.lr<=0 or a.dice_weight<0:raise ValueError('Invalid training configuration')
+    if min(a.epochs,a.batch,a.height,a.width)<1 or a.lr<=0 or a.dice_weight<0 or not 0<a.scale[0]<=a.scale[1] or (tuple(a.scale)!=(1.,1.) and not a.keep_aspect):raise ValueError('Invalid training configuration')
     if a.deterministic:
         torch.use_deterministic_algorithms(True);torch.backends.cudnn.benchmark=False
     provenance={'train':split_identity(a.data,'train'),'val':split_identity(a.data,'val'),'runtime':runtime(),'config':vars(a).copy()}
@@ -42,7 +44,7 @@ def main():
     scaler=torch.amp.GradScaler('cuda',enabled=a.amp)
     if a.patience<1 or not np.isfinite(a.person_boost) or a.person_boost<1 or not 0<=a.person_selection_weight<=1:raise ValueError('Invalid balance or selection settings')
     if a.cpu_bf16 and dev!='cpu':raise ValueError('--cpu-bf16 is CPU only')
-    ds=SegDataset(a.data,'train',(a.height,a.width));sampler=None;weight=None
+    ds=SegDataset(a.data,'train',(a.height,a.width),a.keep_aspect,tuple(a.scale));sampler=None;weight=None
     if a.balanced_ce or a.person_boost>1:
         hist=training_histograms(ds,len(CLASSES));counts=hist.sum(0)
         provenance['training_pixels']=dict(zip(CLASSES,counts.tolist()))
@@ -54,7 +56,7 @@ def main():
             sampler=WeightedRandomSampler(per_image,len(ds),replacement=True,generator=torch.Generator().manual_seed(a.seed))
     train=DataLoader(ds,batch_size=a.batch,shuffle=sampler is None,sampler=sampler,drop_last=(a.model in ('deeplabv3','deeplabv3plus','pidnet')))
     if len(train)==0 or (a.model in ('deeplabv3','deeplabv3plus','pidnet') and a.batch<2): raise ValueError('CNN training requires at least one full batch of two or more images')
-    val=DataLoader(SegDataset(a.data,'val',(a.height,a.width)),batch_size=1)
+    val=DataLoader(SegDataset(a.data,'val',(a.height,a.width),a.keep_aspect),batch_size=1)
     if a.backbone_weights:
         if a.scratch:raise ValueError('Choose --scratch or --backbone-weights')
         model=build(a.model,pretrained=False);provenance['backbone']=load_backbone(model,a.model,a.backbone_weights);model=model.to(dev)
@@ -90,7 +92,7 @@ def main():
         if scheduler:scheduler.step()
         if criterion>best:
             best=criterion; stale=0; Path(a.out).parent.mkdir(parents=True,exist_ok=True)
-            torch.save({'model':a.model,'state_dict':model.state_dict(),'classes':CLASSES,'seed':a.seed,'input_size':[a.height,a.width],'provenance':provenance,'best_epoch':epoch+1,'validation_score':float(criterion),'validation_miou':float(miou)},a.out)
+            torch.save({'model':a.model,'state_dict':model.state_dict(),'classes':CLASSES,'seed':a.seed,'input_size':[a.height,a.width],'keep_aspect':a.keep_aspect,'provenance':provenance,'best_epoch':epoch+1,'validation_score':float(criterion),'validation_miou':float(miou)},a.out)
         else:
             stale+=1
             if stale>=a.patience: break
