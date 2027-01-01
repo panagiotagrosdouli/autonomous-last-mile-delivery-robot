@@ -28,3 +28,5 @@ epoch=14 val_mIoU=0.7285 selection=gt-present
 val_person_iou=0.5379 selection_score=0.7285
 epoch=15 val_mIoU=0.7271 selection=gt-present
 val_person_iou=0.5337 selection_score=0.7271
+epoch=16 val_mIoU=0.7269 selection=gt-present
+val_person_iou=0.5528 selection_score=0.7269
