@@ -22,7 +22,9 @@ def _launch_nodes(context):
                                  launch_arguments={'gz_args': PythonExpression(["'-r -s --headless-rendering " + world + "' if '", LaunchConfiguration('headless'), "' == 'true' else '-r " + world + "'"])}.items()),
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[{'robot_description': urdf.read_text(),'use_sim_time':True}]),
-        Node(package='ros_gz_sim', executable='create',arguments=['-world','urban','-name','hermes','-file',str(urdf),'-y','2','-z','.38'],output='screen'),
+        # Spawn into the world selected above.  Keeping this in sync is important
+        # for the textured-world experiments and for any future validated world.
+        Node(package='ros_gz_sim', executable='create',arguments=['-world',name,'-name','hermes','-file',str(urdf),'-y','2','-z','.38'],output='screen'),
         Node(package='ros_gz_bridge',executable='parameter_bridge',parameters=[{'config_file':str(root/'config/bridge.yaml')}],output='screen'),
         Node(package='hermes_robot',executable='safety',output='screen')]
 
