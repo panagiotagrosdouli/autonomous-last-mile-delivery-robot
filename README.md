@@ -133,7 +133,7 @@ No autonomous operation in public spaces, no real motor activation, no pedestria
 [Six real datasets, cross-domain protocol and repeated Gazebo trials (Greek)](docs/six_dataset_thesis_el.md). The full comparison requires all six licensed datasets; the automatic real-image run is a WalkScapes pilot only. New simulator results must be verified from Actions artifacts before citing.
 
 ## Distortion fix, new models and textured world (1 Jan 2027)
-[Results and figures (Greek)](docs/keep_aspect_2027_01_01_el.md): keeping the photos' aspect ratio raises test mIoU from 60.9% to 71.7% (LR-ASPP) and from 67.8% to 74.4% (DeepLabV3+), one seed each. These replace the models of 31 December.
+[Results and figures (Greek)](docs/keep_aspect_2027_01_01_el.md): keeping the photos' aspect ratio raises test mIoU from 60.7% to 72.0% (LR-ASPP, 3 seeds) and from 67.8% to 74.4% (DeepLabV3+, 1 seed). These replace the models of 31 December.
 
 ## Full-split training and repeated simulation (31 Dec 2026)
 [Results, causes of earlier navigation failures and reproduction (Greek)](docs/full_experiment_2026_12_31_el.md): full WalkScapes splits with repeated seeds, and 59 frozen-code Gazebo trials scored against simulator ground truth. Simulation only; road is still often predicted as sidewalk.
